@@ -1,108 +1,80 @@
-# Smart Bike Rental App  PedalUp
+<p align="center"><img src="docs/assets/overview.jfif" alt="PedalUp" width="100%"></p>
 
-**CSEN303 Software Engineering · German International University (GIU) · Milestone 2: Database Design**
+<p align="center">
+  <a href="README.md"><img src="docs/assets/nav-overview-active.png" alt="Overview" width="200"></a>
+  <a href="docs/milestone-1/README.md"><img src="docs/assets/nav-milestone-1.png" alt="Milestone 1" width="200"></a>
+  <a href="docs/milestone-2/README.md"><img src="docs/assets/nav-milestone-2.png" alt="Milestone 2" width="200"></a>
+  <a href="docs/milestone-3/README.md"><img src="docs/assets/nav-milestone-3.png" alt="Milestone 3" width="200"></a>
+</p>
 
-This repository contains the database design of the Smart Bike Rental App: the Entity-Relationship
-Diagram (ERD), and the PostgreSQL scripts that create the database and fill it with sample data.
+## Project Overview
 
----
+PedalUp rents bikes to GIU students and staff. A rider signs up with a university email, picks a station on the map, scans the QR code on a bike and rides. Minutes are billed as they are used, a ride may last one hour before the higher rate starts, and the bike goes back into a free dock at any of the five stations. Admins keep the fleet running, and the operating company sets the prices.
+
+The project is built in milestones. Each one has its own page, reachable from the buttons above.
+
+## Milestones
+
+<p align="center">
+  <a href="docs/milestone-1/README.md"><img src="docs/images/thumbs/milestone-1.png" alt="Milestone 1 wireframes" width="45%"></a>
+  &nbsp;
+  <a href="docs/milestone-2/README.md"><img src="docs/images/thumbs/milestone-2.png" alt="Milestone 2 ERD" width="45%"></a>
+</p>
+
+**[Milestone 1, Requirements.](docs/milestone-1/README.md)** A structured interview with the client, requirements written by the team and checked against an AI draft, and a final backlog of 30 user stories with acceptance criteria and wireframes.
+
+**[Milestone 2, Database design.](docs/milestone-2/README.md)** A crow's foot ERD of 19 tables and the PostgreSQL scripts that build it, with constraints, indexes and seed data. Every Must story maps to at least one table.
+
+**[Milestone 3, Backend API.](docs/milestone-3/README.md)** In progress.
+
+## System Architecture
+
+```mermaid
+%%{init: {'theme':'base','themeVariables':{'fontSize':'16px','primaryColor':'#ede9fe','primaryBorderColor':'#7c3aed','primaryTextColor':'#1e1033','secondaryColor':'#f5f3ff','tertiaryColor':'#faf5ff','lineColor':'#8b5cf6','clusterBkg':'#f5f3ff','clusterBorder':'#a78bfa','edgeLabelBackground':'#f5f3ff','actorBkg':'#7c3aed','actorBorder':'#5b21b6','actorTextColor':'#ffffff','actorLineColor':'#a78bfa','signalColor':'#8b5cf6','signalTextColor':'#8b5cf6','labelBoxBkgColor':'#7c3aed','labelTextColor':'#ffffff','noteBkgColor':'#ede9fe','noteBorderColor':'#7c3aed','noteTextColor':'#1e1033','sequenceNumberColor':'#ffffff'}}}%%
+flowchart LR
+    R["Rider app"]:::client -->|"HTTPS + JWT"| MW
+    A["Admin dashboard"]:::client -->|"HTTPS + JWT"| MW
+    D["Bike lock and GPS"]:::client -->|"device key"| MW
+    subgraph API["Express API"]
+        direction LR
+        MW["Middleware"] --> C["Controllers"] --> S["Services"]
+    end
+    S -->|"SQL"| DB[("PostgreSQL")]
+    classDef default stroke-width:2px,font-weight:600;
+    classDef client fill:#7c3aed,stroke:#5b21b6,color:#ffffff,stroke-width:2px,font-weight:600;
+```
+
+Riders and admins log in and send a token with every request. The lock and the GPS unit on each bike have no login, so they identify themselves with a shared device key. All three reach the same API, which is the only part of the system allowed to touch the database.
 
 ## Team
 
-| # | Name | ID |
-|:-:|------|:--:|
+| # | Name | Student ID |
+|:-:|---|:-:|
 | 01 | Omar Khalaf | 16007086 |
 | 02 | Yahia Amr | 16010064 |
 | 03 | Yusuf Sherif | 16009152 |
-| 04 | Zyad Bahaa | 16009569 |
+| 04 | Ziad Bahaa | 16009569 |
 | 05 | Ahmed Mohamed | 16020371 |
 | 06 | Aley Shaheer | 16005419 |
 | 07 | Yusuf Osama | 16009255 |
 | 08 | Omar Khashaba | 16002667 |
 
----
+## Repository Structure
 
-## Repository structure
-
-```
-smart-bike-rental-pedalup/
-├── README.md                        team info, ERD, traceability, database info
+```text
+pedalup/
+├── README.md                  this page
 ├── docs/
-│   ├── erd.png                      exported image of the ERD
-│   └── erd.drawio                   editable draw.io source
-└── schema/
-    ├── 01_create_tables.sql         tables, keys and foreign keys
-    ├── 02_constraints_indexes.sql   CHECK constraints and indexes
-    └── 03_seed_data.sql             sample rows for testing
+│   ├── milestone-1/           requirements and user stories
+│   ├── milestone-2/           ERD and database design
+│   ├── milestone-3/           backend API, in progress
+│   ├── images/                screenshots, diagrams, wireframes
+│   ├── assets/                banner and buttons for these pages
+│   ├── erd.png                exported ERD image
+│   └── erd.drawio             editable ERD source
+└── schema/                    SQL scripts, run in numeric order
 ```
 
----
+## Getting Started
 
-## Entity-Relationship Diagram
-
-**Editable source:** [`docs/erd.drawio`](docs/erd.drawio) (open it at [app.diagrams.net](https://app.diagrams.net))
-
-![ERD of the Smart Bike Rental App](docs/erd.png)
-
-| Property | Details |
-|---|---|
-| **Notation** | Crow's-foot (a legend is on the diagram) |
-| **Size** | 19 tables · 32 relationships |
-| **Relationships** | Every line has a name that reads parent → child (e.g. *riders* **rides** *sessions*) and a cardinality at both ends: `1`, `0..1`, `0..N` |
-| **Roles** | Each role has its own table: Rider → `riders`, Admin → `admins`, Company → `companies` |
-| **Many-to-many** | None left unresolved: a payment applies at most one discount (`payments.discount_id`) |
-| **Naming** | Lowercase `snake_case`, plural table names, primary keys named `<table>_id` |
-| **Normal form** | 3NF |
-
----
-
-## Traceability: entities → user stories
-
-| Entity | User stories |
-|--------|--------------|
-| `riders` | US-001, US-002, US-003, US-017, US-021 |
-| `admins` | US-022 to US-028 |
-| `companies` | US-029, US-030 |
-| `id_verifications` | US-002, US-024 |
-| `notifications` | US-009, US-010, US-019, US-024 |
-| `stations` | US-004, US-011, US-012, US-022 |
-| `docks` | US-004, US-011, US-012 |
-| `bikes` | US-005, US-006, US-007, US-023, US-026 |
-| `station_alerts` | US-025 |
-| `areas` | US-004, US-010, US-028 |
-| `pricing_rules` | US-008, US-009, US-030 |
-| `subscription_plans` | US-015, US-030 |
-| `subscriptions` | US-015, US-021 |
-| `sessions` | US-006, US-008, US-009, US-011, US-012, US-021 |
-| `discounts` | US-016, US-017, US-030 |
-| `payments` | US-013, US-014, US-016 |
-| `blocks` | US-006, US-010, US-028 |
-| `complaints` | US-018, US-027 |
-| `maintenance_tasks` | US-026, US-027 |
-
-> **Note:** US-020 (chatbot) and US-029 (dashboard) need no table of their own. The chatbot stores
-> nothing (it can open a report in `complaints`), and the dashboard is computed from `sessions`,
-> `payments` and `subscriptions`.
-
----
-
-## Database
-
-| Item | Value |
-|---|---|
-| **DBMS** | PostgreSQL |
-| **Database name** | `smart_bike_rental` |
-| **Scripts** | `schema/` folder, run in numeric order on an empty database |
-
-| Script | What it does |
-|--------|--------------|
-| [`01_create_tables.sql`](schema/01_create_tables.sql) | Creates all 19 tables in dependency order with primary keys, `UNIQUE` keys, `NOT NULL`, `DEFAULT`s and all 32 foreign keys with their `ON DELETE` rules |
-| [`02_constraints_indexes.sql`](schema/02_constraints_indexes.sql) | Adds business-rule `CHECK` constraints, partial unique indexes (one active ride per rider and per bike), an index on every foreign key, and query indexes |
-| [`03_seed_data.sql`](schema/03_seed_data.sql) | Inserts sample rows into every table (stations, docks, bikes, riders, rides, payments, ...) |
-
-### How to run (pgAdmin 4)
-
-1. Right-click **Databases → Create → Database...**, name it `smart_bike_rental`, and save.
-2. Select the database and open **Tools → Query Tool**.
-3. Open each script (folder icon) in numeric order and run it with **F5**.
-4. Refresh **Schemas → public → Tables**: **19 tables** are listed. Script 03 ends by printing the row count of every table.
+Create an empty PostgreSQL database named `smart_bike_rental` and run the scripts in [`schema/`](schema) in numeric order. The full steps are on the [Milestone 2 page](docs/milestone-2/README.md#database-setup).
