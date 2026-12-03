@@ -1,14 +1,11 @@
 {
   "name": "pedalup",
   "version": "1.0.0",
-  "description": "<p align=\"center\"><img src=\"docs/assets/overview.jfif\" alt=\"PedalUp\" width=\"100%\"></p>",
-  "main": "make-admin.js",
-  "directories": {
-    "doc": "docs"
-  },
+  "description": "Smart Bike Rental App (PedalUp) backend API",
+  "main": "src/server.js",
   "scripts": {
-    "test": "echo \"Error: no test specified\" && exit 1",
-    "dev": "nodemon src/server.js"
+    "dev": "nodemon src/server.js",
+    "start": "node src/server.js"
   },
   "repository": {
     "type": "git",

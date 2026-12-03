@@ -1,9 +1,20 @@
-const router = require('express').Router();
+const express = require('express');
+const router = express.Router();
 const { authenticate, authorize } = require('../middleware/auth');
 
-router.use('/auth', require('./auth.routes'));
+router.get('/health', (req, res) => {
+  res.json({ status: 'OK', message: 'Server is running smoothly' });
+});
 
-// TEMPORARY test routes for Task 2 — delete once Task 3 adds /users/me
+// Each module mounts its router here:
+router.use('/auth', require('./auth.routes'));
+// router.use('/users', require('./users.routes'));
+// router.use('/stations', require('./stations.routes'));
+// router.use('/bikes', require('./bikes.routes'));
+// router.use('/rentals', require('./rentals.routes'));
+// router.use('/', require('./reports.routes'));
+
+// TEMPORARY test routes for the auth middleware — delete once /users/me exists (Task 3)
 router.get('/test/me', authenticate, (req, res) => res.json(req.user));
 router.get('/test/admin', authenticate, authorize('admin'), (req, res) => res.json({ ok: true }));
 

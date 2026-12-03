@@ -1,8 +1,11 @@
-// Only add this if Task 1 hasn't created it yet.
+// An error that carries an HTTP status code.
+// Accepts both orders: new HttpError('Not found', 404) and new HttpError(404, 'Not found')
 class HttpError extends Error {
-  constructor(status, message) {
+  constructor(a, b) {
+    const [statusCode, message] = typeof a === 'number' ? [a, b] : [b, a];
     super(message);
-    this.status = status;
+    this.statusCode = statusCode;
+    this.status = statusCode;
   }
 }
 
