@@ -78,3 +78,18 @@ pedalup/
 ## Getting Started
 
 Create an empty PostgreSQL database named `smart_bike_rental` and run the scripts in [`schema/`](schema) in numeric order. The full steps are on the [Milestone 2 page](docs/milestone-2/README.md#database-setup).
+
+## Backend API Specifications & User Story Mapping
+
+The PedalUp backend is built with **Node.js**, **Express**, and **PostgreSQL**. Below is the mapping of implemented & planned endpoints to their respective User Stories:
+
+| HTTP Method | Endpoint Path | Description / Purpose | User Story Mapping | Status |
+| :--- | :--- | :--- | :--- | :--- |
+| `GET` | `/api/health` | Service health check & server verification | System Reliability & Health Monitoring | Implemented |
+| `POST` | `/api/auth/register` | Register a new rider account | As a new rider, I want to sign up to access bike rental services | Planned |
+| `POST` | `/api/auth/login` | Authenticate user and issue JWT | As a registered rider, I want to log in securely to access my account | Planned |
+| `GET` | `/api/bikes` | Fetch available bikes with location & lock state | As a rider, I want to locate nearby bikes and view their lock status | Planned |
+| `GET` | `/api/bikes/:id` | Get detailed bike information & QR validation | As a rider, I want to view bike details and verify QR codes before unlocking | Planned |
+| `POST` | `/api/rentals/start` | Start a new bike rental session | As a rider, I want to scan a QR code and start a ride session | Planned |
+| `POST` | `/api/rentals/end` | Terminate session & update bike position/lock state | As a rider, I want to return a bike, update its location, and lock it | Planned |
+| `GET` | `/api/user/history` | Retrieve user rental and payment history | As a rider, I want to review my past trips and transactions | Planned |
