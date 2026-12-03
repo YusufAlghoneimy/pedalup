@@ -5,15 +5,10 @@ const pool = new Pool({
   connectionString: process.env.DATABASE_URL,
 });
 
-pool.on('connect', () => {
-  console.log('Connected to PostgreSQL database');
-});
-
 pool.on('error', (err) => {
   console.error('Unexpected database error:', err);
 });
 
-module.exports = {
-  query: (text, params) => pool.query(text, params),
-  pool,
-};
+// The pool itself is exported: pool.query() for single queries,
+// pool.connect() for transactions (BEGIN ... COMMIT).
+module.exports = pool;
