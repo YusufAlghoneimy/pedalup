@@ -5,7 +5,7 @@ const pool = require('../config/db');
 const HttpError = require('../utils/httpError');
 
 const SALT_ROUNDS = 10;
-const EMAIL_RE = /^[^\s@]+@[^\s@]+\.[^\s@]+$/;
+const EMAIL_RE = /^[^\s@]+@([a-z0-9-]+\.)*giu-uni\.de$/i; // GIU e-mails only (US-001)
 const MAX_FAILED_ATTEMPTS = 5;   // riders only: lock after 5 wrong passwords...
 const LOCK_MINUTES = 15;         // ...for 15 minutes
 
@@ -19,9 +19,9 @@ function newReferralCode() {
 
 // POST /api/auth/register: creates a RIDER (riders table).
 // Admins are not created through the API; insert them in pgAdmin (see README).
-async function register({ email, password }) {
+async function register({ email, password } = {}) {
   if (!email || !password) throw new HttpError(400, 'email and password are required');
-  if (!EMAIL_RE.test(email)) throw new HttpError(400, 'Invalid email');
+  if (!EMAIL_RE.test(email)) throw new HttpError(400, 'A GIU e-mail (@giu-uni.de) is required');
   if (password.length < 8) throw new HttpError(400, 'Password must be at least 8 characters');
 
   const normalizedEmail = email.trim().toLowerCase();
@@ -52,7 +52,7 @@ async function register({ email, password }) {
 
 // POST /api/auth/login: works for admins and riders with the same request.
 // Checks the admins table first, then riders. Returns { token, user }.
-async function login({ email, password }) {
+async function login({ email, password } = {}) {
   if (!email || !password) throw new HttpError(400, 'email and password are required');
   const normalizedEmail = email.trim().toLowerCase();
 
