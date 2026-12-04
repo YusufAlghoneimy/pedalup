@@ -1,5 +1,7 @@
 const express = require('express');
 const router = express.Router();
+// Import the users router we just created.
+const usersRoutes = require('./users.routes');
 const { authenticate, authorize } = require('../middleware/auth');
 
 router.get('/health', (req, res) => {
@@ -17,5 +19,6 @@ router.use('/rentals', require('./rentals.routes'));
 // TEMPORARY test routes for the auth middleware — delete once /users/me exists (Task 3)
 router.get('/test/me', authenticate, (req, res) => res.json(req.user));
 router.get('/test/admin', authenticate, authorize('admin'), (req, res) => res.json({ ok: true }));
-
+// Mount usersRoutes at /users so its routes become /users/me, /users/me/stats, etc.
+router.use('/users', usersRoutes);
 module.exports = router;
