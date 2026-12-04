@@ -22,7 +22,7 @@ A REST API in Node.js and Express that sits between the PedalUp apps and the Mil
 | 1 | Project setup and database | Omar Khalaf | Complete |
 | 2 | Registration, login and access control | Ahmed Mohamed | Complete |
 | 3 | Rider profile and personal statistics | Omar Khashaba | Complete |
-| 4 | | | |
+| 4 | Stations, damage reports and fleet statistics | Yusuf Sherif | Complete |
 | 5 | | | |
 | 6 | Unlocking a bike and starting a trip | Ziad Bahaa | Complete |
 | 7 | Ride completion and history | Yusuf Osama | Complete |
@@ -163,7 +163,64 @@ Three endpoints under `/api/users/me` let a logged-in user read their profile, e
 | Statistics before the first ride | `200`, all totals `0` |
 | Any request without a token | `401` |
 
-## Task 4
+## Task 4 &nbsp;·&nbsp; Stations, Damage Reports and Fleet Statistics
+
+<sub>Yusuf Sherif</sub>
+
+Five endpoints that give riders the map of where to find a bike, let them report a damaged one, and give admins the overview they need to run the fleet.
+
+### Stations
+
+<p align="center"><img src="../images/m3/task4-get-stations-200.png" alt="GET /stations lists every station with its free bikes and free docks" width="80%"></p>
+
+`GET /api/stations` lists every station for any logged-in user. Next to its location and its number of docks, each station shows `docks_available`, the empty docks a rider can return a bike to, and `free_bikes`, the bikes ready to unlock right now. Free bikes are counted live from the bikes parked in the station's docks, so the number is always current.
+
+<p align="center">
+  <img src="../images/m3/task4-create-station-201.png" alt="An admin creates a station and gets 201" width="49%">
+  <img src="../images/m3/task4-create-station-rider-403.png" alt="A rider trying to create a station is refused with 403" width="49%">
+</p>
+
+`POST /api/stations` lets an admin add a station. The station and all of its docks are created in one transaction, so a station never exists without its docks. The request is checked before anything is saved: the name is required and must be unique, the type must be `campus` or `hub`, the coordinates must be real latitude and longitude values, and there must be at least one dock. A rider who tries is refused with `403`.
+
+### Damage Reports
+
+<p align="center">
+  <img src="../images/m3/task4-create-report-201.png" alt="A report is created with its reference number" width="49%">
+  <img src="../images/m3/task4-report-missing-bike-400.png" alt="A report without a bike or station is refused with 400" width="49%">
+</p>
+
+`POST /api/reports` records a damaged bike or station. A rider always reports as themselves, because the rider is taken from the login token and any `rider_id` in the request is ignored. An admin can also file a report on behalf of a rider by naming the rider. Every report receives a reference number such as `CMP-0005`, needs a description, and must point to a bike or a station.
+
+<p align="center"><img src="../images/m3/task4-get-reports-200.png" alt="GET /reports lists every report with the rider, bike and station" width="80%"></p>
+
+`GET /api/reports` gives admins every report, newest first, with the rider's email, the bike's QR code and the station's name already filled in. Adding `?status=open` shows only the reports that still need attention.
+
+### Fleet Statistics
+
+<p align="center"><img src="../images/m3/task4-admin-stats-200.png" alt="GET /admin/stats returns the fleet summary" width="80%"></p>
+
+`GET /api/admin/stats` summarises the whole system in one request: bikes by status, stations and docks, total, active and completed rides, reports by status, total revenue and the number of riders. The six counts run in parallel, so the summary stays fast as the data grows.
+
+<p align="center">
+  <img src="../images/m3/task4-admin-stats-rider-403.png" alt="A rider asking for fleet statistics is refused with 403" width="49%">
+  <img src="../images/m3/task4-admin-stats-no-token-401.png" alt="Fleet statistics without a token are refused with 401" width="49%">
+</p>
+
+| Check | Result |
+|---|:-:|
+| Any logged-in user lists stations | `200` |
+| Admin creates a station with its docks | `201` |
+| Station name that already exists | `409` |
+| Wrong type, coordinates or dock count | `400` |
+| Rider creates a station | `403` |
+| Rider reports a damaged bike | `201` |
+| Admin files a report for a rider | `201` |
+| Report without a bike or station, or without a description | `400` |
+| Bike or station that does not exist | `400` |
+| Admin lists reports, with or without a status filter | `200` |
+| Unknown status filter | `400` |
+| Rider lists reports or reads fleet statistics | `403` |
+| Any request without a token | `401` |
 
 ## Task 5
 
@@ -340,8 +397,8 @@ The **Rentals** folder of the [Postman collection](../../postman/pedalup.postman
 | `GET` | `/api/users/me` | token | Own profile | US-021 | Implemented |
 | `PATCH` | `/api/users/me` | rider | Update name and phone | US-021 | Implemented |
 | `GET` | `/api/users/me/stats` | rider | Distance, CO2 saved and calories | US-021 | Implemented |
-| `GET` | `/api/stations` | token | Stations with free bikes and docks | US-004 | Planned |
-| `POST` | `/api/stations` | admin | Add a station and its docks | US-022 | Planned |
+| `GET` | `/api/stations` | token | Stations with free bikes and docks | US-004 | Implemented |
+| `POST` | `/api/stations` | admin | Add a station and its docks | US-022 | Implemented |
 | `GET` | `/api/bikes` | token | List and filter bikes | US-005 | Planned |
 | `POST` | `/api/bikes` | admin | Register a bike and its QR code | US-023 | Planned |
 | `PATCH` | `/api/bikes/:id/status` | admin | Maintenance or available | US-023 | Planned |
@@ -351,9 +408,9 @@ The **Rentals** folder of the [Postman collection](../../postman/pedalup.postman
 | `GET` | `/api/bikes/:id/location` | token | Last known position | US-026 | Planned |
 | `POST` | `/api/rentals/:id/end` | rider | Dock, lock and close the ride | US-011 | Implemented |
 | `GET` | `/api/rentals/history` | rider | Own past rides | US-021 | Implemented |
-| `POST` | `/api/reports` | rider | Report a damaged bike | US-018 | Planned |
-| `GET` | `/api/reports` | admin | All reports | US-027 | Planned |
-| `GET` | `/api/admin/stats` | admin | Fleet summary | US-025, US-026 | Planned |
+| `POST` | `/api/reports` | token | Report a damaged bike | US-018 | Implemented |
+| `GET` | `/api/reports` | admin | All reports | US-027 | Implemented |
+| `GET` | `/api/admin/stats` | admin | Fleet summary | US-025, US-026 | Implemented |
 
 Responses use `200` and `201` for success, `400` for bad input, `401` for a missing or expired token, `403` for a role that is not allowed, `404` for something that does not exist and `409` for a conflict such as a ride already ended or a full station.
 
