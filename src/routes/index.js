@@ -9,11 +9,11 @@ router.get('/health', (req, res) => {
 // Each module mounts its router here:
 router.use('/auth', require('./auth.routes'));
 // router.use('/users', require('./users.routes'));
-// router.use('/stations', require('./stations.routes'));
+router.use('/stations', require('./stations.routes'));
 // router.use('/bikes', require('./bikes.routes'));
 router.use('/rentals', require('./rentals.routes'));
-// router.use('/', require('./reports.routes'));
-
+ router.use('/', require('./reports.routes'));
+router.use('/admin', require('./admin.routes'));
 // TEMPORARY test routes for the auth middleware — delete once /users/me exists (Task 3)
 router.get('/test/me', authenticate, (req, res) => res.json(req.user));
 router.get('/test/admin', authenticate, authorize('admin'), (req, res) => res.json({ ok: true }));
