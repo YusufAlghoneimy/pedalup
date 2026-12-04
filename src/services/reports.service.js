@@ -1,0 +1,56 @@
+const pool = require('../config/db');
+const HttpError = require('../utils/httpError');
+
+const STATUSES = ['open', 'in_progress', 'resolved', 'closed'];
+
+// POST /reports (admin): file a report on behalf of a rider
+async function create({ rider_id, description, bike_id, station_id, session_id, photo_url }) {
+  if (!Number.isInteger(Number(rider_id)) || rider_id === null || rider_id === '')
+    throw new HttpError(400, 'rider_id is required');
+  if (typeof description !== 'string' || !description.trim())
+    throw new HttpError(400, 'description is required');
+  if (bike_id == null && station_id == null)
+    throw new HttpError(400, 'Provide bike_id or station_id');
+
+  const rider = await pool.query('SELECT 1 FROM riders WHERE rider_id = $1', [rider_id]);
+  if (rider.rowCount === 0) throw new HttpError(404, 'Rider not found');
+
+  // Take the next id first so reference_number can be CMP-0005, CMP-0006, ...
+  const { rows } = await pool.query(
+    `WITH n AS (SELECT nextval(pg_get_serial_sequence('complaints', 'complaint_id'))::int AS id)
+     INSERT INTO complaints
+       (complaint_id, rider_id, bike_id, station_id, session_id,
+        reference_number, description, photo_url)
+     SELECT n.id, $1::int, $2::int, $3::int, $4::int,
+            'CMP-' || lpad(n.id::text, 4, '0'), $5::text, $6::text
+     FROM n
+     RETURNING *`,
+    [rider_id, bike_id ?? null, station_id ?? null, session_id ?? null,
+     description.trim(), photo_url ?? null]
+  );
+  return rows[0]; // a wrong bike_id/station_id/session_id gives 400 via errorHandler (23503)
+}
+
+// GET /reports (admin): optional ?status=open
+async function list(status) {
+  if (status && !STATUSES.includes(status))
+    throw new HttpError(400, `status must be one of: ${STATUSES.join(', ')}`);
+
+  const { rows } = await pool.query(
+    `SELECT c.complaint_id, c.reference_number, c.description, c.photo_url,
+            c.status, c.time_stamp, c.closed_at,
+            c.rider_id, r.giu_email AS rider_email,
+            c.bike_id, b.qr_code AS bike_qr,
+            c.station_id, s.station_name
+     FROM complaints c
+     JOIN riders r        ON r.rider_id = c.rider_id
+     LEFT JOIN bikes b    ON b.bike_id = c.bike_id
+     LEFT JOIN stations s ON s.station_id = c.station_id
+     WHERE ($1::text IS NULL OR c.status = $1)
+     ORDER BY c.time_stamp DESC`,
+    [status || null]
+  );
+  return rows;
+}
+
+module.exports = { create, list };
