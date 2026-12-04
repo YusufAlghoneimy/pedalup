@@ -11,10 +11,18 @@ router.get('/health', (req, res) => {
 router.use('/auth', require('./auth.routes'));
 // router.use('/users', require('./users.routes'));
 // router.use('/stations', require('./stations.routes'));
-// router.use('/bikes', require('./bikes.routes'));
+router.use('/bikes', require('./bikes.routes'));
 router.use('/rentals', require('./rentals.routes'));
 // router.use('/', require('./reports.routes'));
+
+ feature/US-006-unlock-start-trip
+// TEMPORARY test routes for the auth middleware — delete once /users/me exists (Task 3)
+router.get('/test/me', authenticate, (req, res) => res.json(req.user));
+router.get('/test/admin', authenticate, authorize('admin'), (req, res) => res.json({ ok: true }));
+
+module.exports = router;
 
 // Mount usersRoutes at /users so its routes become /users/me, /users/me/stats, etc.
 router.use('/users', usersRoutes);
 module.exports = router;
+ main

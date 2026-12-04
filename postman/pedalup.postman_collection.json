@@ -1,10 +1,10 @@
 {
   "info": {
-    "_postman_id": "7a0e441b-0dba-4f5c-ad74-bd2a15812089",
+    "_postman_id": "ecfe131b-a7ec-4642-ac3c-c06b75c22fe7",
     "name": "pedalup",
     "schema": "https://schema.getpostman.com/json/collection/v2.1.0/collection.json",
-    "_exporter_id": "60210336",
-    "_collection_link": "https://go.postman.co/collection/60210336-7a0e441b-0dba-4f5c-ad74-bd2a15812089?source=collection_link"
+    "_exporter_id": "60204361",
+    "_collection_link": "https://go.postman.co/collection/60204361-ecfe131b-a7ec-4642-ac3c-c06b75c22fe7?source=collection_link"
   },
   "item": [
     {
@@ -105,7 +105,7 @@
             "header": [],
             "body": {
               "mode": "raw",
-              "raw": "{\"email\": \"rider@giu-uni.de\", \"password\": \"12345678\"}",
+              "raw": "{\"email\": \"rider1796393548@student.giu-uni.de\", \"password\": \"12345678\"}",
               "options": {
                 "raw": {
                   "language": "json"
@@ -113,13 +113,19 @@
               }
             },
             "url": {
-              "raw": "{{baseUrl}}/auth/login",
+              "raw": "{{baseUrl}}/auth/login?=",
               "host": [
                 "{{baseUrl}}"
               ],
               "path": [
                 "auth",
                 "login"
+              ],
+              "query": [
+                {
+                  "key": "",
+                  "value": ""
+                }
               ]
             }
           },
@@ -504,6 +510,200 @@
           "response": []
         }
       ]
+    },
+    {
+      "name": "Bikes",
+      "item": [
+        {
+          "name": "Fake QR",
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test('Status is 400', () => pm.response.to.have.status(400));"
+                ]
+              }
+            }
+          ],
+          "request": {
+            "auth": {
+              "type": "bearer",
+              "bearer": [
+                {
+                  "key": "token",
+                  "value": "{{json_web_token_09z6}}",
+                  "type": "string"
+                }
+              ]
+            },
+            "method": "POST",
+            "header": [],
+            "body": {
+              "mode": "raw",
+              "raw": "{\"qr_payload\": \"fake-qr-123\"}",
+              "options": {
+                "raw": {
+                  "language": "json"
+                }
+              }
+            },
+            "url": {
+              "raw": "{{baseUrl}}/bikes/1/unlock",
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "bikes",
+                "1",
+                "unlock"
+              ]
+            }
+          },
+          "response": []
+        },
+        {
+          "name": "Unlock bike",
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test('Status is 201', () => pm.response.to.have.status(201));"
+                ]
+              }
+            }
+          ],
+          "request": {
+            "auth": {
+              "type": "bearer",
+              "bearer": [
+                {
+                  "key": "token",
+                  "value": "{{json_web_token_09z6}}",
+                  "type": "string"
+                }
+              ]
+            },
+            "method": "POST",
+            "header": [],
+            "body": {
+              "mode": "raw",
+              "raw": "{\r\n  \"qr_payload\": \"QR-B002\"\r\n}\r\n",
+              "options": {
+                "raw": {
+                  "language": "json"
+                }
+              }
+            },
+            "url": {
+              "raw": "{{baseUrl}}/bikes/2/unlock",
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "bikes",
+                "2",
+                "unlock"
+              ]
+            }
+          },
+          "response": []
+        },
+        {
+          "name": "Unlock bike - no token",
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test('Status is 401', () => pm.response.to.have.status(401));"
+                ]
+              }
+            }
+          ],
+          "request": {
+            "auth": {
+              "type": "noauth"
+            },
+            "method": "POST",
+            "header": [],
+            "body": {
+              "mode": "raw",
+              "raw": "{\r\n  \"qr_payload\": \"QR-B002\"\r\n}\r\n",
+              "options": {
+                "raw": {
+                  "language": "json"
+                }
+              }
+            },
+            "url": {
+              "raw": "{{baseUrl}}/bikes/2/unlock",
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "bikes",
+                "2",
+                "unlock"
+              ]
+            }
+          },
+          "response": []
+        },
+        {
+          "name": "Unlock bike - second unlock",
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test('Status is 409', () => pm.response.to.have.status(409));"
+                ]
+              }
+            }
+          ],
+          "request": {
+            "auth": {
+              "type": "bearer",
+              "bearer": [
+                {
+                  "key": "token",
+                  "value": "{{json_web_token_09z6}}",
+                  "type": "string"
+                }
+              ]
+            },
+            "method": "POST",
+            "header": [],
+            "body": {
+              "mode": "raw",
+              "raw": "{\r\n  \"qr_payload\": \"QR-B002\"\r\n}\r\n",
+              "options": {
+                "raw": {
+                  "language": "json"
+                }
+              }
+            },
+            "url": {
+              "raw": "{{baseUrl}}/bikes/2/unlock",
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "bikes",
+                "2",
+                "unlock"
+              ]
+            }
+          },
+          "response": []
+        }
+      ]
     }
   ],
   "variable": [
@@ -522,6 +722,10 @@
     {
       "key": "rentalId",
       "value": ""
+    },
+    {
+      "key": "json_web_token_09z6",
+      "secret": true
     }
   ]
 }
