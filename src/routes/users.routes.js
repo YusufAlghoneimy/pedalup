@@ -2,7 +2,7 @@
 const express = require('express');
 
 // Import the authenticate middleware to verify JWT tokens on protected routes.
-const { authenticate } = require('../middleware/auth');
+const { authenticate, authorize } = require('../middleware/auth');
 
 // Import the users controller functions that handle each endpoint's request/response.
 const usersController = require('../controllers/users.controller');
@@ -13,11 +13,11 @@ const router = express.Router();
 // Register GET /me: runs authenticate first, then calls usersController.getMe.
 router.get('/me', authenticate, usersController.getMe);
 
-// Register PATCH /me: runs authenticate first, then calls usersController.patchMe.
-router.patch('/me', authenticate, usersController.patchMe);
+// Register PATCH /me: only riders have a name and phone, so admins get 403.
+router.patch('/me', authenticate, authorize('rider'), usersController.patchMe);
 
-// Register GET /me/stats: runs authenticate first, then calls usersController.getMeStats.
-router.get('/me/stats', authenticate, usersController.getMeStats);
+// Register GET /me/stats: only riders have rides, so admins get 403.
+router.get('/me/stats', authenticate, authorize('rider'), usersController.getMeStats);
 
 // Export the router so src/routes/index.js can mount it under /users.
 module.exports = router;

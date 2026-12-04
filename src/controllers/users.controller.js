@@ -5,8 +5,9 @@ const usersService = require('../services/users.service');
 async function getMe(req, res, next) {
   // Wrap in try/catch so unexpected errors are forwarded to the Express error handler.
   try {
-    // Query the database for the user whose ID came from the verified JWT (req.user.id).
-    const user = await usersService.getProfile(req.user.id);
+    // Query the database for the user whose ID and role came from the verified JWT.
+    // The role matters: admin 1 and rider 1 are different people in different tables.
+    const user = await usersService.getProfile(req.user.id, req.user.role);
 
     // If no user row was found, return a 404 Not Found JSON response.
     if (!user) {
@@ -29,15 +30,25 @@ async function patchMe(req, res, next) {
     // Whitelist safe columns that a user is allowed to update on their own profile.
     const allowedFields = ['name', 'phone'];
 
+    // A request with no body leaves req.body undefined, so fall back to an empty object.
+    const body = req.body || {};
+
+    // Longest value each field may have (the database columns are VARCHAR(100) and VARCHAR(20)).
+    const maxLength = { name: 100, phone: 20 };
+
     // Build a clean object containing only valid fields present in the request body.
     const updates = {};
 
     // Loop through each allowed field name.
     for (const field of allowedFields) {
       // Check if the client sent a defined value for this field in req.body.
-      if (req.body[field] !== undefined) {
+      if (body[field] !== undefined) {
+        // Reject anything that is not text of a sensible length with 400 Bad Request.
+        if (typeof body[field] !== 'string' || body[field].trim() === '' || body[field].length > maxLength[field]) {
+          return res.status(400).json({ error: `${field} must be text of 1 to ${maxLength[field]} characters` });
+        }
         // Copy the value into the updates object.
-        updates[field] = req.body[field];
+        updates[field] = body[field].trim();
       }
     }
 
