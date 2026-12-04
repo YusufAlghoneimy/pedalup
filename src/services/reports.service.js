@@ -3,9 +3,12 @@ const HttpError = require('../utils/httpError');
 
 const STATUSES = ['open', 'in_progress', 'resolved', 'closed'];
 
-// POST /reports (admin): file a report on behalf of a rider
-async function create({ rider_id, description, bike_id, station_id, session_id, photo_url }) {
-  if (!Number.isInteger(Number(rider_id)) || rider_id === null || rider_id === '')
+// POST /reports: a rider reports a damaged bike or station (US-018).
+// A rider always reports as themselves; an admin may file a report on behalf of a rider.
+async function create(body = {}, user = {}) {
+  const { description, bike_id, station_id, session_id, photo_url } = body;
+  const rider_id = user.role === 'rider' ? user.id : body.rider_id;
+  if (!Number.isInteger(Number(rider_id)) || rider_id == null || rider_id === '')
     throw new HttpError(400, 'rider_id is required');
   if (typeof description !== 'string' || !description.trim())
     throw new HttpError(400, 'description is required');

@@ -3,7 +3,7 @@ const service = require('../services/reports.service');
 // POST /api/reports
 async function create(req, res, next) {
   try {
-    res.status(201).json(await service.create(req.body));
+    res.status(201).json(await service.create(req.body, req.user));
   } catch (err) {
     next(err);
   }
