@@ -1,6 +1,5 @@
 const express = require('express');
 const router = express.Router();
-const { authenticate, authorize } = require('../middleware/auth');
 const usersRoutes = require('./users.routes');
 
 router.get('/health', (req, res) => {
@@ -27,9 +26,5 @@ router.use('/', require('./reports.routes'));
 
 // Admin routes
 router.use('/admin', require('./admin.routes'));
-
-// Temporary test routes
-router.get('/test/me', authenticate, (req, res) => res.json(req.user));
-router.get('/test/admin', authenticate, authorize('admin'), (req, res) => res.json({ ok: true }));
 
 module.exports = router;

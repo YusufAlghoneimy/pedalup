@@ -21,7 +21,7 @@ async function list() {
 const isNum = (v) => v !== undefined && v !== null && v !== '' && Number.isFinite(Number(v));
 
 // POST /stations: creates the station AND its docks in one transaction
-async function create({ station_name, station_type, latitude, longitude, total_docks }) {
+async function create({ station_name, station_type, latitude, longitude, total_docks } = {}) {
   const name = typeof station_name === 'string' ? station_name.trim() : '';
   if (!name) throw new HttpError(400, 'station_name is required');
   if (!TYPES.includes(station_type)) throw new HttpError(400, `station_type must be one of: ${TYPES.join(', ')}`);
