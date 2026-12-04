@@ -21,10 +21,10 @@ A REST API in Node.js and Express that sits between the PedalUp apps and the Mil
 |:-:|---|---|:-:|
 | 1 | Project setup and database | Omar Khalaf | Complete |
 | 2 | Registration, login and access control | Ahmed Mohamed | Complete |
-| 3 | | | |
+| 3 | Rider profile and personal statistics | Omar Khashaba | Complete |
 | 4 | | | |
 | 5 | | | |
-| 6 | | | |
+| 6 | Unlocking a bike and starting a trip | Ziad Bahaa | Complete |
 | 7 | Ride completion and history | Yusuf Osama | Complete |
 | 8 | Device endpoints and live location | Yusuf Osama | In progress |
 
@@ -134,13 +134,60 @@ The middleware was written with GitHub Copilot. The screenshots of the suggestio
 
 ---
 
-## Task 3
+## Task 3 &nbsp;·&nbsp; Rider Profile and Personal Statistics
+
+<sub>Omar Khashaba</sub>
+
+Three endpoints under `/api/users/me` let a logged-in user read their profile, edit it and see what their rides have added up to. The `me` in the path is deliberate: the user is taken from the login token, never from the URL, so nobody can open another person's profile by changing a number.
+
+<p align="center">
+  <img src="../images/m3/task3-get-profile-200.png" alt="GET /users/me returns the rider's profile" width="32%">
+  <img src="../images/m3/task3-patch-profile-200.png" alt="PATCH /users/me with a JSON body" width="32%">
+  <img src="../images/m3/task3-stats-200.png" alt="GET /users/me/stats returns the rider's totals" width="32%">
+</p>
+
+**Profile.** `GET /api/users/me` works for every role. The role inside the token decides which table is read, because admin number 1 and rider number 1 are different people stored in different tables. A rider sees their GIU email, name, phone, verification status and referral code. The password hash is never returned.
+
+**Editing.** `PATCH /api/users/me` changes only what the request contains, so sending just a phone number leaves the name as it was. Only `name` and `phone` are accepted. Every other field, such as the email, is ignored, so a rider cannot change their login through this endpoint. Each value must be text that fits its database column, at most 100 characters for the name and 20 for the phone.
+
+**Statistics.** `GET /api/users/me/stats` adds up the rider's completed rides into total kilometres, kilograms of CO2 saved and calories burned. It sums the values that ending a ride already stored (Task 7) rather than recalculating them, so the totals always agree with the ride history.
+
+| Check | Result |
+|---|:-:|
+| Rider reads their own profile | `200` |
+| Admin reads their own profile | `200`, from the admins table |
+| Rider updates name and phone | `200` with the updated profile |
+| Request without any accepted field | `400` |
+| Phone that is not text, or too long | `400` |
+| Admin edits a profile or reads statistics | `403` |
+| Statistics before the first ride | `200`, all totals `0` |
+| Any request without a token | `401` |
 
 ## Task 4
 
 ## Task 5
 
-## Task 6
+## Task 6: Unlock & Start Trip (US-006)
+- Implemented `POST /api/bikes/:id/unlock` with full PostgreSQL transaction (`FOR UPDATE`, QR validation, bike availability check, active session check, bike status/lock update, and session insert).
+- Tested in Postman and verified in pgAdmin:
+  - Valid unlock -> `201`
+
+<img width="1917" alt="image" src="../images/m3/task6-unlock-201.png" />
+
+  - Fake QR -> `400`
+ 
+<img width="1915" alt="image" src="../images/m3/task6-fake-qr-400.png" />
+
+  - Missing token -> `401`
+
+<img width="1917" alt="image" src="../images/m3/task6-no-token-401.png" />
+
+ 
+  - Second unlock / bike in use -> `409`
+
+<img width="1917" alt="image" src="../images/m3/task6-second-unlock-409.png" />
+
+- Exported updated Postman collection to `postman/`.
 
 ---
 
@@ -290,15 +337,15 @@ The **Rentals** folder of the [Postman collection](../../postman/pedalup.postman
 | `GET` | `/api/health` | public | Server and database check | | Implemented |
 | `POST` | `/api/auth/register` | public | Create a rider account with a GIU email | US-001 | Implemented |
 | `POST` | `/api/auth/login` | public | Log in and receive a token | US-003 | Implemented |
-| `GET` | `/api/users/me` | token | Own profile | US-021 | Planned |
-| `PATCH` | `/api/users/me` | rider | Update name and phone | US-021 | Planned |
-| `GET` | `/api/users/me/stats` | rider | Distance, CO2 saved and calories | US-021 | Planned |
+| `GET` | `/api/users/me` | token | Own profile | US-021 | Implemented |
+| `PATCH` | `/api/users/me` | rider | Update name and phone | US-021 | Implemented |
+| `GET` | `/api/users/me/stats` | rider | Distance, CO2 saved and calories | US-021 | Implemented |
 | `GET` | `/api/stations` | token | Stations with free bikes and docks | US-004 | Planned |
 | `POST` | `/api/stations` | admin | Add a station and its docks | US-022 | Planned |
 | `GET` | `/api/bikes` | token | List and filter bikes | US-005 | Planned |
 | `POST` | `/api/bikes` | admin | Register a bike and its QR code | US-023 | Planned |
 | `PATCH` | `/api/bikes/:id/status` | admin | Maintenance or available | US-023 | Planned |
-| `POST` | `/api/bikes/:id/unlock` | rider | Scan, unlock and start the ride | US-006 | Planned |
+| `POST` | `/api/bikes/:id/unlock` | rider | Scan, unlock and start the ride | US-006 | Implemented |
 | `GET` | `/api/bikes/:id/lock-status` | device | Lock asks whether to open | US-006 | Planned |
 | `POST` | `/api/bikes/:id/location` | device | Bike reports its position | US-026 | Planned |
 | `GET` | `/api/bikes/:id/location` | token | Last known position | US-026 | Planned |
