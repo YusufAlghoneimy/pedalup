@@ -85,7 +85,7 @@ The Milestone 2 schema already stores bike coordinates, QR codes and every time 
 
 ### Installation and Setup
 
-1. **Create the database.** Make an empty database called `smart_bike_rental` and run the scripts in [`schema/`](../../schema) in order: `01`, `02`, `03`, then `04`.
+1. **Create the database.** Make an empty database called `smart_bike_rental` and run the scripts in [`schema/`](../../schema) in order: `01`, `02`, `03`, `04`, then `05`. The last one adds the test admin `admin@giu-uni.de` with the password `Admin12345`, because the seed data only holds placeholder passwords.
 2. **Configure.** Copy `.env.example` to `.env` and put your PostgreSQL password into `DATABASE_URL`.
 3. **Start the API.** Run `npm install`, then `npm run dev`. The terminal prints `Server listening on port 3000`.
 
@@ -379,13 +379,33 @@ The transaction itself is in [`src/services/rentals.service.js`](../../src/servi
 
 ### Testing
 
-The **Rentals** folder of the [Postman collection](../../postman/pedalup.postman_collection.json) holds four requests that run in order against one ride: ending it without a station, ending it, ending it again, and reading the history. Together they make seven assertions, and all seven pass.
+The **Rentals** folder of the [Postman collection](../../postman/pedalup.postman_collection.json) continues the ride that the Bikes folder unlocked. It picks another station with a free dock, ends the ride without a station, ends it properly, ends it again, reads the history and finally checks that the rider's totals equal the sum of their ride history.
 
 ---
 
 ## Task 8
 
 ---
+
+## Testing the API
+
+The [Postman collection](../../postman/pedalup.postman_collection.json) follows one rider through the whole system in order: registering and logging in, editing the profile, finding a station, unlocking a bike, ending the ride, reporting a damaged bike, and finally the admin's view of the fleet. Every request carries its own tests, and each step passes the values it creates, such as the login tokens and the ride id, on to the next one.
+
+| Folder | Requests | Task |
+|---|:-:|:-:|
+| Auth | 9 | 2 |
+| Users | 5 | 3 |
+| Stations | 4 | 4 |
+| Bikes | 5 | 6 |
+| Rentals | 6 | 7 |
+| Reports | 6 | 4 |
+| Stats | 3 | 4 |
+
+1. Prepare the database with the scripts `01` to `05` and start the API with `npm run dev`.
+2. In Postman, choose **Import** and select `postman/pedalup.postman_collection.json`.
+3. Open the collection, choose **Run**, and start the run with the folders in their listed order.
+
+All 38 requests and their 57 assertions pass on a fresh database, and the collection can be run again and again on the same database, because it registers a new rider and a new station each time and returns the bike to a station with a free dock.
 
 ## Endpoints and User Stories
 
