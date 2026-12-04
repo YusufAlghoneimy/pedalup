@@ -24,7 +24,7 @@ A REST API in Node.js and Express that sits between the PedalUp apps and the Mil
 | 3 | Rider profile and personal statistics | Omar Khashaba | Complete |
 | 4 | | | |
 | 5 | | | |
-| 6 | | | |
+| 6 | Unlocking a bike and starting a trip | Ziad Bahaa | Complete |
 | 7 | Ride completion and history | Yusuf Osama | Complete |
 | 8 | Device endpoints and live location | Yusuf Osama | In progress |
 
@@ -167,7 +167,59 @@ Three endpoints under `/api/users/me` let a logged-in user read their profile, e
 
 ## Task 5
 
-## Task 6
+## Task 6 &nbsp;·&nbsp; Unlocking a Bike and Starting a Trip
+
+<sub>Ziad Bahaa</sub>
+
+The rider scans the QR code on a docked bike, and `POST /api/bikes/:id/unlock` checks the code, opens the smart lock and starts the ride. It is the opening half of every trip, and ending a ride (Task 7) closes it.
+
+```mermaid
+%%{init: {'theme':'base','themeVariables':{'fontSize':'16px','primaryColor':'#ede9fe','primaryBorderColor':'#7c3aed','primaryTextColor':'#1e1033','lineColor':'#8b5cf6','actorBkg':'#7c3aed','actorBorder':'#5b21b6','actorTextColor':'#ffffff','actorLineColor':'#a78bfa','signalColor':'#8b5cf6','signalTextColor':'#8b5cf6','labelBoxBkgColor':'#7c3aed','labelTextColor':'#ffffff','noteBkgColor':'#ede9fe','noteBorderColor':'#7c3aed','noteTextColor':'#1e1033','sequenceNumberColor':'#ffffff'}}}%%
+sequenceDiagram
+    autonumber
+    actor Rider
+    participant API as Express API
+    participant DB as PostgreSQL
+    Rider->>API: POST /bikes/:id/unlock with token and QR code
+    Note over API: authenticate, authorize rider
+    API->>DB: BEGIN and lock the bike row (FOR UPDATE)
+    API->>DB: check the QR code and that the bike is available
+    API->>DB: check the rider is not blocked and has no active ride
+    API->>DB: bike in use and unlocked, dock freed
+    API->>DB: insert the new ride with the current price rule
+    API->>DB: COMMIT
+    API-->>Rider: 201 Created with the ride and the unlock command
+```
+
+The whole unlock is one database transaction. `FOR UPDATE` locks the bike's row until the transaction ends, so when two riders scan the same bike at the same moment, one gets the bike and the other is told it is already in use. If any check fails, nothing is saved and the bike stays locked in its dock.
+
+### Unlocking a Bike
+
+<p align="center"><img src="../images/m3/task6-unlock-201.png" alt="Unlocking bike 2 returns 201 with the new active ride" width="80%"></p>
+
+A valid unlock returns `201 Created` with the new ride, now `active`, its start station and the price rule in effect, together with the `UNLOCK` command for the smart lock. In pgAdmin the bike changes to `in_use` and `UNLOCKED`, its dock becomes free, and the station gains one free dock for other riders to return bikes to.
+
+### Request Validation
+
+<p align="center">
+  <img src="../images/m3/task6-fake-qr-400.png" alt="A fake QR code is refused with 400" width="49%">
+  <img src="../images/m3/task6-no-token-401.png" alt="Unlocking without a token is refused with 401" width="49%">
+</p>
+<p align="center"><img src="../images/m3/task6-second-unlock-409.png" alt="Unlocking a bike that is already in use is refused with 409" width="49%"></p>
+
+| Situation | Result |
+|---|:-:|
+| Valid QR code on an available bike | `201` |
+| No QR code in the request | `400` |
+| QR code that does not belong to the bike | `400` |
+| Bike id that is not a number | `400` |
+| No token, or an admin token | `401` or `403` |
+| Rider who is currently blocked | `403` |
+| Bike that does not exist | `404` |
+| Bike already in use, in maintenance or out of service | `409` |
+| Rider who already has an active ride | `409` |
+
+The **Bikes** folder of the [Postman collection](../../postman/pedalup.postman_collection.json) covers a fake QR code, a valid unlock, an unlock without a token and a second unlock of the same bike.
 
 ---
 
@@ -325,7 +377,7 @@ The **Rentals** folder of the [Postman collection](../../postman/pedalup.postman
 | `GET` | `/api/bikes` | token | List and filter bikes | US-005 | Planned |
 | `POST` | `/api/bikes` | admin | Register a bike and its QR code | US-023 | Planned |
 | `PATCH` | `/api/bikes/:id/status` | admin | Maintenance or available | US-023 | Planned |
-| `POST` | `/api/bikes/:id/unlock` | rider | Scan, unlock and start the ride | US-006 | Planned |
+| `POST` | `/api/bikes/:id/unlock` | rider | Scan, unlock and start the ride | US-006 | Implemented |
 | `GET` | `/api/bikes/:id/lock-status` | device | Lock asks whether to open | US-006 | Planned |
 | `POST` | `/api/bikes/:id/location` | device | Bike reports its position | US-026 | Planned |
 | `GET` | `/api/bikes/:id/location` | token | Last known position | US-026 | Planned |
