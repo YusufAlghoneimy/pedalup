@@ -383,7 +383,100 @@ The **Rentals** folder of the [Postman collection](../../postman/pedalup.postman
 
 ---
 
-## Task 8
+## Task 8 &nbsp;·&nbsp; Device Endpoints and Live Location
+
+<sub>Yahia Amr</sub>
+
+Every bike carries two pieces of hardware that talk to the API without a person behind them: a smart lock that has to know when to open, and a GPS unit that reports where the bike is. The rider app then reads that position to show the bike on the map.
+
+```mermaid
+%%{init: {'theme':'base','themeVariables':{'fontSize':'16px','primaryColor':'#ede9fe','primaryBorderColor':'#7c3aed','primaryTextColor':'#1e1033','lineColor':'#8b5cf6','edgeLabelBackground':'#f5f3ff'}}}%%
+flowchart LR
+    LOCK(["Smart lock"]):::edge -- "GET /lock-status<br/>x-device-key" --> API["Express API"]
+    GPS(["GPS unit"]):::edge -- "POST /location<br/>x-device-key" --> API
+    APP(["Rider app"]):::edge -- "GET /location<br/>login token" --> API
+    API <--> DB[("bikes table<br/>lock_state, latitude,<br/>longitude, last_location_at")]
+    classDef default stroke-width:2px,font-weight:600;
+    classDef edge fill:#7c3aed,stroke:#5b21b6,color:#ffffff,stroke-width:2px,font-weight:600;
+```
+
+### Device Authentication
+
+A lock or a GPS unit cannot type a password or log in, so it identifies itself with a shared secret instead. `middleware/deviceAuth.js` compares the `x-device-key` header with `DEVICE_KEY` from `.env` and lets the request through only when they match. A missing key, a wrong key, or a rider's login token in place of the key are all refused before the request reaches the database.
+
+```json
+401 Unauthorized
+{ "error": "Invalid or missing device key" }
+```
+
+### Lock Status
+
+`GET /api/bikes/:id/lock-status` is the question the lock keeps asking: should I be open? It answers from the same `lock_state` column that unlocking (Task 6) and ending a ride (Task 7) change, so the lock follows the ride without any extra step.
+
+```json
+During the ride                                      After the ride ends
+{                                                    {
+  "bike_id": 2,                                        "bike_id": 2,
+  "lock_state": "UNLOCKED",                            "lock_state": "LOCKED",
+  "bike_status": "in_use"                              "bike_status": "available"
+}                                                    }
+```
+
+### Reporting the Position
+
+`POST /api/bikes/:id/location` receives the bike's coordinates, as `latitude` and `longitude` or in the brief's shorter form `lat` and `lng`. Both values must be numbers, the latitude between -90 and 90 and the longitude between -180 and 180. The position is saved together with the time it was received, and the coordinates come back as numbers rather than text.
+
+```json
+200 OK                                               400 Bad Request (latitude 95)
+{                                                    {
+  "bike_id": 2,                                        "success": false,
+  "latitude": 30.0235,                                 "error": "latitude must be between -90 and 90"
+  "longitude": 31.7392,                              }
+  "last_location_at": "2026-12-05T18:49:23.023Z"
+}
+```
+
+### Reading the Position
+
+`GET /api/bikes/:id/location` is the rider app's side. Any logged-in user receives the bike's last known position, the time it was reported and whether the bike is in use, which is enough to place it on a map.
+
+```json
+{
+  "bike_id": 2,
+  "bike_status": "in_use",
+  "latitude": 30.02355,
+  "longitude": 31.73926,
+  "last_location_at": "2026-12-05T18:49:29.360Z"
+}
+```
+
+### GPS Simulator
+
+Until a real GPS module is fitted, `scripts/gps-simulator.js` plays its part. It sends a new position every three seconds, each one slightly further northeast of the GIU main gate, using the same device key as real hardware. Started with a bike number, it reports every update it sends:
+
+```text
+> node scripts/gps-simulator.js 2
+Starting GPS simulator for Bike #2 (Ctrl+C to stop)...
+[Bike 2] Updated -> lat: 30.02325, lng: 31.73902 at 2026-12-05T18:49:23.388Z
+[Bike 2] Updated -> lat: 30.0234, lng: 31.73914 at 2026-12-05T18:49:26.357Z
+[Bike 2] Updated -> lat: 30.02355, lng: 31.73926 at 2026-12-05T18:49:29.360Z
+```
+
+Reading the location in Postman while the simulator runs shows the coordinates change with every update, which is exactly what a rider watching the map would see.
+
+| Check | Result |
+|---|:-:|
+| Lock asks with the right device key | `200` |
+| Lock reads `UNLOCKED` during a ride and `LOCKED` after it | `200` |
+| Device request without a key, with a wrong key, or with a login token | `401` |
+| Valid position, as `latitude`/`longitude` or `lat`/`lng` | `200` |
+| Position out of range, not a number, or missing | `400` |
+| Bike id that is not a number | `400` |
+| Bike that does not exist | `404` |
+| Rider reads the position | `200` |
+| Position read without a login token | `401` |
+
+The **Device** folder of the [Postman collection](../../postman/pedalup.postman_collection.json) runs these checks against the bike unlocked in the Bikes folder, and the Rentals folder confirms that the lock reads `LOCKED` again once the ride has ended.
 
 ---
 
