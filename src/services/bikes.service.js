@@ -64,4 +64,61 @@ async function unlockAndStartTrip(bikeId, riderId, qrPayload) {
   }
 }
 
-module.exports = { unlockAndStartTrip };
+// Helper: checks that a value is a real number
+const isNum = (v) => v !== undefined && v !== null && v !== '' && Number.isFinite(Number(v));
+
+// GET /api/bikes/:id/lock-status (device checks if it should lock or unlock)
+async function getLockStatus(bikeId) {
+  const { rows } = await pool.query(
+    `SELECT bike_id, lock_state, bike_status
+     FROM bikes
+     WHERE bike_id = $1`,
+    [bikeId]
+  );
+
+  if (!rows[0]) throw new HttpError(404, 'Bike not found');
+  return rows[0];
+}
+
+// POST /api/bikes/:id/location (device sends its current GPS coordinates)
+async function updateLocation(bikeId, { latitude, longitude } = {}) {
+  if (!isNum(latitude) || !isNum(longitude)) {
+    throw new HttpError(400, 'latitude and longitude must be valid numbers');
+  }
+
+  const lat = Number(latitude);
+  const lng = Number(longitude);
+
+  if (lat < -90 || lat > 90) {
+    throw new HttpError(400, 'latitude must be between -90 and 90');
+  }
+  if (lng < -180 || lng > 180) {
+    throw new HttpError(400, 'longitude must be between -180 and 180');
+  }
+
+  const { rows } = await pool.query(
+    `UPDATE bikes
+     SET latitude = $2, longitude = $3, last_location_at = NOW()
+     WHERE bike_id = $1
+     RETURNING bike_id, latitude::float, longitude::float, last_location_at`,
+    [bikeId, lat, lng]
+  );
+
+  if (!rows[0]) throw new HttpError(404, 'Bike not found');
+  return rows[0];
+}
+
+// GET /api/bikes/:id/location (rider app checks where the bike is right now)
+async function getLocation(bikeId) {
+  const { rows } = await pool.query(
+    `SELECT bike_id, bike_status, latitude::float, longitude::float, last_location_at
+     FROM bikes
+     WHERE bike_id = $1`,
+    [bikeId]
+  );
+
+  if (!rows[0]) throw new HttpError(404, 'Bike not found');
+  return rows[0];
+}
+
+module.exports = { unlockAndStartTrip, getLockStatus, updateLocation, getLocation };
