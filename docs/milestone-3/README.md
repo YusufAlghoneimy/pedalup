@@ -26,7 +26,7 @@ A REST API in Node.js and Express that sits between the PedalUp apps and the Mil
 | 5 | | | |
 | 6 | Unlocking a bike and starting a trip | Ziad Bahaa | Complete |
 | 7 | Ride completion and history | Yusuf Osama | Complete |
-| 8 | Device endpoints and live location | Yusuf Osama | In progress |
+| 8 | Device endpoints and live location | Yahia Amr | Complete |
 
 ## Request Lifecycle
 
@@ -389,7 +389,7 @@ The **Rentals** folder of the [Postman collection](../../postman/pedalup.postman
 
 ## Testing the API
 
-The [Postman collection](../../postman/pedalup.postman_collection.json) follows one rider through the whole system in order: registering and logging in, editing the profile, finding a station, unlocking a bike, ending the ride, reporting a damaged bike, and finally the admin's view of the fleet. Every request carries its own tests, and each step passes the values it creates, such as the login tokens and the ride id, on to the next one.
+The [Postman collection](../../postman/pedalup.postman_collection.json) follows one rider through the whole system in order: registering and logging in, editing the profile, finding a station, unlocking a bike, the bike's lock and GPS reporting to the API, ending the ride, reporting a damaged bike, and finally the admin's view of the fleet. Every request carries its own tests, and each step passes the values it creates, such as the login tokens and the ride id, on to the next one.
 
 | Folder | Requests | Task |
 |---|:-:|:-:|
@@ -397,7 +397,8 @@ The [Postman collection](../../postman/pedalup.postman_collection.json) follows 
 | Users | 5 | 3 |
 | Stations | 4 | 4 |
 | Bikes | 5 | 6 |
-| Rentals | 6 | 7 |
+| Device | 7 | 8 |
+| Rentals | 7 | 7 |
 | Reports | 6 | 4 |
 | Stats | 3 | 4 |
 
@@ -405,7 +406,7 @@ The [Postman collection](../../postman/pedalup.postman_collection.json) follows 
 2. In Postman, choose **Import** and select `postman/pedalup.postman_collection.json`.
 3. Open the collection, choose **Run**, and start the run with the folders in their listed order.
 
-All 38 requests and their 57 assertions pass on a fresh database, and the collection can be run again and again on the same database, because it registers a new rider and a new station each time and returns the bike to a station with a free dock.
+All 46 requests and their 69 assertions pass on a fresh database, and the collection can be run again and again on the same database, because it registers a new rider and a new station each time and returns the bike to a station with a free dock.
 
 ## Endpoints and User Stories
 
@@ -423,9 +424,9 @@ All 38 requests and their 57 assertions pass on a fresh database, and the collec
 | `POST` | `/api/bikes` | admin | Register a bike and its QR code | US-023 | Planned |
 | `PATCH` | `/api/bikes/:id/status` | admin | Maintenance or available | US-023 | Planned |
 | `POST` | `/api/bikes/:id/unlock` | rider | Scan, unlock and start the ride | US-006 | Implemented |
-| `GET` | `/api/bikes/:id/lock-status` | device | Lock asks whether to open | US-006 | Planned |
-| `POST` | `/api/bikes/:id/location` | device | Bike reports its position | US-026 | Planned |
-| `GET` | `/api/bikes/:id/location` | token | Last known position | US-026 | Planned |
+| `GET` | `/api/bikes/:id/lock-status` | device | Lock asks whether to open | US-006 | Implemented |
+| `POST` | `/api/bikes/:id/location` | device | Bike reports its position | US-026 | Implemented |
+| `GET` | `/api/bikes/:id/location` | token | Last known position | US-026 | Implemented |
 | `POST` | `/api/rentals/:id/end` | rider | Dock, lock and close the ride | US-011 | Implemented |
 | `GET` | `/api/rentals/history` | rider | Own past rides | US-021 | Implemented |
 | `POST` | `/api/reports` | token | Report a damaged bike | US-018 | Implemented |
