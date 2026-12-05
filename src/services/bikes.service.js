@@ -81,7 +81,11 @@ async function getLockStatus(bikeId) {
 }
 
 // POST /api/bikes/:id/location (device sends its current GPS coordinates)
-async function updateLocation(bikeId, { latitude, longitude } = {}) {
+// Accepts { latitude, longitude } or the brief's shorter { lat, lng }.
+async function updateLocation(bikeId, { latitude, longitude, lat: latShort, lng: lngShort } = {}) {
+  if (latitude === undefined) latitude = latShort;
+  if (longitude === undefined) longitude = lngShort;
+
   if (!isNum(latitude) || !isNum(longitude)) {
     throw new HttpError(400, 'latitude and longitude must be valid numbers');
   }

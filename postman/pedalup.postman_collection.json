@@ -1104,6 +1104,300 @@
 			]
 		},
 		{
+			"name": "Device",
+			"item": [
+				{
+					"name": "Lock status - no device key",
+					"event": [
+						{
+							"listen": "test",
+							"script": {
+								"type": "text/javascript",
+								"exec": [
+									"pm.test('Status is 401', () => pm.response.to.have.status(401));"
+								]
+							}
+						}
+					],
+					"request": {
+						"method": "GET",
+						"header": [],
+						"url": {
+							"raw": "{{baseUrl}}/bikes/2/lock-status",
+							"host": [
+								"{{baseUrl}}"
+							],
+							"path": [
+								"bikes",
+								"2",
+								"lock-status"
+							]
+						},
+						"auth": {
+							"type": "noauth"
+						}
+					}
+				},
+				{
+					"name": "Lock status - rented bike",
+					"event": [
+						{
+							"listen": "test",
+							"script": {
+								"type": "text/javascript",
+								"exec": [
+									"pm.test('Status is 200', () => pm.response.to.have.status(200));",
+									"pm.test('The lock reads UNLOCKED during the ride', () => pm.expect(pm.response.json().lock_state).to.eql('UNLOCKED'));"
+								]
+							}
+						}
+					],
+					"request": {
+						"method": "GET",
+						"header": [
+							{
+								"key": "x-device-key",
+								"value": "{{deviceKey}}"
+							}
+						],
+						"url": {
+							"raw": "{{baseUrl}}/bikes/2/lock-status",
+							"host": [
+								"{{baseUrl}}"
+							],
+							"path": [
+								"bikes",
+								"2",
+								"lock-status"
+							]
+						},
+						"auth": {
+							"type": "noauth"
+						}
+					}
+				},
+				{
+					"name": "Send location",
+					"event": [
+						{
+							"listen": "test",
+							"script": {
+								"type": "text/javascript",
+								"exec": [
+									"pm.test('Status is 200', () => pm.response.to.have.status(200));",
+									"pm.test('Coordinates come back as numbers', () => { const b = pm.response.json(); pm.expect(b.latitude).to.eql(30.0245); pm.expect(b.longitude).to.eql(31.7401); });"
+								]
+							}
+						}
+					],
+					"request": {
+						"method": "POST",
+						"header": [
+							{
+								"key": "Content-Type",
+								"value": "application/json"
+							},
+							{
+								"key": "x-device-key",
+								"value": "{{deviceKey}}"
+							}
+						],
+						"url": {
+							"raw": "{{baseUrl}}/bikes/2/location",
+							"host": [
+								"{{baseUrl}}"
+							],
+							"path": [
+								"bikes",
+								"2",
+								"location"
+							]
+						},
+						"auth": {
+							"type": "noauth"
+						},
+						"body": {
+							"mode": "raw",
+							"raw": "{\n  \"latitude\": 30.0245,\n  \"longitude\": 31.7401\n}",
+							"options": {
+								"raw": {
+									"language": "json"
+								}
+							}
+						}
+					}
+				},
+				{
+					"name": "Send location - out of range",
+					"event": [
+						{
+							"listen": "test",
+							"script": {
+								"type": "text/javascript",
+								"exec": [
+									"pm.test('Status is 400', () => pm.response.to.have.status(400));"
+								]
+							}
+						}
+					],
+					"request": {
+						"method": "POST",
+						"header": [
+							{
+								"key": "Content-Type",
+								"value": "application/json"
+							},
+							{
+								"key": "x-device-key",
+								"value": "{{deviceKey}}"
+							}
+						],
+						"url": {
+							"raw": "{{baseUrl}}/bikes/2/location",
+							"host": [
+								"{{baseUrl}}"
+							],
+							"path": [
+								"bikes",
+								"2",
+								"location"
+							]
+						},
+						"auth": {
+							"type": "noauth"
+						},
+						"body": {
+							"mode": "raw",
+							"raw": "{\n  \"latitude\": 95,\n  \"longitude\": 31.74\n}",
+							"options": {
+								"raw": {
+									"language": "json"
+								}
+							}
+						}
+					}
+				},
+				{
+					"name": "Send location - no device key",
+					"event": [
+						{
+							"listen": "test",
+							"script": {
+								"type": "text/javascript",
+								"exec": [
+									"pm.test('Status is 401', () => pm.response.to.have.status(401));"
+								]
+							}
+						}
+					],
+					"request": {
+						"method": "POST",
+						"header": [
+							{
+								"key": "Content-Type",
+								"value": "application/json"
+							}
+						],
+						"url": {
+							"raw": "{{baseUrl}}/bikes/2/location",
+							"host": [
+								"{{baseUrl}}"
+							],
+							"path": [
+								"bikes",
+								"2",
+								"location"
+							]
+						},
+						"auth": {
+							"type": "noauth"
+						},
+						"body": {
+							"mode": "raw",
+							"raw": "{\n  \"latitude\": 30.02,\n  \"longitude\": 31.74\n}",
+							"options": {
+								"raw": {
+									"language": "json"
+								}
+							}
+						}
+					}
+				},
+				{
+					"name": "Get location - Rider",
+					"event": [
+						{
+							"listen": "test",
+							"script": {
+								"type": "text/javascript",
+								"exec": [
+									"pm.test('Status is 200', () => pm.response.to.have.status(200));",
+									"pm.test('The app sees the position the bike sent', () => { const b = pm.response.json(); pm.expect(b.latitude).to.eql(30.0245); pm.expect(b.bike_status).to.eql('in_use'); });"
+								]
+							}
+						}
+					],
+					"request": {
+						"method": "GET",
+						"header": [],
+						"url": {
+							"raw": "{{baseUrl}}/bikes/2/location",
+							"host": [
+								"{{baseUrl}}"
+							],
+							"path": [
+								"bikes",
+								"2",
+								"location"
+							]
+						},
+						"auth": {
+							"type": "bearer",
+							"bearer": [
+								{
+									"key": "token",
+									"value": "{{riderToken}}",
+									"type": "string"
+								}
+							]
+						}
+					}
+				},
+				{
+					"name": "Get location - no token",
+					"event": [
+						{
+							"listen": "test",
+							"script": {
+								"type": "text/javascript",
+								"exec": [
+									"pm.test('Status is 401', () => pm.response.to.have.status(401));"
+								]
+							}
+						}
+					],
+					"request": {
+						"method": "GET",
+						"header": [],
+						"url": {
+							"raw": "{{baseUrl}}/bikes/2/location",
+							"host": [
+								"{{baseUrl}}"
+							],
+							"path": [
+								"bikes",
+								"2",
+								"location"
+							]
+						},
+						"auth": {
+							"type": "noauth"
+						}
+					}
+				}
+			]
+		},
+		{
 			"name": "Rentals",
 			"item": [
 				{
@@ -1251,6 +1545,44 @@
 									"language": "json"
 								}
 							}
+						}
+					}
+				},
+				{
+					"name": "Lock status - after the ride",
+					"event": [
+						{
+							"listen": "test",
+							"script": {
+								"type": "text/javascript",
+								"exec": [
+									"pm.test('Status is 200', () => pm.response.to.have.status(200));",
+									"pm.test('The lock reads LOCKED again', () => pm.expect(pm.response.json().lock_state).to.eql('LOCKED'));"
+								]
+							}
+						}
+					],
+					"request": {
+						"method": "GET",
+						"header": [
+							{
+								"key": "x-device-key",
+								"value": "{{deviceKey}}"
+							}
+						],
+						"url": {
+							"raw": "{{baseUrl}}/bikes/2/lock-status",
+							"host": [
+								"{{baseUrl}}"
+							],
+							"path": [
+								"bikes",
+								"2",
+								"lock-status"
+							]
+						},
+						"auth": {
+							"type": "noauth"
 						}
 					}
 				},
@@ -1787,6 +2119,10 @@
 		{
 			"key": "baseUrl",
 			"value": "http://localhost:3000/api"
+		},
+		{
+			"key": "deviceKey",
+			"value": "bike-device-key-123"
 		},
 		{
 			"key": "riderEmail",
