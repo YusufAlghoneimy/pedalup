@@ -3,8 +3,7 @@
 		"_postman_id": "ecfe131b-a7ec-4642-ac3c-c06b75c22fe7",
 		"name": "pedalup",
 		"schema": "https://schema.getpostman.com/json/collection/v2.1.0/collection.json",
-		"_exporter_id": "60204361",
-		"_collection_link": "https://go.postman.co/collection/60204361-ecfe131b-a7ec-4642-ac3c-c06b75c22fe7?source=collection_link"
+		"description": "PedalUp API, Milestone 3. Run the folders in order on a database prepared with schema/01 to 05 and the API running (npm run dev)."
 	},
 	"item": [
 		{
@@ -839,7 +838,7 @@
 			]
 		},
 		{
-			"name": "Bike Management",
+			"name": "Bikes",
 			"item": [
 				{
 					"name": "List bikes - Rider",
@@ -1500,12 +1499,7 @@
 							}
 						}
 					}
-				}
-			]
-		},
-		{
-			"name": "Bikes",
-			"item": [
+				},
 				{
 					"name": "Fake QR",
 					"event": [
@@ -1584,13 +1578,13 @@
 							}
 						],
 						"url": {
-							"raw": "{{baseUrl}}/bikes/2/unlock",
+							"raw": "{{baseUrl}}/bikes/{{bikeId}}/unlock",
 							"host": [
 								"{{baseUrl}}"
 							],
 							"path": [
 								"bikes",
-								"2",
+								"{{bikeId}}",
 								"unlock"
 							]
 						},
@@ -1606,7 +1600,7 @@
 						},
 						"body": {
 							"mode": "raw",
-							"raw": "{\n  \"qr_payload\": \"QR-B002\"\n}",
+							"raw": "{\n  \"qr_payload\": \"{{qrPayload}}\"\n}",
 							"options": {
 								"raw": {
 									"language": "json"
@@ -1637,13 +1631,13 @@
 							}
 						],
 						"url": {
-							"raw": "{{baseUrl}}/bikes/2/unlock",
+							"raw": "{{baseUrl}}/bikes/{{bikeId}}/unlock",
 							"host": [
 								"{{baseUrl}}"
 							],
 							"path": [
 								"bikes",
-								"2",
+								"{{bikeId}}",
 								"unlock"
 							]
 						},
@@ -1652,7 +1646,7 @@
 						},
 						"body": {
 							"mode": "raw",
-							"raw": "{\n  \"qr_payload\": \"QR-B002\"\n}",
+							"raw": "{\n  \"qr_payload\": \"{{qrPayload}}\"\n}",
 							"options": {
 								"raw": {
 									"language": "json"
@@ -1683,13 +1677,13 @@
 							}
 						],
 						"url": {
-							"raw": "{{baseUrl}}/bikes/2/unlock",
+							"raw": "{{baseUrl}}/bikes/{{bikeId}}/unlock",
 							"host": [
 								"{{baseUrl}}"
 							],
 							"path": [
 								"bikes",
-								"2",
+								"{{bikeId}}",
 								"unlock"
 							]
 						},
@@ -1705,7 +1699,7 @@
 						},
 						"body": {
 							"mode": "raw",
-							"raw": "{\n  \"qr_payload\": \"QR-B002\"\n}",
+							"raw": "{\n  \"qr_payload\": \"{{qrPayload}}\"\n}",
 							"options": {
 								"raw": {
 									"language": "json"
@@ -1766,12 +1760,7 @@
 							}
 						}
 					}
-				}
-			]
-		},
-		{
-			"name": "Device",
-			"item": [
+				},
 				{
 					"name": "Lock status - no device key",
 					"event": [
@@ -1789,13 +1778,13 @@
 						"method": "GET",
 						"header": [],
 						"url": {
-							"raw": "{{baseUrl}}/bikes/2/lock-status",
+							"raw": "{{baseUrl}}/bikes/{{bikeId}}/lock-status",
 							"host": [
 								"{{baseUrl}}"
 							],
 							"path": [
 								"bikes",
-								"2",
+								"{{bikeId}}",
 								"lock-status"
 							]
 						},
@@ -1813,7 +1802,7 @@
 								"type": "text/javascript",
 								"exec": [
 									"pm.test('Status is 200', () => pm.response.to.have.status(200));",
-									"pm.test('The lock reads UNLOCKED during the ride', () => pm.expect(pm.response.json().lock_state).to.eql('UNLOCKED'));"
+									"pm.test('The lock reads UNLOCKED and is told to unlock', () => { const b = pm.response.json(); pm.expect(b.lock_state).to.eql('UNLOCKED'); pm.expect(b.command).to.eql('unlock'); });"
 								]
 							}
 						}
@@ -1827,13 +1816,13 @@
 							}
 						],
 						"url": {
-							"raw": "{{baseUrl}}/bikes/2/lock-status",
+							"raw": "{{baseUrl}}/bikes/{{bikeId}}/lock-status",
 							"host": [
 								"{{baseUrl}}"
 							],
 							"path": [
 								"bikes",
-								"2",
+								"{{bikeId}}",
 								"lock-status"
 							]
 						},
@@ -1869,13 +1858,13 @@
 							}
 						],
 						"url": {
-							"raw": "{{baseUrl}}/bikes/2/location",
+							"raw": "{{baseUrl}}/bikes/{{bikeId}}/location",
 							"host": [
 								"{{baseUrl}}"
 							],
 							"path": [
 								"bikes",
-								"2",
+								"{{bikeId}}",
 								"location"
 							]
 						},
@@ -1884,7 +1873,7 @@
 						},
 						"body": {
 							"mode": "raw",
-							"raw": "{\n  \"latitude\": 30.0245,\n  \"longitude\": 31.7401\n}",
+							"raw": "{\n  \"lat\": 30.0245,\n  \"lng\": 31.7401\n}",
 							"options": {
 								"raw": {
 									"language": "json"
@@ -1919,13 +1908,13 @@
 							}
 						],
 						"url": {
-							"raw": "{{baseUrl}}/bikes/2/location",
+							"raw": "{{baseUrl}}/bikes/{{bikeId}}/location",
 							"host": [
 								"{{baseUrl}}"
 							],
 							"path": [
 								"bikes",
-								"2",
+								"{{bikeId}}",
 								"location"
 							]
 						},
@@ -1965,13 +1954,13 @@
 							}
 						],
 						"url": {
-							"raw": "{{baseUrl}}/bikes/2/location",
+							"raw": "{{baseUrl}}/bikes/{{bikeId}}/location",
 							"host": [
 								"{{baseUrl}}"
 							],
 							"path": [
 								"bikes",
-								"2",
+								"{{bikeId}}",
 								"location"
 							]
 						},
@@ -2007,13 +1996,13 @@
 						"method": "GET",
 						"header": [],
 						"url": {
-							"raw": "{{baseUrl}}/bikes/2/location",
+							"raw": "{{baseUrl}}/bikes/{{bikeId}}/location",
 							"host": [
 								"{{baseUrl}}"
 							],
 							"path": [
 								"bikes",
-								"2",
+								"{{bikeId}}",
 								"location"
 							]
 						},
@@ -2046,13 +2035,13 @@
 						"method": "GET",
 						"header": [],
 						"url": {
-							"raw": "{{baseUrl}}/bikes/2/location",
+							"raw": "{{baseUrl}}/bikes/{{bikeId}}/location",
 							"host": [
 								"{{baseUrl}}"
 							],
 							"path": [
 								"bikes",
-								"2",
+								"{{bikeId}}",
 								"location"
 							]
 						},
@@ -2223,7 +2212,7 @@
 								"type": "text/javascript",
 								"exec": [
 									"pm.test('Status is 200', () => pm.response.to.have.status(200));",
-									"pm.test('The lock reads LOCKED again', () => pm.expect(pm.response.json().lock_state).to.eql('LOCKED'));"
+									"pm.test('The lock reads LOCKED and is told to lock', () => { const b = pm.response.json(); pm.expect(b.lock_state).to.eql('LOCKED'); pm.expect(b.command).to.eql('lock'); });"
 								]
 							}
 						}
@@ -2237,13 +2226,13 @@
 							}
 						],
 						"url": {
-							"raw": "{{baseUrl}}/bikes/2/lock-status",
+							"raw": "{{baseUrl}}/bikes/{{bikeId}}/lock-status",
 							"host": [
 								"{{baseUrl}}"
 							],
 							"path": [
 								"bikes",
-								"2",
+								"{{bikeId}}",
 								"lock-status"
 							]
 						},
@@ -2391,7 +2380,7 @@
 			]
 		},
 		{
-			"name": "Reports",
+			"name": "Reports & Admin",
 			"item": [
 				{
 					"name": "Create Report - Rider",
@@ -2664,12 +2653,7 @@
 							]
 						}
 					}
-				}
-			]
-		},
-		{
-			"name": "Stats",
-			"item": [
+				},
 				{
 					"name": "Get Stats - Admin",
 					"event": [
@@ -2789,6 +2773,14 @@
 		{
 			"key": "deviceKey",
 			"value": "bike-device-key-123"
+		},
+		{
+			"key": "bikeId",
+			"value": "2"
+		},
+		{
+			"key": "qrPayload",
+			"value": "QR-B002"
 		},
 		{
 			"key": "riderEmail",

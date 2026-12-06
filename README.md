@@ -25,7 +25,7 @@ The project is built in milestones. Each one has its own page, reachable from th
 
 **[Milestone 2, Database design.](docs/milestone-2/README.md)** A crow's foot ERD of 19 tables and the PostgreSQL scripts that build it, with constraints, indexes and seed data. Every Must story maps to at least one table.
 
-**[Milestone 3, Backend API.](docs/milestone-3/README.md)** In progress.
+**[Milestone 3, Backend API.](docs/milestone-3/README.md)** A Node.js and Express API on the Milestone 2 database: registration and JWT login, stations, bikes with QR codes, unlocking a bike and ending the ride with its CO2 and calorie results, the smart lock and live GPS location, damage reports and fleet statistics. Every endpoint is tested in one Postman collection.
 
 ## System Architecture
 
@@ -67,14 +67,59 @@ pedalup/
 ├── docs/
 │   ├── milestone-1/           requirements and user stories
 │   ├── milestone-2/           ERD and database design
-│   ├── milestone-3/           backend API, in progress
+│   ├── milestone-3/           backend API
 │   ├── images/                screenshots, diagrams, wireframes
 │   ├── assets/                banner and buttons for these pages
+│   ├── copilot/               GitHub Copilot screenshots
 │   ├── erd.png                exported ERD image
 │   └── erd.drawio             editable ERD source
-└── schema/                    SQL scripts, run in numeric order
+├── schema/                    SQL scripts, run in numeric order
+├── src/                       the API: routes, middleware, controllers, services
+├── postman/                   Postman collection (v2.1 export)
+├── scripts/                   GPS simulator and admin helper
+├── .env.example               settings to copy into .env
+└── package.json               dependencies and npm scripts
 ```
 
-## Getting Started
+## Backend
 
-Create an empty PostgreSQL database named `smart_bike_rental` and run the scripts in [`schema/`](schema) in numeric order. The full steps are on the [Milestone 2 page](docs/milestone-2/README.md#database-setup).
+### How to Run
+
+1. **Database.** Create an empty PostgreSQL database named `smart_bike_rental` in pgAdmin and run the scripts in [`schema/`](schema) in order, `01` to `05`. The last script adds the test admin `admin@giu-uni.de` with the password `Admin12345`.
+2. **Install.** Run `npm install` in the repository folder.
+3. **Configure.** Copy `.env.example` to `.env` and put your PostgreSQL password into `DATABASE_URL`.
+4. **Start.** Run `npm run dev`. The terminal prints `Database connected successfully.` and `Server listening on port 3000`, and `http://localhost:3000/api/health` answers.
+
+### Postman
+
+The collection is exported to [`postman/pedalup.postman_collection.json`](postman/pedalup.postman_collection.json). Import it in Postman and run it with the Collection Runner while the API is running: 60 requests in six folders, one per API group, with 91 assertions that all pass. The [Milestone 3 page](docs/milestone-3/README.md#testing-the-api) explains the folders.
+
+### Endpoints and User Stories
+
+| Method | Endpoint | Access | Purpose | Story |
+|:-:|---|:-:|---|:-:|
+| `GET` | `/api/health` | public | Server and database check | |
+| `POST` | `/api/auth/register` | public | Create a rider account with a GIU email | US-001 |
+| `POST` | `/api/auth/login` | public | Log in and receive a token | US-003 |
+| `GET` | `/api/users/me` | token | Own profile | US-021 |
+| `PATCH` | `/api/users/me` | rider | Update name and phone | US-021 |
+| `GET` | `/api/users/me/stats` | rider | Distance, CO2 saved and calories | US-021 |
+| `GET` | `/api/stations` | token | Stations with free bikes and docks | US-004 |
+| `POST` | `/api/stations` | admin | Add a station and its docks | US-022 |
+| `GET` | `/api/bikes` | token | List and filter bikes | US-005 |
+| `POST` | `/api/bikes` | admin | Register a bike and its QR code | US-023 |
+| `PATCH` | `/api/bikes/:id/status` | admin | Maintenance or available | US-023 |
+| `GET` | `/api/bikes/:id` | token | One bike | US-005 |
+| `GET` | `/api/bikes/:id/qr` | admin | QR image to print on the bike | US-023 |
+| `GET` | `/api/bikes/scan/:qrCode` | token | Find the bike behind a scanned QR code | US-006 |
+| `POST` | `/api/bikes/:id/unlock` | rider | Scan, unlock and start the ride | US-006 |
+| `GET` | `/api/bikes/:id/lock-status` | device | Lock asks whether to open | US-006 |
+| `POST` | `/api/bikes/:id/location` | device | Bike reports its position | US-026 |
+| `GET` | `/api/bikes/:id/location` | token | Last known position | US-026 |
+| `POST` | `/api/rentals/:id/end` | rider | Dock, lock and close the ride | US-011 |
+| `GET` | `/api/rentals/history` | rider | Own past rides | US-021 |
+| `POST` | `/api/reports` | token | Report a damaged bike | US-018 |
+| `GET` | `/api/reports` | admin | All reports | US-027 |
+| `GET` | `/api/admin/stats` | admin | Fleet summary | US-025, US-026 |
+
+The [Milestone 3 page](docs/milestone-3/README.md) explains every endpoint with examples and test results.

@@ -8,6 +8,7 @@ const errorHandler = (err, req, res, next) => {
   if (err.code === '23503') { statusCode = 400; message = 'Referenced row not found'; }               // foreign key broken
   if (err.code === '23514') { statusCode = 400; message = 'Value not allowed'; }                      // CHECK broken
   if (err.code === '22P02') { statusCode = 400; message = 'Invalid input (e.g. id must be a number)'; } // bad number
+  if (err.code === '22003') { statusCode = 400; message = 'Number out of range'; }                     // e.g. id too large
 
   if (statusCode === 500) {
     console.error(err);                 // log unexpected errors for debugging

@@ -21,10 +21,7 @@ router.use('/bikes', require('./bikes.routes'));
 // Rentals routes
 router.use('/rentals', require('./rentals.routes'));
 
-// Reports routes
+// Reports and admin routes (/reports, /admin/stats)
 router.use('/', require('./reports.routes'));
-
-// Admin routes
-router.use('/admin', require('./admin.routes'));
 
 module.exports = router;

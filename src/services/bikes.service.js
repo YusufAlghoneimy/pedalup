@@ -77,7 +77,8 @@ async function getLockStatus(bikeId) {
   );
 
   if (!rows[0]) throw new HttpError(404, 'Bike not found');
-  return rows[0];
+  // The lock opens when it reads "unlock" and stays shut on "lock"
+  return { ...rows[0], command: rows[0].lock_state === 'UNLOCKED' ? 'unlock' : 'lock' };
 }
 
 // POST /api/bikes/:id/location (device sends its current GPS coordinates)
