@@ -558,6 +558,8 @@ The device requests at the end of the **Bikes** folder of the [Postman collectio
 
 ## Testing the API
 
+**[Open the collection in Postman](https://www.postman.com/yusuf-alghoneimy-7917892/workspace/pedalup-smart-bike-rental-api/collection/60199088-614de3f1-a5b3-4682-989c-0f0925810a88?action=share&creator=60199088)**, or import the exported copy from [`postman/pedalup.postman_collection.json`](../../postman/pedalup.postman_collection.json).
+
 The [Postman collection](../../postman/pedalup.postman_collection.json) follows one rider through the whole system in order: registering and logging in, editing the profile, finding a station, an admin adding a bike and printing its QR code, unlocking a bike, the bike's lock and GPS reporting to the API, ending the ride, reporting a damaged bike, and finally the admin's view of the fleet. Every request carries its own tests, and each step passes the values it creates, such as the login tokens and the ride id, on to the next one.
 
 | Folder | Requests | Tasks |
@@ -574,6 +576,11 @@ The [Postman collection](../../postman/pedalup.postman_collection.json) follows 
 3. Open the collection, choose **Run**, and start the run with the folders in their listed order.
 
 There is one folder per API group, as in the brief, and the collection variables include `baseUrl`, `riderToken`, `adminToken`, `bikeId`, `qrPayload` and `deviceKey`. All 60 requests and their 91 assertions pass on a fresh database, and the collection can be run again and again on the same database, because it registers a new rider and a new station each time and returns the bike to a station with a free dock.
+
+<p align="center"><img src="../images/m3/postman-runner-passed.png" alt="Postman Collection Runner: 91 tests, 0 errors" width="80%"></p>
+<p align="center"><img src="../images/m3/newman-passed.png" alt="Newman from the terminal: 61 requests and 91 assertions, none failed" width="55%"></p>
+
+The same collection passes in the Postman Collection Runner and from the terminal with `npx newman run postman/pedalup.postman_collection.json`.
 
 ## Endpoints and User Stories
 

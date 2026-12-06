@@ -92,7 +92,7 @@ pedalup/
 
 ### Postman
 
-The collection is exported to [`postman/pedalup.postman_collection.json`](postman/pedalup.postman_collection.json). Import it in Postman and run it with the Collection Runner while the API is running: 60 requests in six folders, one per API group, with 91 assertions that all pass. The [Milestone 3 page](docs/milestone-3/README.md#testing-the-api) explains the folders.
+**[Open the collection in Postman](https://www.postman.com/yusuf-alghoneimy-7917892/workspace/pedalup-smart-bike-rental-api/collection/60199088-614de3f1-a5b3-4682-989c-0f0925810a88?action=share&creator=60199088)**, or use the export in [`postman/pedalup.postman_collection.json`](postman/pedalup.postman_collection.json): import it in Postman and run it with the Collection Runner while the API is running: 60 requests in six folders, one per API group, with 91 assertions that all pass. The [Milestone 3 page](docs/milestone-3/README.md#testing-the-api) explains the folders.
 
 ### Endpoints and User Stories
 
