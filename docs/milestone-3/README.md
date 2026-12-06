@@ -222,7 +222,82 @@ Five endpoints that give riders the map of where to find a bike, let them report
 | Rider lists reports or reads fleet statistics | `403` |
 | Any request without a token | `401` |
 
-## Task 5
+## Task 5 &nbsp;·&nbsp; Bike Management and QR Codes
+
+<sub>Aley Shaheer</sub>
+
+The fleet side of the system: listing the bikes, adding a new bike with its own QR code, and taking a bike out of service for repairs. Adding a bike and changing its status are admin actions; listing and viewing need only a login.
+
+### Listing Bikes
+
+`GET /api/bikes` returns every bike with its status, its dock and station, its lock state and its last position. Three filters narrow the list and can be combined: `?status=` (for example `maintenance`), `?station_id=` and `?dock_id=`. An unknown status is refused with `400`.
+
+```json
+GET /api/bikes?status=maintenance
+[
+  {
+    "bike_id": 7,
+    "dock_id": 11,
+    "qr_code": "QR-B007",
+    "bike_status": "maintenance",
+    "lock_state": "LOCKED",
+    "station_id": 4
+  }
+]
+```
+
+### Adding a Bike and its QR Code
+
+`POST /api/bikes` adds a bike to a station. The admin names either a specific `dock_id` or a `station_id`, in which case the first free dock there is used. In one transaction the bike is created as available and locked, the dock is marked occupied and the station's count of free docks drops by one. If the dock is taken, or the station has no free dock, nothing is saved and the answer is `409`.
+
+Every new bike receives a unique code such as `PEDALUP-BIKE-80c88899-…`, stored in `bikes.qr_code`, the same column the unlock endpoint (Task 6) checks. The `qrcode` package turns that code into a PNG image, returned with the bike as `qrImage`, ready to print and stick on the frame. `GET /api/bikes/:id/qr` produces the image again at any time.
+
+<table align="center"><tr>
+<td width="62%">
+
+```json
+201 Created
+{
+  "bike": {
+    "bike_id": 12,
+    "dock_id": 10,
+    "qr_code": "PEDALUP-BIKE-80c88899-83f7-42a8-ad07-364ca6fe02e4",
+    "bike_status": "available",
+    "lock_state": "LOCKED"
+  },
+  "qrImage": "data:image/png;base64,iVBORw0KGgo..."
+}
+```
+
+</td>
+<td width="38%" align="center"><img src="../images/m3/task5-generated-qr.png" alt="The QR code image generated for bike 12" width="220"><br><sub>The <code>qrImage</code> above, as printed</sub></td>
+</tr></table>
+
+Scanning that code in the rider app calls `GET /api/bikes/scan/:qrCode`, which tells the app which bike it is looking at before the rider unlocks it.
+
+### Changing a Bike's Status
+
+`PATCH /api/bikes/:id/status` sends a bike to `maintenance`, takes it `out_of_service`, or makes it `available` again. A bike in maintenance cannot be unlocked. Two rules protect riders: `in_use` can never be set by hand, because only unlocking a bike starts a ride, and a bike that is out on a ride cannot be changed until the ride has ended.
+
+```json
+409 Conflict
+{ "success": false, "error": "Bike is on a ride; end the ride first" }
+```
+
+| Check | Result |
+|---|:-:|
+| Any logged-in user lists or views bikes | `200` |
+| List with an unknown status filter | `400` |
+| Admin adds a bike at a station or in a dock | `201` with the QR image |
+| Neither a dock nor a station given | `400` |
+| Dock taken, or no free dock at the station | `409` |
+| Dock that does not exist | `404` |
+| Admin sets maintenance, out of service or available | `200` |
+| Status `in_use`, or an unknown status | `400` |
+| Bike that is out on a ride | `409` |
+| Unlocking a bike in maintenance | `409` |
+| Rider adds a bike, changes a status or asks for the QR image | `403` |
+| Any request without a token | `401` |
 
 ## Task 6: Unlock & Start Trip (US-006)
 - Implemented `POST /api/bikes/:id/unlock` with full PostgreSQL transaction (`FOR UPDATE`, QR validation, bike availability check, active session check, bike status/lock update, and session insert).
@@ -411,14 +486,15 @@ A lock or a GPS unit cannot type a password or log in, so it identifies itself w
 
 ### Lock Status
 
-`GET /api/bikes/:id/lock-status` is the question the lock keeps asking: should I be open? It answers from the same `lock_state` column that unlocking (Task 6) and ending a ride (Task 7) change, so the lock follows the ride without any extra step.
+`GET /api/bikes/:id/lock-status` is the question the lock keeps asking: should I be open? The answer carries a `command` of `"unlock"` or `"lock"` for the relay to follow, taken from the same `lock_state` column that unlocking (Task 6) and ending a ride (Task 7) change, so the lock follows the ride without any extra step.
 
 ```json
 During the ride                                      After the ride ends
 {                                                    {
   "bike_id": 2,                                        "bike_id": 2,
   "lock_state": "UNLOCKED",                            "lock_state": "LOCKED",
-  "bike_status": "in_use"                              "bike_status": "available"
+  "bike_status": "in_use",                             "bike_status": "available",
+  "command": "unlock"                                  "command": "lock"
 }                                                    }
 ```
 
@@ -467,7 +543,7 @@ Reading the location in Postman while the simulator runs shows the coordinates c
 | Check | Result |
 |---|:-:|
 | Lock asks with the right device key | `200` |
-| Lock reads `UNLOCKED` during a ride and `LOCKED` after it | `200` |
+| Lock reads `UNLOCKED` / `unlock` during a ride and `LOCKED` / `lock` after it | `200` |
 | Device request without a key, with a wrong key, or with a login token | `401` |
 | Valid position, as `latitude`/`longitude` or `lat`/`lng` | `200` |
 | Position out of range, not a number, or missing | `400` |
@@ -476,7 +552,7 @@ Reading the location in Postman while the simulator runs shows the coordinates c
 | Rider reads the position | `200` |
 | Position read without a login token | `401` |
 
-The **Device** folder of the [Postman collection](../../postman/pedalup.postman_collection.json) runs these checks against the bike unlocked in the Bikes folder, and the Rentals folder confirms that the lock reads `LOCKED` again once the ride has ended.
+The device requests at the end of the **Bikes** folder of the [Postman collection](../../postman/pedalup.postman_collection.json) run these checks against the bike unlocked just before them, and the Rentals folder confirms that the lock reads `LOCKED` again once the ride has ended.
 
 ---
 
@@ -484,23 +560,20 @@ The **Device** folder of the [Postman collection](../../postman/pedalup.postman_
 
 The [Postman collection](../../postman/pedalup.postman_collection.json) follows one rider through the whole system in order: registering and logging in, editing the profile, finding a station, an admin adding a bike and printing its QR code, unlocking a bike, the bike's lock and GPS reporting to the API, ending the ride, reporting a damaged bike, and finally the admin's view of the fleet. Every request carries its own tests, and each step passes the values it creates, such as the login tokens and the ride id, on to the next one.
 
-| Folder | Requests | Task |
+| Folder | Requests | Tasks |
 |---|:-:|:-:|
 | Auth | 9 | 2 |
 | Users | 5 | 3 |
 | Stations | 4 | 4 |
-| Bike Management | 14 | 5 |
-| Bikes | 5 | 6 |
-| Device | 7 | 8 |
-| Rentals | 7 | 7 |
-| Reports | 6 | 4 |
-| Stats | 3 | 4 |
+| Bikes | 26 | 5, 6, 8 |
+| Rentals | 7 | 7, 8 |
+| Reports & Admin | 9 | 4 |
 
 1. Prepare the database with the scripts `01` to `05` and start the API with `npm run dev`.
 2. In Postman, choose **Import** and select `postman/pedalup.postman_collection.json`.
 3. Open the collection, choose **Run**, and start the run with the folders in their listed order.
 
-All 60 requests and their 91 assertions pass on a fresh database, and the collection can be run again and again on the same database, because it registers a new rider and a new station each time and returns the bike to a station with a free dock.
+There is one folder per API group, as in the brief, and the collection variables include `baseUrl`, `riderToken`, `adminToken`, `bikeId`, `qrPayload` and `deviceKey`. All 60 requests and their 91 assertions pass on a fresh database, and the collection can be run again and again on the same database, because it registers a new rider and a new station each time and returns the bike to a station with a free dock.
 
 ## Endpoints and User Stories
 

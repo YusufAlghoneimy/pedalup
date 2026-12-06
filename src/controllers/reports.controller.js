@@ -18,4 +18,13 @@ async function list(req, res, next) {
   }
 }
 
-module.exports = { create, list };
+// GET /api/admin/stats
+async function stats(req, res, next) {
+  try {
+    res.json(await service.getStats());
+  } catch (err) {
+    next(err);
+  }
+}
+
+module.exports = { create, list, stats };
