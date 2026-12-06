@@ -681,7 +681,8 @@
 								"type": "text/javascript",
 								"exec": [
 									"pm.test('Admin can create station', () => pm.response.to.have.status(201));",
-									"pm.test('Station starts with 5 empty docks', () => { const s = pm.response.json(); pm.expect(s.docks_available).to.eql(5); pm.expect(s.free_bikes).to.eql(0); });"
+									"pm.test('Station starts with 5 empty docks', () => { const s = pm.response.json(); pm.expect(s.docks_available).to.eql(5); pm.expect(s.free_bikes).to.eql(0); });",
+									"pm.collectionVariables.set('stationId', pm.response.json().station_id);"
 								]
 							}
 						},
@@ -827,6 +828,671 @@
 						"body": {
 							"mode": "raw",
 							"raw": "{\n  \"station_name\": \"Not Allowed\",\n  \"station_type\": \"campus\",\n  \"latitude\": 30.0,\n  \"longitude\": 31.0,\n  \"total_docks\": 2\n}",
+							"options": {
+								"raw": {
+									"language": "json"
+								}
+							}
+						}
+					}
+				}
+			]
+		},
+		{
+			"name": "Bike Management",
+			"item": [
+				{
+					"name": "List bikes - Rider",
+					"event": [
+						{
+							"listen": "test",
+							"script": {
+								"type": "text/javascript",
+								"exec": [
+									"pm.test('Status is 200', () => pm.response.to.have.status(200));",
+									"pm.test('Returns a list of bikes', () => pm.expect(pm.response.json()).to.be.an('array').that.is.not.empty);"
+								]
+							}
+						}
+					],
+					"request": {
+						"method": "GET",
+						"header": [],
+						"url": {
+							"raw": "{{baseUrl}}/bikes",
+							"host": [
+								"{{baseUrl}}"
+							],
+							"path": [
+								"bikes"
+							]
+						},
+						"auth": {
+							"type": "bearer",
+							"bearer": [
+								{
+									"key": "token",
+									"value": "{{riderToken}}",
+									"type": "string"
+								}
+							]
+						}
+					}
+				},
+				{
+					"name": "List bikes - in maintenance",
+					"event": [
+						{
+							"listen": "test",
+							"script": {
+								"type": "text/javascript",
+								"exec": [
+									"pm.test('Status is 200', () => pm.response.to.have.status(200));",
+									"pm.test('Only bikes in maintenance', () => pm.response.json().forEach(b => pm.expect(b.bike_status).to.eql('maintenance')));"
+								]
+							}
+						}
+					],
+					"request": {
+						"method": "GET",
+						"header": [],
+						"url": {
+							"raw": "{{baseUrl}}/bikes?status=maintenance",
+							"host": [
+								"{{baseUrl}}"
+							],
+							"path": [
+								"bikes"
+							],
+							"query": [
+								{
+									"key": "status",
+									"value": "maintenance"
+								}
+							]
+						},
+						"auth": {
+							"type": "bearer",
+							"bearer": [
+								{
+									"key": "token",
+									"value": "{{riderToken}}",
+									"type": "string"
+								}
+							]
+						}
+					}
+				},
+				{
+					"name": "List bikes - invalid status",
+					"event": [
+						{
+							"listen": "test",
+							"script": {
+								"type": "text/javascript",
+								"exec": [
+									"pm.test('Status is 400', () => pm.response.to.have.status(400));"
+								]
+							}
+						}
+					],
+					"request": {
+						"method": "GET",
+						"header": [],
+						"url": {
+							"raw": "{{baseUrl}}/bikes?status=flying",
+							"host": [
+								"{{baseUrl}}"
+							],
+							"path": [
+								"bikes"
+							],
+							"query": [
+								{
+									"key": "status",
+									"value": "flying"
+								}
+							]
+						},
+						"auth": {
+							"type": "bearer",
+							"bearer": [
+								{
+									"key": "token",
+									"value": "{{riderToken}}",
+									"type": "string"
+								}
+							]
+						}
+					}
+				},
+				{
+					"name": "List bikes - no token",
+					"event": [
+						{
+							"listen": "test",
+							"script": {
+								"type": "text/javascript",
+								"exec": [
+									"pm.test('Status is 401', () => pm.response.to.have.status(401));"
+								]
+							}
+						}
+					],
+					"request": {
+						"method": "GET",
+						"header": [],
+						"url": {
+							"raw": "{{baseUrl}}/bikes",
+							"host": [
+								"{{baseUrl}}"
+							],
+							"path": [
+								"bikes"
+							]
+						},
+						"auth": {
+							"type": "noauth"
+						}
+					}
+				},
+				{
+					"name": "Add bike - Admin",
+					"event": [
+						{
+							"listen": "test",
+							"script": {
+								"type": "text/javascript",
+								"exec": [
+									"pm.test('Status is 201', () => pm.response.to.have.status(201));",
+									"const b = pm.response.json();",
+									"pm.test('Bike is available in a dock of the new station', () => { pm.expect(b.bike.bike_status).to.eql('available'); pm.expect(b.bike.dock_id).to.be.a('number'); });",
+									"pm.test('Gets a QR code and its image', () => { pm.expect(b.bike.qr_code).to.match(/^PEDALUP-BIKE-/); pm.expect(b.qrImage).to.match(/^data:image\\/png;base64,/); });",
+									"pm.collectionVariables.set('newBikeId', b.bike.bike_id);",
+									"pm.collectionVariables.set('newBikeQr', b.bike.qr_code);"
+								]
+							}
+						}
+					],
+					"request": {
+						"method": "POST",
+						"header": [
+							{
+								"key": "Content-Type",
+								"value": "application/json"
+							}
+						],
+						"url": {
+							"raw": "{{baseUrl}}/bikes",
+							"host": [
+								"{{baseUrl}}"
+							],
+							"path": [
+								"bikes"
+							]
+						},
+						"auth": {
+							"type": "bearer",
+							"bearer": [
+								{
+									"key": "token",
+									"value": "{{adminToken}}",
+									"type": "string"
+								}
+							]
+						},
+						"body": {
+							"mode": "raw",
+							"raw": "{\n  \"station_id\": {{stationId}}\n}",
+							"options": {
+								"raw": {
+									"language": "json"
+								}
+							}
+						}
+					}
+				},
+				{
+					"name": "Add bike - Rider",
+					"event": [
+						{
+							"listen": "test",
+							"script": {
+								"type": "text/javascript",
+								"exec": [
+									"pm.test('Status is 403', () => pm.response.to.have.status(403));"
+								]
+							}
+						}
+					],
+					"request": {
+						"method": "POST",
+						"header": [
+							{
+								"key": "Content-Type",
+								"value": "application/json"
+							}
+						],
+						"url": {
+							"raw": "{{baseUrl}}/bikes",
+							"host": [
+								"{{baseUrl}}"
+							],
+							"path": [
+								"bikes"
+							]
+						},
+						"auth": {
+							"type": "bearer",
+							"bearer": [
+								{
+									"key": "token",
+									"value": "{{riderToken}}",
+									"type": "string"
+								}
+							]
+						},
+						"body": {
+							"mode": "raw",
+							"raw": "{\n  \"station_id\": {{stationId}}\n}",
+							"options": {
+								"raw": {
+									"language": "json"
+								}
+							}
+						}
+					}
+				},
+				{
+					"name": "Add bike - no dock or station",
+					"event": [
+						{
+							"listen": "test",
+							"script": {
+								"type": "text/javascript",
+								"exec": [
+									"pm.test('Status is 400', () => pm.response.to.have.status(400));"
+								]
+							}
+						}
+					],
+					"request": {
+						"method": "POST",
+						"header": [
+							{
+								"key": "Content-Type",
+								"value": "application/json"
+							}
+						],
+						"url": {
+							"raw": "{{baseUrl}}/bikes",
+							"host": [
+								"{{baseUrl}}"
+							],
+							"path": [
+								"bikes"
+							]
+						},
+						"auth": {
+							"type": "bearer",
+							"bearer": [
+								{
+									"key": "token",
+									"value": "{{adminToken}}",
+									"type": "string"
+								}
+							]
+						},
+						"body": {
+							"mode": "raw",
+							"raw": "{}",
+							"options": {
+								"raw": {
+									"language": "json"
+								}
+							}
+						}
+					}
+				},
+				{
+					"name": "Get QR image - Admin",
+					"event": [
+						{
+							"listen": "test",
+							"script": {
+								"type": "text/javascript",
+								"exec": [
+									"pm.test('Status is 200', () => pm.response.to.have.status(200));",
+									"pm.test('Same QR code as when it was added', () => pm.expect(pm.response.json().qr_code).to.eql(pm.collectionVariables.get('newBikeQr')));"
+								]
+							}
+						}
+					],
+					"request": {
+						"method": "GET",
+						"header": [],
+						"url": {
+							"raw": "{{baseUrl}}/bikes/{{newBikeId}}/qr",
+							"host": [
+								"{{baseUrl}}"
+							],
+							"path": [
+								"bikes",
+								"{{newBikeId}}",
+								"qr"
+							]
+						},
+						"auth": {
+							"type": "bearer",
+							"bearer": [
+								{
+									"key": "token",
+									"value": "{{adminToken}}",
+									"type": "string"
+								}
+							]
+						}
+					}
+				},
+				{
+					"name": "Scan QR code - Rider",
+					"event": [
+						{
+							"listen": "test",
+							"script": {
+								"type": "text/javascript",
+								"exec": [
+									"pm.test('Status is 200', () => pm.response.to.have.status(200));",
+									"pm.test('The QR code leads to the new bike', () => pm.expect(pm.response.json().bike_id).to.eql(Number(pm.collectionVariables.get('newBikeId'))));"
+								]
+							}
+						}
+					],
+					"request": {
+						"method": "GET",
+						"header": [],
+						"url": {
+							"raw": "{{baseUrl}}/bikes/scan/{{newBikeQr}}",
+							"host": [
+								"{{baseUrl}}"
+							],
+							"path": [
+								"bikes",
+								"scan",
+								"{{newBikeQr}}"
+							]
+						},
+						"auth": {
+							"type": "bearer",
+							"bearer": [
+								{
+									"key": "token",
+									"value": "{{riderToken}}",
+									"type": "string"
+								}
+							]
+						}
+					}
+				},
+				{
+					"name": "Set status maintenance - Admin",
+					"event": [
+						{
+							"listen": "test",
+							"script": {
+								"type": "text/javascript",
+								"exec": [
+									"pm.test('Status is 200', () => pm.response.to.have.status(200));",
+									"pm.test('Bike is in maintenance', () => pm.expect(pm.response.json().bike_status).to.eql('maintenance'));"
+								]
+							}
+						}
+					],
+					"request": {
+						"method": "PATCH",
+						"header": [
+							{
+								"key": "Content-Type",
+								"value": "application/json"
+							}
+						],
+						"url": {
+							"raw": "{{baseUrl}}/bikes/{{newBikeId}}/status",
+							"host": [
+								"{{baseUrl}}"
+							],
+							"path": [
+								"bikes",
+								"{{newBikeId}}",
+								"status"
+							]
+						},
+						"auth": {
+							"type": "bearer",
+							"bearer": [
+								{
+									"key": "token",
+									"value": "{{adminToken}}",
+									"type": "string"
+								}
+							]
+						},
+						"body": {
+							"mode": "raw",
+							"raw": "{\n  \"status\": \"maintenance\"\n}",
+							"options": {
+								"raw": {
+									"language": "json"
+								}
+							}
+						}
+					}
+				},
+				{
+					"name": "Unlock a bike in maintenance",
+					"event": [
+						{
+							"listen": "test",
+							"script": {
+								"type": "text/javascript",
+								"exec": [
+									"pm.test('Status is 409', () => pm.response.to.have.status(409));"
+								]
+							}
+						}
+					],
+					"request": {
+						"method": "POST",
+						"header": [
+							{
+								"key": "Content-Type",
+								"value": "application/json"
+							}
+						],
+						"url": {
+							"raw": "{{baseUrl}}/bikes/{{newBikeId}}/unlock",
+							"host": [
+								"{{baseUrl}}"
+							],
+							"path": [
+								"bikes",
+								"{{newBikeId}}",
+								"unlock"
+							]
+						},
+						"auth": {
+							"type": "bearer",
+							"bearer": [
+								{
+									"key": "token",
+									"value": "{{riderToken}}",
+									"type": "string"
+								}
+							]
+						},
+						"body": {
+							"mode": "raw",
+							"raw": "{\n  \"qr_payload\": \"{{newBikeQr}}\"\n}",
+							"options": {
+								"raw": {
+									"language": "json"
+								}
+							}
+						}
+					}
+				},
+				{
+					"name": "Set status - Rider",
+					"event": [
+						{
+							"listen": "test",
+							"script": {
+								"type": "text/javascript",
+								"exec": [
+									"pm.test('Status is 403', () => pm.response.to.have.status(403));"
+								]
+							}
+						}
+					],
+					"request": {
+						"method": "PATCH",
+						"header": [
+							{
+								"key": "Content-Type",
+								"value": "application/json"
+							}
+						],
+						"url": {
+							"raw": "{{baseUrl}}/bikes/{{newBikeId}}/status",
+							"host": [
+								"{{baseUrl}}"
+							],
+							"path": [
+								"bikes",
+								"{{newBikeId}}",
+								"status"
+							]
+						},
+						"auth": {
+							"type": "bearer",
+							"bearer": [
+								{
+									"key": "token",
+									"value": "{{riderToken}}",
+									"type": "string"
+								}
+							]
+						},
+						"body": {
+							"mode": "raw",
+							"raw": "{\n  \"status\": \"available\"\n}",
+							"options": {
+								"raw": {
+									"language": "json"
+								}
+							}
+						}
+					}
+				},
+				{
+					"name": "Set status in_use - not allowed",
+					"event": [
+						{
+							"listen": "test",
+							"script": {
+								"type": "text/javascript",
+								"exec": [
+									"pm.test('Status is 400', () => pm.response.to.have.status(400));"
+								]
+							}
+						}
+					],
+					"request": {
+						"method": "PATCH",
+						"header": [
+							{
+								"key": "Content-Type",
+								"value": "application/json"
+							}
+						],
+						"url": {
+							"raw": "{{baseUrl}}/bikes/{{newBikeId}}/status",
+							"host": [
+								"{{baseUrl}}"
+							],
+							"path": [
+								"bikes",
+								"{{newBikeId}}",
+								"status"
+							]
+						},
+						"auth": {
+							"type": "bearer",
+							"bearer": [
+								{
+									"key": "token",
+									"value": "{{adminToken}}",
+									"type": "string"
+								}
+							]
+						},
+						"body": {
+							"mode": "raw",
+							"raw": "{\n  \"status\": \"in_use\"\n}",
+							"options": {
+								"raw": {
+									"language": "json"
+								}
+							}
+						}
+					}
+				},
+				{
+					"name": "Set status available - Admin",
+					"event": [
+						{
+							"listen": "test",
+							"script": {
+								"type": "text/javascript",
+								"exec": [
+									"pm.test('Status is 200', () => pm.response.to.have.status(200));",
+									"pm.test('Bike is available again', () => pm.expect(pm.response.json().bike_status).to.eql('available'));"
+								]
+							}
+						}
+					],
+					"request": {
+						"method": "PATCH",
+						"header": [
+							{
+								"key": "Content-Type",
+								"value": "application/json"
+							}
+						],
+						"url": {
+							"raw": "{{baseUrl}}/bikes/{{newBikeId}}/status",
+							"host": [
+								"{{baseUrl}}"
+							],
+							"path": [
+								"bikes",
+								"{{newBikeId}}",
+								"status"
+							]
+						},
+						"auth": {
+							"type": "bearer",
+							"bearer": [
+								{
+									"key": "token",
+									"value": "{{adminToken}}",
+									"type": "string"
+								}
+							]
+						},
+						"body": {
+							"mode": "raw",
+							"raw": "{\n  \"status\": \"available\"\n}",
 							"options": {
 								"raw": {
 									"language": "json"
@@ -2150,6 +2816,18 @@
 		},
 		{
 			"key": "stationName",
+			"value": ""
+		},
+		{
+			"key": "stationId",
+			"value": ""
+		},
+		{
+			"key": "newBikeId",
+			"value": ""
+		},
+		{
+			"key": "newBikeQr",
 			"value": ""
 		}
 	]
