@@ -23,7 +23,7 @@ A REST API in Node.js and Express that sits between the PedalUp apps and the Mil
 | 2 | Registration, login and access control | Ahmed Mohamed | Complete |
 | 3 | Rider profile and personal statistics | Omar Khashaba | Complete |
 | 4 | Stations, damage reports and fleet statistics | Yusuf Sherif | Complete |
-| 5 | | | |
+| 5 | Bike management and QR codes | Aley Shaheer | Complete |
 | 6 | Unlocking a bike and starting a trip | Ziad Bahaa | Complete |
 | 7 | Ride completion and history | Yusuf Osama | Complete |
 | 8 | Device endpoints and live location | Yahia Amr | Complete |
@@ -482,13 +482,14 @@ The **Device** folder of the [Postman collection](../../postman/pedalup.postman_
 
 ## Testing the API
 
-The [Postman collection](../../postman/pedalup.postman_collection.json) follows one rider through the whole system in order: registering and logging in, editing the profile, finding a station, unlocking a bike, the bike's lock and GPS reporting to the API, ending the ride, reporting a damaged bike, and finally the admin's view of the fleet. Every request carries its own tests, and each step passes the values it creates, such as the login tokens and the ride id, on to the next one.
+The [Postman collection](../../postman/pedalup.postman_collection.json) follows one rider through the whole system in order: registering and logging in, editing the profile, finding a station, an admin adding a bike and printing its QR code, unlocking a bike, the bike's lock and GPS reporting to the API, ending the ride, reporting a damaged bike, and finally the admin's view of the fleet. Every request carries its own tests, and each step passes the values it creates, such as the login tokens and the ride id, on to the next one.
 
 | Folder | Requests | Task |
 |---|:-:|:-:|
 | Auth | 9 | 2 |
 | Users | 5 | 3 |
 | Stations | 4 | 4 |
+| Bike Management | 14 | 5 |
 | Bikes | 5 | 6 |
 | Device | 7 | 8 |
 | Rentals | 7 | 7 |
@@ -499,7 +500,7 @@ The [Postman collection](../../postman/pedalup.postman_collection.json) follows 
 2. In Postman, choose **Import** and select `postman/pedalup.postman_collection.json`.
 3. Open the collection, choose **Run**, and start the run with the folders in their listed order.
 
-All 46 requests and their 69 assertions pass on a fresh database, and the collection can be run again and again on the same database, because it registers a new rider and a new station each time and returns the bike to a station with a free dock.
+All 60 requests and their 91 assertions pass on a fresh database, and the collection can be run again and again on the same database, because it registers a new rider and a new station each time and returns the bike to a station with a free dock.
 
 ## Endpoints and User Stories
 
@@ -513,9 +514,12 @@ All 46 requests and their 69 assertions pass on a fresh database, and the collec
 | `GET` | `/api/users/me/stats` | rider | Distance, CO2 saved and calories | US-021 | Implemented |
 | `GET` | `/api/stations` | token | Stations with free bikes and docks | US-004 | Implemented |
 | `POST` | `/api/stations` | admin | Add a station and its docks | US-022 | Implemented |
-| `GET` | `/api/bikes` | token | List and filter bikes | US-005 | Planned |
-| `POST` | `/api/bikes` | admin | Register a bike and its QR code | US-023 | Planned |
-| `PATCH` | `/api/bikes/:id/status` | admin | Maintenance or available | US-023 | Planned |
+| `GET` | `/api/bikes` | token | List and filter bikes | US-005 | Implemented |
+| `POST` | `/api/bikes` | admin | Register a bike and its QR code | US-023 | Implemented |
+| `PATCH` | `/api/bikes/:id/status` | admin | Maintenance or available | US-023 | Implemented |
+| `GET` | `/api/bikes/:id` | token | One bike | US-005 | Implemented |
+| `GET` | `/api/bikes/:id/qr` | admin | QR image to print on the bike | US-023 | Implemented |
+| `GET` | `/api/bikes/scan/:qrCode` | token | Find the bike behind a scanned QR code | US-006 | Implemented |
 | `POST` | `/api/bikes/:id/unlock` | rider | Scan, unlock and start the ride | US-006 | Implemented |
 | `GET` | `/api/bikes/:id/lock-status` | device | Lock asks whether to open | US-006 | Implemented |
 | `POST` | `/api/bikes/:id/location` | device | Bike reports its position | US-026 | Implemented |

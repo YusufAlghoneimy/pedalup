@@ -1,6 +1,6 @@
 const express = require('express');
-
 const router = express.Router();
+const usersRoutes = require('./users.routes');
 
 router.get('/health', (req, res) => {
   res.json({ status: 'OK', message: 'Server is running smoothly' });
@@ -10,13 +10,13 @@ router.get('/health', (req, res) => {
 router.use('/auth', require('./auth.routes'));
 
 // User routes
-router.use('/users', require('./users.routes'));
+router.use('/users', usersRoutes);
 
 // Stations routes
 router.use('/stations', require('./stations.routes'));
 
 // Bikes routes
-router.use('/bikes', require('./bike.routes'));
+router.use('/bikes', require('./bikes.routes'));
 
 // Rentals routes
 router.use('/rentals', require('./rentals.routes'));
