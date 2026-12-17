@@ -1,0 +1,35 @@
+/* Report damage: the form, then the report's ticket. Token variables only. */
+.report { display: flex; flex-direction: column; gap: var(--space-6); max-width: 640px; }
+.report h1 { margin: 0; }
+
+.report__form { display: flex; flex-direction: column; gap: var(--space-5); padding: var(--space-6); }
+.report__kind { display: flex; flex-wrap: wrap; gap: var(--space-2); margin: 0; padding: 0; border: 0; }
+.report__kind legend { width: 100%; margin-bottom: var(--space-2); padding: 0; font-size: var(--text-sm); font-weight: 800; }
+.report__kind .report__kind-pill { cursor: pointer; font: inherit; font-weight: 800; padding: var(--space-2) var(--space-4); }
+.report__kind .report__kind-pill--active { background: var(--color-ink); color: var(--color-highlight); }
+.report__send { align-self: flex-start; padding: var(--space-3) var(--space-8); font-size: var(--text-lg); }
+
+/* The report's ticket, with the "Received" stamp on its right */
+.report-ticket .ticket__main { min-height: 170px; }
+.report-ticket__label { margin: 0; font-size: var(--text-sm); font-weight: 800; }
+.report-ticket__ref { margin: 0 0 var(--space-3); font-size: 4.5rem; line-height: 1; }
+.report-ticket__facts { display: flex; flex-direction: column; gap: var(--space-2); margin: 0; max-width: 55%; }
+.report-ticket__facts div { display: grid; grid-template-columns: 4rem minmax(0, 1fr); align-items: baseline; }
+.report-ticket__facts dt { font-size: var(--text-sm); font-weight: 800; }
+.report-ticket__facts dd { margin: 0; font-weight: 800; font-size: var(--text-lg); }
+.report-ticket__stub { margin: 0; font-weight: 700; }
+.report-ticket .stamp-moment { left: auto; right: var(--space-5); transform: translateY(-50%) rotate(-8deg); }
+.report-ticket .stamp__word { font-size: 2rem; }
+.report-ticket .stamp__date { font-size: 1rem; }
+.report__actions { display: flex; flex-wrap: wrap; gap: var(--space-3); }
+
+@media (max-width: 720px) {
+  .report__form { padding: var(--space-4); }
+  .report-ticket__ref { font-size: 3.5rem; }
+}
+@media (max-width: 480px) {
+  .report-ticket__facts { max-width: none; }
+  .report-ticket .ticket__main { padding-bottom: 96px; }
+  .report-ticket .stamp-moment { top: auto; bottom: var(--space-2); right: var(--space-3); transform: rotate(-8deg); }
+}
+.report h1 .headline-band { white-space: nowrap; }

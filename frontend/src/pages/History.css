@@ -1,0 +1,37 @@
+/* Ride history: one bordered list, one row per ride. Token variables only. */
+.history { display: flex; flex-direction: column; gap: var(--space-6); max-width: 960px; }
+.history h1 { margin: 0; }
+.history > p { margin: 0; }
+.history__empty { display: flex; flex-direction: column; align-items: flex-start; gap: var(--space-4); padding: var(--space-6); }
+.history__empty h2 { margin: 0; }
+
+.ride-list {
+  list-style: none; margin: 0; padding: 0;
+  background: var(--color-surface); border: var(--border); border-radius: var(--radius-lg); box-shadow: var(--shadow);
+}
+.ride-row {
+  display: grid; grid-template-columns: 9rem minmax(0, 1fr) auto; gap: var(--space-5); align-items: center;
+  padding: var(--space-4) var(--space-5);
+  border-top: 2px solid var(--color-line);
+}
+.ride-row:first-child { border-top: 0; }
+.ride-row--active { background: var(--color-highlight-soft); }
+.ride-row:first-child.ride-row--active { border-radius: var(--radius-lg) var(--radius-lg) 0 0; }
+
+.ride-row__when { display: flex; flex-direction: column; margin: 0; font-size: var(--text-sm); }
+.ride-row__day { font-weight: 800; }
+.ride-row__route { margin: 0 0 var(--space-1); font-weight: 800; font-size: var(--text-lg); }
+.ride-row__meta { display: flex; flex-wrap: wrap; align-items: center; gap: var(--space-3); margin: 0; font-size: var(--text-sm); }
+.ride-row__meta .number { font-size: var(--text-md); }
+.ride-row--cancelled .ride-row__route { color: var(--color-muted); }
+
+.ride-row__end { display: flex; flex-direction: column; align-items: flex-end; gap: var(--space-1); }
+.ride-row__minutes { margin: 0; font-weight: 800; }
+.ride-row__minutes .number { font-size: 2.25rem; line-height: 1; }
+.ride-row__report { font-size: var(--text-sm); font-weight: 700; color: var(--color-ink); }
+
+@media (max-width: 720px) {
+  .ride-row { grid-template-columns: minmax(0, 1fr) auto; gap: var(--space-2) var(--space-4); padding: var(--space-4); }
+  .ride-row__when { grid-column: 1 / -1; flex-direction: row; gap: var(--space-2); }
+  .ride-row__end { grid-column: 2; grid-row: 2; }
+}
