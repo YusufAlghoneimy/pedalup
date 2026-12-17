@@ -29,4 +29,12 @@ Read `ai-notes/README.md` first.
 - Trying again shows the 409 message with a link to the ride.
 
 ## What was built
-(The person who finishes Task 4 writes this.)
+- **Page:** `src/pages/Unlock.jsx` + `Unlock.css`. No API changes; it uses `/bikes/scan`, `/bikes/:id/unlock`, `/stations`, `/bikes?dock_id=` and Task 5's `/rentals/active`.
+- **Before anything:** if the rider is already on a ride, the page says "You're already on a ride" with a "Go to my ride" link. Admins get a short note instead (rides are for rider accounts).
+- **Two ways side by side:** "Scan the QR code" and "Type the code". The camera starts only when the rider presses "Start camera" (`html5-qrcode` is loaded only then, with the back camera). It stops after a good scan and when the page closes. If the camera fails or is refused, the card says so and points to the typed code, which is always on screen.
+- **Typed code:** sent as typed first; if that gives 404, it tries again in capitals, so `qr-b002` works too. The unlock then sends the bike's own `qr_code`.
+- **Wrong bike:** on `/unlock/3`, scanning B004's code says "This code is for B004, not B003." with "Unlock B004 instead". Opening another bike's address starts the page fresh (the component is keyed by `bikeId`).
+- **Confirm:** a ticket with the bike code, its station (from `/bikes?dock_id=`) and its status, and one big "Unlock bike" button. A bike that isn't free says why (for example "It's in the workshop") and has no unlock button.
+- **After unlocking:** the "Unlocked" stamp (the `Stamp` component from Task 2, with its sound; the button click itself is silent), then `/ride` with `state: { rental }` after 1.4 s.
+- **Messages:** every 400, 403, 404 and 409 from the README has a plain sentence; "already on a ride" adds the ride link. No device internet: "You need the internet to unlock a bike." API down: the shared "No connection to the server" line.
+- **Testing tip:** test the typed code first (`QR-B002`). To try the scan, open the page on a laptop with a webcam and hold up a phone showing a QR code made from the text `QR-B002` (any free QR maker works).

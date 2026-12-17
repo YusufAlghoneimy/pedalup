@@ -1,0 +1,67 @@
+/* Unlock page: scan or type the code, then the bike's ticket. Token variables only. */
+.unlock { display: flex; flex-direction: column; gap: var(--space-6); }
+.unlock h1 { margin: 0; }
+.unlock > p { margin: 0; }
+.unlock-note { max-width: 560px; }
+.unlock-note p:last-child { margin-bottom: 0; }
+
+/* The two ways to find the bike, side by side (stacked on phones, scan first) */
+.unlock__ways { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: var(--space-6); align-items: start; max-width: 960px; }
+.unlock-way { display: flex; flex-direction: column; gap: var(--space-4); min-width: 0; }
+.unlock-way h2 { margin: 0; }
+.unlock-type .field { margin: 0; }
+.unlock-type input { font-family: var(--font-mono); font-weight: 700; letter-spacing: 0.04em; }
+
+/* The camera window: an ink square, the live picture fills it once the camera is on */
+.unlock-scan__view {
+  position: relative; width: 100%; max-width: 380px; aspect-ratio: 1 / 1; overflow: hidden;
+  background: var(--color-ink); border: var(--border); border-radius: var(--radius);
+}
+.unlock-scan__reader { position: absolute; inset: 0; }
+/* With the camera on, the live picture sets the height (the scanner keeps its own sizes) */
+.unlock-scan__view--on { aspect-ratio: auto; }
+.unlock-scan__view--on .unlock-scan__reader { position: relative !important; inset: auto; }
+.unlock-scan__reader video { display: block; width: 100% !important; }
+.unlock-scan__hint {
+  position: absolute; inset: 0; margin: 0;
+  display: flex; align-items: center; justify-content: center;
+  padding: var(--space-6); text-align: center;
+  color: var(--color-highlight); font-weight: 800; font-size: var(--text-lg);
+}
+.unlock-scan__view--failed .unlock-scan__hint,
+.unlock-scan__view--offline .unlock-scan__hint { color: var(--color-bg); }
+
+.unlock-wrong { display: flex; flex-wrap: wrap; align-items: center; gap: var(--space-3); max-width: 960px; padding: var(--space-4) var(--space-5); }
+.unlock-wrong p { margin: 0; font-weight: 800; }
+
+/* ---------- The bike's ticket ---------- */
+.unlock-ticket { max-width: 560px; }
+.unlock-ticket .ticket__main { min-height: 170px; }
+.unlock-ticket__label { margin: 0; font-size: var(--text-sm); font-weight: 800; }
+.unlock-ticket__code { margin: 0 0 var(--space-3); font-size: 4.5rem; line-height: 1; }
+.unlock-ticket__facts { display: flex; flex-direction: column; gap: var(--space-2); margin: 0; max-width: 55%; }
+.unlock-ticket__facts div { display: grid; grid-template-columns: 4rem minmax(0, 1fr); align-items: baseline; }
+.unlock-ticket__facts dt { font-size: var(--text-sm); font-weight: 800; }
+.unlock-ticket__facts dd { margin: 0; font-weight: 800; font-size: var(--text-lg); overflow-wrap: anywhere; }
+.unlock-ticket__stub { display: flex; align-items: baseline; gap: var(--space-3); margin: 0; }
+.unlock-ticket__stub-label { font-size: var(--text-sm); font-weight: 800; }
+.unlock-ticket__stub .number { font-size: 1.5rem; overflow-wrap: anywhere; }
+
+/* The "Unlocked" stamp lands on the right of the ticket, clear of the facts */
+.unlock-ticket .stamp-moment { left: auto; right: var(--space-5); transform: translateY(-50%) rotate(-8deg); }
+.unlock-ticket .stamp__word { font-size: 2rem; }
+.unlock-ticket .stamp__date { font-size: 1rem; }
+
+.unlock__actions { display: flex; flex-wrap: wrap; gap: var(--space-3); }
+.unlock__go { padding: var(--space-3) var(--space-8); font-size: var(--text-lg); }
+
+@media (max-width: 720px) {
+  .unlock__ways { grid-template-columns: minmax(0, 1fr); }
+  .unlock-scan__view { max-width: none; }
+  .unlock-ticket__code { font-size: 3.5rem; }
+}
+@media (max-width: 480px) {
+  .unlock-ticket__facts { max-width: none; }
+  .unlock-ticket .ticket__main { padding-bottom: 96px; }
+  .unlock-ticket .stamp-moment { top: auto; bottom: var(--space-2); right: var(--space-3); transform: rotate(-8deg); }
+}
