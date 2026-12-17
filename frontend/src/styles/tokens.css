@@ -1,0 +1,38 @@
+/*
+  PedalUp design tokens.
+  Every colour, font and size the app uses lives here, so the team can change
+  the whole look in one file once we pick the final style.
+  Placeholder values for now (neutral black and white).
+*/
+:root {
+  /* Colours */
+  --color-bg: #f6f5f2;
+  --color-surface: #ffffff;
+  --color-ink: #111111;
+  --color-muted: #5c5a55;
+  --color-line: #dedbd4;
+  --color-accent: #111111;
+  --color-accent-ink: #ffffff;
+  --color-danger: #b42318;
+  --color-warning: #b54708;
+  --color-success: #067647;
+
+  /* Type */
+  --font-body: system-ui, -apple-system, 'Segoe UI', Roboto, Arial, sans-serif;
+  --font-display: var(--font-body);
+  --font-mono: ui-monospace, 'Cascadia Code', Consolas, monospace;
+  --text-sm: 0.875rem;
+  --text-md: 1rem;
+  --text-lg: 1.25rem;
+  --text-xl: 2rem;
+
+  /* Space and shape */
+  --space-1: 4px;
+  --space-2: 8px;
+  --space-3: 12px;
+  --space-4: 16px;
+  --space-6: 24px;
+  --space-8: 32px;
+  --radius: 8px;
+  --page-width: 1120px;
+}
