@@ -13,6 +13,7 @@ import './CampusMap.css'
     selected={{ type: 'station', id: 3 }}   // highlights one pin (optional)
     onSelect={({ type, id, item }) => ...}  // a pin was clicked (optional)
     focus={[31.7006, 30.0049]}   // fly here when it changes, [lng, lat] (optional)
+    focusZoom={17.2}             // how close to fly in for focus (optional)
     height="520px"
   />
 
@@ -26,6 +27,7 @@ export default function CampusMap({
   selected = null,
   onSelect,
   focus = null,
+  focusZoom = 17.2,
   height = '520px',
   className = '',
 }) {
@@ -114,8 +116,8 @@ export default function CampusMap({
   useEffect(() => {
     if (!focusKey || !mapRef.current) return
     const [lng, lat] = focusKey.split(',').map(Number)
-    mapRef.current.flyTo({ center: [lng, lat], zoom: 17.2, speed: 0.9 })
-  }, [focusKey])
+    mapRef.current.flyTo({ center: [lng, lat], zoom: focusZoom, speed: 0.9 })
+  }, [focusKey, focusZoom])
 
   return (
     <div className={`campus-map ${className}`} style={{ height }}>
@@ -151,7 +153,7 @@ function paintPin(element, { type, item }, isSelected) {
 
   if (type === 'station') {
     const level = stationLevel(item)
-    element.className = `pin pin--station pin--${level}${isSelected ? ' pin--selected' : ''}`
+    setPinClasses(element, `pin pin--station pin--${level}${isSelected ? ' pin--selected' : ''}`)
     const free = Number(item.free_bikes) || 0
     element.setAttribute('aria-label', `${item.station_name}: ${free} free bike${free === 1 ? '' : 's'}`)
     const count = document.createElement('span')
@@ -163,7 +165,7 @@ function paintPin(element, { type, item }, isSelected) {
     head.append(count, name)
   } else {
     const status = item.bike_status
-    element.className = `pin pin--bike pin--${status}${isSelected ? ' pin--selected' : ''}`
+    setPinClasses(element, `pin pin--bike pin--${status}${isSelected ? ' pin--selected' : ''}`)
     const label = BIKE_STATUS_LABEL[status] || status
     element.setAttribute('aria-label', `Bike ${bikeCode(item.bike_id)}: ${label}`)
     const code = document.createElement('span')
@@ -180,4 +182,13 @@ function paintPin(element, { type, item }, isSelected) {
   const shadow = document.createElement('span')
   shadow.className = 'pin__shadow'
   element.append(head, stem, shadow)
+}
+
+// Swaps our own pin classes but keeps MapLibre's marker classes on the element.
+// MapLibre places each pin with those classes (position: absolute); without them
+// every pin after the first was pushed down by the pins before it.
+function setPinClasses(element, classes) {
+  const ours = Array.from(element.classList).filter((name) => name === 'pin' || name.startsWith('pin--'))
+  element.classList.remove(...ours)
+  element.classList.add(...classes.split(' '))
 }

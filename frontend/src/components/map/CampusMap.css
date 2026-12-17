@@ -4,7 +4,9 @@
   background: var(--color-map-ground);
   border: var(--border); border-radius: var(--radius-lg);
 }
-.campus-map__canvas { position: absolute; inset: 0; }
+/* ".campus-map" in front, so MapLibre's own ".maplibregl-map { position: relative }" can't undo it
+   (that left the drawing area shorter than the box, so the map's middle sat too high) */
+.campus-map .campus-map__canvas { position: absolute; inset: 0; }
 .campus-map__problem {
   position: absolute; left: var(--space-4); right: var(--space-4); top: var(--space-4); z-index: 2;
   margin: 0; padding: var(--space-3) var(--space-4);

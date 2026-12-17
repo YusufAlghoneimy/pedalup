@@ -1,0 +1,95 @@
+/* Ride page: the ride meter, the map, the return form and the summary. Token variables only. */
+.ride { display: flex; flex-direction: column; gap: var(--space-6); }
+.ride h1 { margin: 0; }
+
+/* Map on the left, the meter and the return form beside it (under it on phones) */
+.ride__layout { display: grid; grid-template-columns: minmax(0, 1fr) var(--panel-width); gap: var(--space-6); align-items: start; }
+.ride__map { min-width: 0; }
+.ride__map .error { margin-top: 0; }
+.ride__panel { display: flex; flex-direction: column; gap: var(--space-5); min-width: 0; }
+
+/* The ride meter: an ink panel with mustard digits, like the meter in a cab */
+.ride-meter {
+  padding: var(--space-5) var(--space-6);
+  background: var(--color-ink); color: var(--color-bg);
+  border: var(--border); border-radius: var(--radius-lg);
+  box-shadow: var(--shadow-red);
+}
+.ride-meter__label { margin: 0 0 var(--space-2); color: var(--color-highlight); font-size: var(--text-md); }
+.ride-meter__time { margin: 0; color: var(--color-highlight); font-size: 5rem; }
+.ride-meter__from { margin: var(--space-3) 0 0; font-weight: 700; font-size: var(--text-sm); }
+
+/* The return form: one row per station, nearest first */
+.ride-return { display: flex; flex-direction: column; gap: var(--space-4); }
+.ride-return h2 { margin: 0; }
+.ride-return p { margin: 0; }
+.ride-return__list { display: flex; flex-direction: column; gap: var(--space-2); margin: 0; padding: 0; border: 0; min-width: 0; }
+.ride-station {
+  display: grid; grid-template-columns: auto minmax(0, 1fr); align-items: center;
+  column-gap: var(--space-3); row-gap: 2px;
+  padding: var(--space-3) var(--space-4);
+  background: var(--color-surface-2);
+  border: var(--border); border-radius: var(--radius-sm);
+  cursor: pointer;
+}
+.ride-station input { grid-row: span 2; width: 20px; height: 20px; margin: 0; accent-color: var(--color-accent); }
+.ride-station__name { font-weight: 800; overflow-wrap: anywhere; }
+.ride-station__meta { font-size: var(--text-sm); color: var(--color-muted); font-weight: 600; }
+.ride-station:has(input:checked) { background: var(--color-highlight-soft); box-shadow: var(--shadow-sm); }
+.ride-station:has(input:focus-visible) { outline: 3px solid var(--color-accent); outline-offset: 2px; }
+.ride-station--full { cursor: default; border-color: var(--color-line-strong); }
+.ride-station--full .ride-station__name { color: var(--color-muted); }
+.ride-return__list:disabled .ride-station { cursor: default; }
+.ride-return__end { align-self: flex-start; }
+.ride-return .button:disabled { cursor: default; }
+
+/* ---------- Summary ---------- */
+.ride-summary__stats { display: grid; grid-template-columns: repeat(4, minmax(0, 1fr)); gap: var(--space-5); }
+.ride-stat { min-width: 0; padding: var(--space-5); }
+.ride-stat__label { margin: 0 0 var(--space-2); font-family: var(--font-body); font-size: var(--text-sm); font-weight: 800; text-transform: none; letter-spacing: 0; }
+.ride-stat__value { margin: 0; display: flex; align-items: baseline; flex-wrap: wrap; column-gap: var(--space-2); }
+.ride-stat__value .number { font-size: 3.5rem; }
+.ride-stat__unit { font-weight: 800; font-size: var(--text-md); color: var(--color-muted); }
+
+.ride-ticket { max-width: 560px; }
+.ride-ticket h2 { margin: 0 0 var(--space-4); }
+.ride-ticket__trip { display: flex; flex-direction: column; gap: var(--space-3); margin: 0; }
+.ride-ticket__trip div { display: grid; grid-template-columns: 4rem minmax(0, 1fr); align-items: baseline; }
+.ride-ticket__trip dt { font-size: var(--text-sm); font-weight: 800; }
+.ride-ticket__trip dd { margin: 0; font-weight: 800; font-size: var(--text-lg); overflow-wrap: anywhere; }
+.ride-ticket__trip .muted { font-weight: 600; font-size: var(--text-sm); }
+.ride-ticket__bike { display: flex; align-items: baseline; gap: var(--space-3); }
+.ride-ticket__stub-label { font-size: var(--text-sm); font-weight: 800; }
+
+.ride-note { max-width: 560px; }
+.ride-note p:last-child { margin-bottom: 0; }
+
+/* Laptops narrower than map + panel: the panel goes under the map */
+@media (max-width: 1100px) {
+  .ride__layout { grid-template-columns: minmax(0, 1fr); }
+  .ride__panel { display: grid; grid-template-columns: minmax(0, 1fr) minmax(0, 1fr); align-items: start; }
+}
+
+/* Phones */
+@media (max-width: 720px) {
+  .ride__panel { display: flex; align-items: stretch; }
+  .ride__campus-map { height: 380px !important; }
+  .ride-meter__time { font-size: 3.75rem; }
+  .ride-summary__stats { grid-template-columns: repeat(2, minmax(0, 1fr)); gap: var(--space-3); }
+  .ride-stat { padding: var(--space-3); box-shadow: var(--shadow-sm); }
+  .ride-stat__label { font-size: var(--text-xs); }
+  .ride-stat__value .number { font-size: 2.25rem; }
+  .ride-stat__unit { font-size: var(--text-xs); }
+}
+
+/* The "Returned" stamp lands on the right of the ride ticket, clear of the trip lines */
+.ride-ticket .ticket__main { min-height: 150px; }
+.ride-ticket__trip { max-width: 55%; }
+.ride-ticket .stamp-moment { left: auto; right: var(--space-5); transform: translateY(-50%) rotate(-8deg); }
+.ride-ticket .stamp__word { font-size: 2rem; }
+.ride-ticket .stamp__date { font-size: 1rem; }
+@media (max-width: 480px) {
+  .ride-ticket__trip { max-width: none; }
+  .ride-ticket .stamp-moment { top: auto; bottom: var(--space-2); right: var(--space-3); transform: rotate(-8deg); }
+  .ride-ticket .ticket__main { padding-bottom: 96px; }
+}
