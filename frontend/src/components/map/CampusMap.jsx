@@ -90,6 +90,7 @@ export default function CampusMap({
       if (!marker) {
         const element = document.createElement('button')
         element.type = 'button'
+        element.dataset.sound = 'none' // map pins stay silent, like the rest of the dashboards
         element.addEventListener('click', (event) => {
           event.stopPropagation()
           onSelectRef.current?.(element.pinData)

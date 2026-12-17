@@ -27,4 +27,15 @@ Read `ai-notes/README.md` first.
 - With the API off, both pages show a clear sentence instead of breaking.
 
 ## What was built
-(The person who finishes Task 3 writes this.)
+- **Stations page:** `src/pages/Stations.jsx` + `Stations.css`. No API changes.
+  - Map on the left, list on the right (one column on a phone, map on top). Stations reload every 30 s; `MapBar` shows when and has Refresh.
+  - Search box filters the list by name, with a sentence when nothing matches.
+  - Each row: name, a "Low" or "No bikes" pill, the free-bikes number, a bar of free bikes out of `total_docks` (mustard, red when low, empty when none), free docks, and "See bikes here" (`/bikes?station=<id>`).
+  - A list click and a pin click both pick the station: the row is highlighted and scrolled into view, the pin is selected and the map flies to it.
+  - Headline: the station with the most free bikes ("Library Plaza has the most free bikes"), or "No free bikes at any station".
+- **Bikes page:** `src/pages/Bikes.jsx` + `Bikes.css`.
+  - Filters live in the address (`?station=` and `?status=`), so the Stations link and the back button work. Station is a dropdown; status is a row of pills (All plus the four statuses).
+  - One row per bike: `bikeCode`, a status pill, its station or "Not at a station", and "Unlock" (to `/unlock/<id>`) for free bikes. Admins don't see Unlock.
+  - Headline counts what the filters show, for example "2 bikes free to hire at Main Gate" or "No bikes free to hire at Engineering Block".
+- **Sounds:** station rows, filter pills and map pins make no click sound (no sounds on dashboards). For the pins this is one line in `components/map/CampusMap.jsx` (`data-sound="none"`), so pins are silent on every map page.
+- **API off:** both pages show "No connection to the server. Check your internet and try again." instead of breaking.

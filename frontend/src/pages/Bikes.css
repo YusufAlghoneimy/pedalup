@@ -1,0 +1,42 @@
+/* Bikes page: the filters, then one row per bike. Token variables only. */
+.bikes { display: flex; flex-direction: column; gap: var(--space-6); }
+.bikes h1 { margin: 0; }
+.bikes > p { margin: 0; }
+
+.bikes__filters { display: flex; flex-wrap: wrap; align-items: flex-start; gap: var(--space-5); padding: var(--space-4) var(--space-5); }
+.bikes__station { margin: 0; min-width: 220px; }
+.bikes__status { display: flex; flex-direction: column; gap: var(--space-2); }
+.bikes__status-label { font-size: var(--text-sm); font-weight: 800; }
+.bikes__status-pills { display: flex; flex-wrap: wrap; gap: var(--space-2); }
+.bikes__pill { cursor: pointer; font: inherit; font-size: var(--text-sm); font-weight: 800; background: var(--color-surface-2); color: var(--color-ink); }
+.bikes__status .bikes__pill--active { background: var(--color-ink); color: var(--color-highlight); }
+.bikes__pill:focus-visible { outline: 3px solid var(--color-accent); outline-offset: 2px; }
+
+/* One bike to a row: code, status, where it is, Unlock */
+.bike-list {
+  display: flex; flex-direction: column; margin: 0; padding: 0; list-style: none;
+  background: var(--color-surface); border: var(--border); border-radius: var(--radius); box-shadow: var(--shadow);
+  overflow: hidden;
+}
+.bike-row {
+  display: grid; grid-template-columns: 6rem 10rem minmax(0, 1fr) auto; align-items: center; gap: var(--space-4);
+  min-height: 64px; padding: var(--space-3) var(--space-5);
+}
+.bike-row + .bike-row { border-top: 2px solid var(--color-line); }
+.bike-row__code { font-size: 2rem; line-height: 1; }
+.bike-row__status { justify-self: start; }
+.bike-row__where { font-weight: 700; overflow-wrap: anywhere; }
+.bike-row--maintenance .bike-row__code,
+.bike-row--out_of_service .bike-row__code { color: var(--color-muted); }
+.bike-row__unlock { justify-self: end; }
+
+/* Phones: code and status on top, the station under them, Unlock on the right */
+@media (max-width: 720px) {
+  .bikes__filters { flex-direction: column; align-items: stretch; }
+  .bikes__station { min-width: 0; }
+  .bike-row { grid-template-columns: auto minmax(0, 1fr) auto; row-gap: var(--space-1); padding: var(--space-3) var(--space-4); }
+  .bike-row__code { grid-row: span 2; font-size: 1.75rem; }
+  .bike-row__status { grid-column: 2; }
+  .bike-row__where { grid-column: 2; font-size: var(--text-sm); }
+  .bike-row__unlock { grid-column: 3; grid-row: 1 / span 2; }
+}
