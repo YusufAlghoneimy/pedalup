@@ -75,6 +75,7 @@ pedalup/
 │   └── erd.drawio             editable ERD source
 ├── schema/                    SQL scripts, run in numeric order
 ├── src/                       the API: routes, middleware, controllers, services
+├── frontend/                  the React app (Vite): pages, components, styles
 ├── postman/                   Postman collection (v2.1 export)
 ├── scripts/                   GPS simulator and admin helper
 ├── .env.example               settings to copy into .env
@@ -123,3 +124,44 @@ pedalup/
 | `GET` | `/api/admin/stats` | admin | Fleet summary | US-025, US-026 |
 
 The [Milestone 3 page](docs/milestone-3/README.md) explains every endpoint with examples and test results.
+
+## Frontend
+
+The rider app and the admin dashboard are one React app, built with Vite, in [`frontend/`](frontend). It talks to the API above through one Axios client that sends the login token with every request.
+
+### How to Run
+
+1. **Start the API.** Follow the Backend steps above and keep `npm run dev` running.
+2. **Install.** Open a second terminal, go into `frontend` and run `npm install`.
+3. **Configure.** Copy `frontend/.env.example` to `frontend/.env`. It points the app at `http://localhost:3000/api`.
+4. **Start.** Run `npm run dev` inside `frontend` and open `http://localhost:5173`. Log in with the test admin `admin@giu-uni.de` / `Admin12345`, or register a rider.
+
+**Deployed app:** link added after deployment.
+
+### How the App Is Organised
+
+| Part | File | What it does |
+|---|---|---|
+| API client | `src/api/client.js` | One Axios instance with the API address from `.env`. Adds `Authorization: Bearer <token>` to every request, and on a 401 clears the token and opens the login page. |
+| Login state | `src/context/AuthContext.jsx` | Keeps the logged-in user (id and role from the token) with `login()` and `logout()`. An expired token counts as logged out. |
+| Route guard | `src/components/ProtectedRoute.jsx` | Without a login it opens the login page. A rider who opens an admin page is sent to the stations page. |
+| Design tokens | `src/styles/tokens.css` | Every colour, font and size in one file, used by all pages. |
+
+### Pages and User Stories
+
+| Page | Route | API calls | Access | Story |
+|---|---|---|:-:|:-:|
+| Register | `/register` | `POST /api/auth/register` | public | US-001 |
+| Login | `/login` | `POST /api/auth/login` | public | US-003 |
+| Stations | `/stations` | `GET /api/stations` | rider | US-004, US-012 |
+| Bikes | `/bikes` | `GET /api/bikes` | rider | US-005 |
+| Unlock (QR) | `/unlock/:bikeId` | `GET /api/bikes/scan/:qrCode`, `POST /api/bikes/:id/unlock` | rider | US-006, US-007 |
+| Active ride | `/ride` | `GET /api/bikes/:id/location`, `POST /api/rentals/:id/end` | rider | US-008, US-011 |
+| History | `/history` | `GET /api/rentals/history` | rider | US-021 |
+| Profile and stats | `/profile` | `GET` and `PATCH /api/users/me`, `GET /api/users/me/stats` | rider | US-021 |
+| Report damage | `/report` | `POST /api/reports` | rider | US-018 |
+| Admin: stations | `/admin/stations` | `GET` and `POST /api/stations` | admin | US-022, US-025 |
+| Admin: bikes | `/admin/bikes` | `POST /api/bikes`, `PATCH /api/bikes/:id/status` | admin | US-023, US-026 |
+| Admin: reports | `/admin/reports` | `GET /api/reports` | admin | US-027 |
+| Admin: statistics | `/admin/stats` | `GET /api/admin/stats` | admin | US-025, US-026 |
+| Offline page | `/offline.html` | none | public | |
