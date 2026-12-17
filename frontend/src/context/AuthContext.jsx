@@ -31,14 +31,22 @@ export function AuthProvider({ children }) {
   const [user, setUser] = useState(readStoredUser)
 
   // POST /api/auth/login -> { token, user }. Throws on error so the page can show it.
-  const login = useCallback(async (email, password) => {
+  // Saves the token but does not switch the app to "logged in" yet: call finish() for that.
+  // Login and Register use this to show their "Admitted" stamp first.
+  const checkLogin = useCallback(async (email, password) => {
     const { data } = await client.post('/auth/login', { email, password })
     localStorage.setItem(TOKEN_KEY, data.token)
     localStorage.setItem(EMAIL_KEY, data.user?.email || email)
     const next = { ...userFromToken(data.token), email: data.user?.email || email }
-    setUser(next)
-    return next
+    return { user: next, finish: () => setUser(next) }
   }, [])
+
+  // Logs in straight away. Returns the user { id, role, email }.
+  const login = useCallback(async (email, password) => {
+    const { user: next, finish } = await checkLogin(email, password)
+    finish()
+    return next
+  }, [checkLogin])
 
   const logout = useCallback(() => {
     localStorage.removeItem(TOKEN_KEY)
@@ -46,7 +54,7 @@ export function AuthProvider({ children }) {
     setUser(null)
   }, [])
 
-  const value = useMemo(() => ({ user, login, logout }), [user, login, logout])
+  const value = useMemo(() => ({ user, login, checkLogin, logout }), [user, login, checkLogin, logout])
   return <AuthContext.Provider value={value}>{children}</AuthContext.Provider>
 }
 

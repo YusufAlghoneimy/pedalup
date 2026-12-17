@@ -1,0 +1,16 @@
+/* Login and Register: the ticket in the middle of the signed-out page. Token variables only. */
+.auth-ticket { max-width: 440px; margin: var(--space-6) auto 0; }
+.auth-ticket h1 { margin-bottom: var(--space-5); }
+.auth-ticket .form { margin-bottom: 0; }
+.auth-ticket fieldset { border: 0; margin: 0; padding: 0; min-width: 0; display: contents; }
+
+.auth-switch { max-width: 440px; margin: var(--space-5) auto 0; text-align: center; }
+.auth-sound { display: flex; justify-content: center; margin-top: var(--space-3); }
+
+/* Password box with its Show/Hide button */
+.password-field { display: flex; gap: var(--space-2); align-items: stretch; }
+.password-field input { flex: 1; min-width: 0; }
+
+/* The short line under a field: what it needs, or what is wrong */
+.field__hint { margin: 0; font-weight: 500; font-size: var(--text-xs); color: var(--color-muted); }
+.field__hint--problem { color: var(--color-danger); font-weight: 700; }

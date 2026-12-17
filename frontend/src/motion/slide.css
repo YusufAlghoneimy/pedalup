@@ -1,0 +1,57 @@
+/* The slide from the ticket into the app (slideIntoApp.js), after Login and Register
+   only. Runs only while <html> has the class slide-to-app, so no other page change moves.
+
+   PedalUp goes up: the app rises from the bottom and pushes the ticket page up, passes
+   6% over the top once, then settles (600 ms). Thick ink edges mark the seam, and ink
+   speed lines (slideFx.js) ride just above the rising edge. No blur: a blurred full
+   page cannot be drawn fast enough and makes the slide stutter. */
+
+html.slide-to-app::view-transition { background: var(--color-bg); }
+html.slide-to-app::view-transition-group(root) { animation: none; }
+
+html.slide-to-app::view-transition-old(root),
+html.slide-to-app::view-transition-new(root) {
+  mix-blend-mode: normal;
+  animation-duration: 600ms;
+  animation-fill-mode: both;
+}
+html.slide-to-app::view-transition-new(root) { animation-name: slide-new; box-shadow: 0 -8px 0 var(--color-ink); }
+html.slide-to-app::view-transition-old(root) { animation-name: slide-old; box-shadow: 0 8px 0 var(--color-ink); }
+
+/* Fast start, the overshoot at 72%, then a soft settle. The whoosh in slideIntoApp.js
+   is timed to the fastest moment of this curve (about 190 ms in). */
+@keyframes slide-new {
+  0%   { transform: translateY(100vh); animation-timing-function: cubic-bezier(0.75, 0, 0.12, 1); }
+  72%  { transform: translateY(-6vh);  animation-timing-function: cubic-bezier(0.4, 0, 0.3, 1); }
+  100% { transform: translateY(0); }
+}
+@keyframes slide-old {
+  0%   { transform: translateY(0);      animation-timing-function: cubic-bezier(0.75, 0, 0.12, 1); }
+  72%  { transform: translateY(-106vh); animation-timing-function: cubic-bezier(0.4, 0, 0.3, 1); }
+  100% { transform: translateY(-100vh); }
+}
+
+/* The speed lines sit just above the rising edge and use the very same keyframes as
+   the new page, so they can never drift out of step. Their own stretch and fade run on
+   top: longest at top speed, shrinking as the page slows, gone before it settles. */
+html.slide-to-app::view-transition-group(slide-fx) { animation: none; }
+html.slide-to-app::view-transition-image-pair(slide-fx) { animation: slide-new 600ms both; }
+html.slide-to-app::view-transition-new(slide-fx) {
+  transform-origin: 50% 100%;
+  animation: speed-lines 600ms linear both;
+}
+@keyframes speed-lines {
+  0%   { opacity: 0; transform: scaleY(0.6); }
+  6%   { opacity: 1; transform: scaleY(1.25); }
+  38%  { opacity: 1; transform: scaleY(1); }
+  52%  { opacity: 0.5; transform: scaleY(0.45); }
+  58%, 100% { opacity: 0; transform: scaleY(0.2); }
+}
+
+.slide-fx {
+  position: fixed; top: -46vh; left: 0; width: 100vw; height: 46vh;
+  z-index: 9999; pointer-events: none;
+  view-transition-name: slide-fx;
+}
+.slide-fx svg { display: block; width: 100%; height: 100%; }
+html:not(.slide-to-app) .slide-fx { display: none; }

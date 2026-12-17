@@ -71,10 +71,11 @@ a { color: inherit; text-underline-offset: 3px; }
   box-shadow: var(--shadow-sm);
   transition: transform 80ms ease, box-shadow 80ms ease;
 }
-.button:hover { transform: translate(-1px, -1px); box-shadow: 4px 4px 0 var(--color-ink); }
+.button:hover { box-shadow: var(--shadow); }   /* hover only deepens the shadow; the button stays put */
 .button:active { transform: translate(2px, 2px); box-shadow: 1px 1px 0 var(--color-ink); }
 .button:disabled { opacity: 0.6; cursor: wait; transform: none; box-shadow: var(--shadow-sm); }
 .button--dark { background: var(--color-ink); color: var(--color-bg); box-shadow: 3px 3px 0 var(--color-accent); }
+.button--dark:hover:not(:disabled) { box-shadow: var(--shadow-red); }
 .button--highlight { background: var(--color-highlight); color: var(--color-ink); }
 .button--ghost { background: var(--color-surface-2); color: var(--color-ink); }
 .button--small { padding: var(--space-1) var(--space-3); font-size: var(--text-sm); }
