@@ -1,6 +1,7 @@
 import { useState } from 'react'
 import { Link, NavLink, useLocation, useNavigate } from 'react-router-dom'
 import { useAuth } from '../context/AuthContext.jsx'
+import SoundToggle from '../sound/SoundToggle.jsx'
 
 // Each role sees its own pages. Add a page here when you add its route in App.jsx.
 const riderLinks = [
@@ -71,6 +72,7 @@ export default function Sidebar() {
             {user.email}
           </span>
         </div>
+        <SoundToggle />
         <button type="button" className="button button--dark" onClick={handleLogout}>
           Log out
         </button>

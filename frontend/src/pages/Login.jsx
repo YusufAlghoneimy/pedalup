@@ -1,18 +1,28 @@
-import { useState } from 'react'
+import { useEffect, useRef, useState } from 'react'
 import { Link, Navigate, useLocation, useNavigate } from 'react-router-dom'
 import { useAuth } from '../context/AuthContext.jsx'
-import { errorMessage } from '../api/client.js'
+import Ticket from '../components/ticket/Ticket.jsx'
+import Stamp from '../components/ticket/Stamp.jsx'
+import { ticketDate } from '../components/ticket/ticketDate.js'
+import PasswordField from '../components/PasswordField.jsx'
+import { STAMP_MS, loginMessage } from './authHelpers.js'
+import { slideIntoApp } from '../motion/slideIntoApp.js'
+import SoundToggle from '../sound/SoundToggle.jsx'
+import './auth.css'
 
-// US-003. Basic working login so every task can test its pages.
-// Task 2 finishes this page (validation and final design).
+// US-003. Log in as a rider or an admin. Riders go to /stations, admins to /admin/stats.
 export default function Login() {
-  const { user, login } = useAuth()
+  const { user, checkLogin } = useAuth()
   const navigate = useNavigate()
   const location = useLocation()
   const [email, setEmail] = useState('')
   const [password, setPassword] = useState('')
   const [error, setError] = useState('')
   const [busy, setBusy] = useState(false)
+  const [admitted, setAdmitted] = useState(false)
+  const timer = useRef(null)
+
+  useEffect(() => () => clearTimeout(timer.current), [])
 
   if (user) return <Navigate to="/" replace />
 
@@ -21,36 +31,66 @@ export default function Login() {
     setError('')
     setBusy(true)
     try {
-      const loggedIn = await login(email, password)
+      const { user: loggedIn, finish } = await checkLogin(email.trim(), password)
       const fallback = loggedIn.role === 'admin' ? '/admin/stats' : '/stations'
-      navigate(location.state?.from || fallback, { replace: true })
+      setAdmitted(true)
+      // Let the stamp land, then slide into the app
+      timer.current = setTimeout(() => {
+        slideIntoApp(() => {
+          finish()
+          navigate(location.state?.from || fallback, { replace: true })
+        })
+      }, STAMP_MS)
     } catch (err) {
-      setError(errorMessage(err))
-    } finally {
+      setError(loginMessage(err))
       setBusy(false)
     }
   }
 
   return (
-    <section className="card card--narrow">
-      <h1>Log in</h1>
-      <form onSubmit={handleSubmit} className="form">
-        <label className="field">
-          <span>GIU email</span>
-          <input type="email" autoComplete="email" required value={email} onChange={(e) => setEmail(e.target.value)} />
-        </label>
-        <label className="field">
-          <span>Password</span>
-          <input type="password" autoComplete="current-password" required value={password} onChange={(e) => setPassword(e.target.value)} />
-        </label>
-        {error && <p role="alert" className="error">{error}</p>}
-        <button type="submit" className="button" disabled={busy}>
-          {busy ? 'Logging in…' : 'Log in'}
-        </button>
-      </form>
-      <p className="muted">
+    <>
+      <Ticket
+        className="auth-ticket"
+        stub={
+          <>
+            <span className="ticket__stub-title">Admit one</span>
+            <span className="number ticket__stub-number">{ticketDate()}</span>
+          </>
+        }
+      >
+        <h1>Log in</h1>
+        <form onSubmit={handleSubmit} className="form">
+          <fieldset disabled={busy}>
+            <div className="field">
+              <label htmlFor="login-email">GIU e-mail</label>
+              <input
+                id="login-email"
+                type="email"
+                autoComplete="email"
+                required
+                value={email}
+                onChange={(e) => setEmail(e.target.value)}
+              />
+            </div>
+            <PasswordField
+              value={password}
+              onChange={(e) => setPassword(e.target.value)}
+              autoComplete="current-password"
+            />
+            {error && <p role="alert" className="error">{error}</p>}
+            <button type="submit" className="button" data-sound="none">
+              {busy ? 'Logging in…' : 'Log in'}
+            </button>
+          </fieldset>
+        </form>
+        {admitted && <Stamp date={ticketDate()} />}
+      </Ticket>
+      <p className="muted auth-switch">
         No account yet? <Link to="/register">Create one</Link>
       </p>
-    </section>
+      <div className="auth-sound">
+        <SoundToggle />
+      </div>
+    </>
   )
 }

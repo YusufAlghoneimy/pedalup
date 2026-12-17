@@ -30,4 +30,24 @@ Read `ai-notes/README.md` first.
 - Wrong e-mail domain, used e-mail, wrong password and no server each show a clear sentence.
 
 ## What was built
-(The person who finishes Task 2 writes this.)
+- **Login** (`/login`) and **Register** (`/register`) are box-office tickets. After a correct log in or sign up a rubber stamper comes down on the ticket and leaves a red "Admitted" mark, with one stamp sound exactly when the rubber touches (360 ms). Then the app rises from the bottom and pushes the ticket page up, passes the top once and settles (600 ms), with ink speed lines above the rising edge and a soft whoosh timed to its fastest moment. The whole moment is `STAMP_MS` (1300 ms) plus the slide. It also plays when the device asks for reduced motion (the team's choice: one short moment, only after the rider's own click).
+- Register checks the e-mail and password as the rider leaves each box, then registers, logs in and goes to `/stations`. If the account is made but the log in after it fails, the page says so and links to Login.
+- Login shows the lock time in plain words for a 403 ("You can log in again at 4:57 PM").
+- **Profile** (`/profile`): three total cards, then the "Rider pass" ticket with name and phone (only changed fields are sent, "Saved" appears next to the button) and the referral code on the stub with a Copy code button. Admins see a short "Admin account" card instead.
+
+Reusable pieces:
+- `src/components/ticket/Ticket.jsx`: `<Ticket stub={...}>main part</Ticket>`. The stub is optional. Use it only where a ticket makes sense (a pass, a receipt), not for every card.
+- `src/components/ticket/Stamp.jsx`: `<Stamp date={ticketDate()} />`, placed inside a ticket. Keep it for moments the rider caused, never on page load.
+- `src/components/ticket/ticketDate.js`: `ticketDate()` gives "17 Dec 2026".
+- `src/motion/slideIntoApp.js`: `slideIntoApp(go)` runs `go()` inside the slide (`slide.css`, speed lines in `slideFx.js`). Used only after Login and Register. Normal page changes do not slide.
+- `src/sound/sound.js`: `play('click' | 'stamp' | 'whoosh', delaySeconds)`. Sounds are decoded early (Web Audio) so they land on time. Every button and link already pops through one listener, so pages add nothing. It stays silent for disabled or busy buttons, the sidebar link of the page you are on, and fast repeated clicks. Give a button `data-sound="none"` to keep it silent (Login and Register's submit buttons do, so the stamp is the only sound there). Do not add more sounds without asking the team; files and licences are in `public/sounds/CREDITS.md`.
+- `src/sound/SoundToggle.jsx`: the Sound on/off button (sidebar and under the login ticket). The choice is kept in this browser.
+- `src/components/PasswordField.jsx`: password box with a Show/Hide button.
+- `src/pages/authHelpers.js`: `isGiuEmail`, `MIN_PASSWORD`, `loginMessage(err)`, `STAMP_MS`.
+
+Shared files changed (small):
+- `AuthContext.jsx` now also gives `checkLogin(email, password)`: it saves the token but only switches the app to logged in when you call the `finish()` it returns. `login()` works as before.
+- `main.jsx`: one line loads the sounds and starts the button pop.
+- `Sidebar.jsx`: the Sound on/off button above Log out.
+- `base.css`: `.button:hover` no longer moves the button; it only deepens the shadow. Pressing still pushes it in.
+- `layout.css`: the sidebar never scrolls. It is exactly the window's height and its sizes follow the height (vh), so every link fits from about 480 px tall up. The link of the page you are on cannot be pressed again.

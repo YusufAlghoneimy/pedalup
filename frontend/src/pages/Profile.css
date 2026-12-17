@@ -1,0 +1,38 @@
+/* Profile page: three totals and the rider pass. Token variables only. */
+.profile { display: flex; flex-direction: column; gap: var(--space-6); }
+.profile h1 { margin: 0; }
+
+.profile__stats { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: var(--space-5); }
+.profile-stat { min-width: 0; padding: var(--space-5); }
+.profile-stat__label { margin: 0 0 var(--space-2); font-family: var(--font-body); font-size: var(--text-sm); font-weight: 800; text-transform: none; letter-spacing: 0; }
+.profile-stat__value { margin: 0; display: flex; align-items: baseline; gap: var(--space-2); }
+.profile-stat__value .number { font-size: 3.5rem; }
+.profile-stat__unit { font-weight: 800; font-size: var(--text-md); color: var(--color-muted); }
+
+.rider-pass { max-width: 560px; }
+.rider-pass h2 { margin-bottom: var(--space-1); }
+.rider-pass__email { margin-bottom: var(--space-5); color: var(--color-muted); font-weight: 600; overflow-wrap: anywhere; }
+.rider-pass__form { margin-bottom: 0; }
+.rider-pass__form fieldset { border: 0; margin: 0; padding: 0; min-width: 0; display: contents; }
+.rider-pass__actions { display: flex; align-items: center; gap: var(--space-4); }
+.rider-pass__saved { font-weight: 800; color: var(--color-success); }
+
+.rider-pass__code { display: flex; flex-direction: column; gap: var(--space-1); }
+.rider-pass__code-label { font-size: var(--text-sm); font-weight: 800; }
+.rider-pass__code-value { user-select: all; }
+.rider-pass__copy-failed { flex-basis: 100%; }
+
+.profile-admin { max-width: 560px; }
+
+.rider-pass__actions .button:disabled { cursor: default; }
+
+/* Phones: the three totals stay side by side, just smaller */
+@media (max-width: 720px) {
+  .profile__stats { gap: var(--space-2); }
+  .profile-stat { padding: var(--space-3); box-shadow: var(--shadow-sm); }
+  .profile-stat__label { font-size: var(--text-xs); }
+  .profile-stat__value { flex-wrap: wrap; column-gap: var(--space-1); row-gap: 0; }
+  .profile-stat__value .number { font-size: 1.875rem; }
+  .profile-stat__unit { font-size: var(--text-xs); }
+}
+.profile-admin p:last-child { margin-bottom: 0; }

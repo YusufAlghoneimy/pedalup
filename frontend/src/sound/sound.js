@@ -1,0 +1,84 @@
+// The app's three sounds: a button click (a soft pop), the ticket stamp and the
+// slide into the app. See public/sounds/CREDITS.md.
+// Login and Register buttons stay silent: there the stamp is the only sound.
+// The rider can switch sound off (SoundToggle). The choice is kept in this browser.
+//
+// Sounds go through the Web Audio API: the files are decoded once, early, and each
+// sound is started on an exact time, so it lands on the frame it belongs to.
+
+const FILES = { click: 'click.mp3', stamp: 'stamp.mp3', whoosh: 'whoosh.mp3' }
+const VOLUME = { click: 0.7, stamp: 0.9, whoosh: 0.85 }
+const KEY = 'pedalup_sound'
+
+let context = null
+const buffers = {}
+
+export function isSoundOn() {
+  return localStorage.getItem(KEY) !== 'off'
+}
+
+export function setSoundOn(on) {
+  localStorage.setItem(KEY, on ? 'on' : 'off')
+}
+
+// Plays one sound, delaySeconds from now (0 = right away). Returns a function that cancels it.
+// Browsers keep sound blocked until the first click on the page, so a sound before that is skipped.
+export function play(name, delaySeconds = 0) {
+  if (!isSoundOn() || !context || !buffers[name]) return () => {}
+  const source = context.createBufferSource()
+  const gain = context.createGain()
+  source.buffer = buffers[name]
+  gain.gain.value = VOLUME[name]
+  source.connect(gain).connect(context.destination)
+  source.start(context.currentTime + Math.max(0, delaySeconds))
+  return () => {
+    try { source.stop() } catch { /* already ended */ }
+  }
+}
+
+// Loads and decodes the sounds early, so the first play is on time.
+// The audio context is woken up by the rider's first press anywhere on the page.
+export function loadSounds() {
+  const AudioContext = window.AudioContext || window.webkitAudioContext
+  if (!AudioContext) return
+  context = new AudioContext()
+  Object.entries(FILES).forEach(async ([name, file]) => {
+    try {
+      const response = await fetch(import.meta.env.BASE_URL + 'sounds/' + file)
+      buffers[name] = await context.decodeAudioData(await response.arrayBuffer())
+    } catch {
+      // No sound is better than a broken page
+    }
+  })
+  const wake = () => context.resume().catch(() => {})
+  document.addEventListener('pointerdown', wake, true)
+  document.addEventListener('keydown', wake, true)
+  startClickSounds()
+}
+
+// One listener for every button and link in the app (sidebar, pages, forms),
+// so pages do not add the click one by one.
+// Anything with data-sound="none" stays silent (Login, Register, the sound switch).
+const CLICK_GAP_MS = 120
+let lastClick = -Infinity
+
+function startClickSounds() {
+  document.addEventListener(
+    'click',
+    (event) => {
+      const button = event.target.closest?.('button, .button, a[href], [role="button"]')
+      if (!button) return
+      // Silent when the click does nothing: a disabled or busy button (also inside a
+      // disabled fieldset), or the sidebar link of the page you are already on
+      if (button.matches(':disabled') || button.getAttribute('aria-disabled') === 'true') return
+      if (button.getAttribute('aria-current') === 'page') return
+      if (button.dataset.sound === 'none') return
+      // Fast repeated clicks give one pop, not a pile of them
+      const now = performance.now()
+      if (now - lastClick < CLICK_GAP_MS) return
+      lastClick = now
+      play('click')
+    },
+    true,
+  )
+}
