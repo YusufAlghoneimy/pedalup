@@ -7,9 +7,9 @@ const BASE_URL = `http://localhost:${process.env.PORT || 3000}/api`;
 const DEVICE_KEY = process.env.DEVICE_KEY || 'bike-device-key-123';
 const INTERVAL_MS = 3000;
 
-// Starting coordinates near GIU Main Gate
-let lat = 30.023100;
-let lng = 31.738900;
+// Starting coordinates at the Main Gate station on the GIU campus
+let lat = 30.001200;
+let lng = 31.699000;
 
 async function sendLocation() {
   // Move slightly northeast each tick to simulate riding

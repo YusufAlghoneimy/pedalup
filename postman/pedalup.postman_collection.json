@@ -724,7 +724,7 @@
 						},
 						"body": {
 							"mode": "raw",
-							"raw": "{\n  \"station_name\": \"{{stationName}}\",\n  \"station_type\": \"campus\",\n  \"latitude\": 30.025,\n  \"longitude\": 31.74,\n  \"total_docks\": 5\n}",
+							"raw": "{\n  \"station_name\": \"{{stationName}}\",\n  \"station_type\": \"campus\",\n  \"latitude\": 30.0035,\n  \"longitude\": 31.74,\n  \"total_docks\": 5\n}",
 							"options": {
 								"raw": {
 									"language": "json"
@@ -775,7 +775,7 @@
 						},
 						"body": {
 							"mode": "raw",
-							"raw": "{\n  \"station_name\": \"{{stationName}}\",\n  \"station_type\": \"campus\",\n  \"latitude\": 30.025,\n  \"longitude\": 31.74,\n  \"total_docks\": 5\n}",
+							"raw": "{\n  \"station_name\": \"{{stationName}}\",\n  \"station_type\": \"campus\",\n  \"latitude\": 30.0035,\n  \"longitude\": 31.74,\n  \"total_docks\": 5\n}",
 							"options": {
 								"raw": {
 									"language": "json"
@@ -1840,7 +1840,7 @@
 								"type": "text/javascript",
 								"exec": [
 									"pm.test('Status is 200', () => pm.response.to.have.status(200));",
-									"pm.test('Coordinates come back as numbers', () => { const b = pm.response.json(); pm.expect(b.latitude).to.eql(30.0245); pm.expect(b.longitude).to.eql(31.7401); });"
+									"pm.test('Coordinates come back as numbers', () => { const b = pm.response.json(); pm.expect(b.latitude).to.eql(30.0041); pm.expect(b.longitude).to.eql(31.7004); });"
 								]
 							}
 						}
@@ -1873,7 +1873,7 @@
 						},
 						"body": {
 							"mode": "raw",
-							"raw": "{\n  \"lat\": 30.0245,\n  \"lng\": 31.7401\n}",
+							"raw": "{\n  \"lat\": 30.0041,\n  \"lng\": 31.7004\n}",
 							"options": {
 								"raw": {
 									"language": "json"
@@ -1923,7 +1923,7 @@
 						},
 						"body": {
 							"mode": "raw",
-							"raw": "{\n  \"latitude\": 95,\n  \"longitude\": 31.74\n}",
+							"raw": "{\n  \"latitude\": 95,\n  \"longitude\": 31.7\n}",
 							"options": {
 								"raw": {
 									"language": "json"
@@ -1969,7 +1969,7 @@
 						},
 						"body": {
 							"mode": "raw",
-							"raw": "{\n  \"latitude\": 30.02,\n  \"longitude\": 31.74\n}",
+							"raw": "{\n  \"latitude\": 30.004,\n  \"longitude\": 31.7\n}",
 							"options": {
 								"raw": {
 									"language": "json"
@@ -1987,7 +1987,7 @@
 								"type": "text/javascript",
 								"exec": [
 									"pm.test('Status is 200', () => pm.response.to.have.status(200));",
-									"pm.test('The app sees the position the bike sent', () => { const b = pm.response.json(); pm.expect(b.latitude).to.eql(30.0245); pm.expect(b.bike_status).to.eql('in_use'); });"
+									"pm.test('The app sees the position the bike sent', () => { const b = pm.response.json(); pm.expect(b.latitude).to.eql(30.0041); pm.expect(b.bike_status).to.eql('in_use'); });"
 								]
 							}
 						}

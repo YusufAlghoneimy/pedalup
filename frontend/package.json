@@ -10,13 +10,15 @@
     "preview": "vite preview"
   },
   "dependencies": {
+    "@fontsource-variable/anybody": "^5.3.1",
+    "@fontsource-variable/chivo": "^5.3.1",
+    "@fontsource/bowlby-one": "^5.3.1",
     "axios": "^1.22.0",
     "html5-qrcode": "^2.3.9",
     "jwt-decode": "^4.0.0",
-    "leaflet": "^1.9.4",
+    "maplibre-gl": "^6.22.0",
     "react": "^19.3.1",
     "react-dom": "^19.3.1",
-    "react-leaflet": "^5.0.0",
     "react-router-dom": "^7.18.8"
   },
   "devDependencies": {

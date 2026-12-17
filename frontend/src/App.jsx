@@ -1,7 +1,7 @@
 import { Navigate, Route, Routes } from 'react-router-dom'
 import { useAuth } from './context/AuthContext.jsx'
 import ProtectedRoute from './components/ProtectedRoute.jsx'
-import Navbar from './components/Navbar.jsx'
+import Sidebar from './components/Sidebar.jsx'
 import OfflineBanner from './components/OfflineBanner.jsx'
 import InstallButton from './components/InstallButton.jsx'
 
@@ -15,6 +15,7 @@ import History from './pages/History.jsx'
 import Profile from './pages/Profile.jsx'
 import Report from './pages/Report.jsx'
 import NotFound from './pages/NotFound.jsx'
+import MapCheck from './pages/MapCheck.jsx' // temporary, see the file
 import AdminStations from './pages/admin/AdminStations.jsx'
 import AdminBikes from './pages/admin/AdminBikes.jsx'
 import AdminReports from './pages/admin/AdminReports.jsx'
@@ -28,42 +29,47 @@ function Home() {
 }
 
 export default function App() {
+  const { user } = useAuth()
   return (
-    <>
-      <OfflineBanner />
-      <Navbar />
-      <InstallButton />
-      <main className="page">
-        <Routes>
-          <Route path="/" element={<Home />} />
+    <div className={`app ${user ? 'app--signed-in' : 'app--signed-out'}`}>
+      <Sidebar />
+      <div className="app__main">
+        {!user && <p className="signed-out-brand">Pedal Up</p>}
+        <OfflineBanner />
+        <InstallButton />
+        <main className="page">
+          <Routes>
+            <Route path="/" element={<Home />} />
 
-          {/* Public */}
-          <Route path="/login" element={<Login />} />
-          <Route path="/register" element={<Register />} />
+            {/* Public */}
+            <Route path="/login" element={<Login />} />
+            <Route path="/register" element={<Register />} />
 
-          {/* Any logged-in user */}
-          <Route element={<ProtectedRoute />}>
-            <Route path="/stations" element={<Stations />} />
-            <Route path="/bikes" element={<Bikes />} />
-            <Route path="/unlock" element={<Unlock />} />
-            <Route path="/unlock/:bikeId" element={<Unlock />} />
-            <Route path="/ride" element={<Ride />} />
-            <Route path="/history" element={<History />} />
-            <Route path="/profile" element={<Profile />} />
-            <Route path="/report" element={<Report />} />
-          </Route>
+            {/* Any logged-in user */}
+            <Route element={<ProtectedRoute />}>
+              <Route path="/stations" element={<Stations />} />
+              <Route path="/bikes" element={<Bikes />} />
+              <Route path="/unlock" element={<Unlock />} />
+              <Route path="/unlock/:bikeId" element={<Unlock />} />
+              <Route path="/ride" element={<Ride />} />
+              <Route path="/history" element={<History />} />
+              <Route path="/profile" element={<Profile />} />
+              <Route path="/report" element={<Report />} />
+            <Route path="/map-check" element={<MapCheck />} />
+            </Route>
 
-          {/* Admins only */}
-          <Route element={<ProtectedRoute role="admin" />}>
-            <Route path="/admin/stations" element={<AdminStations />} />
-            <Route path="/admin/bikes" element={<AdminBikes />} />
-            <Route path="/admin/reports" element={<AdminReports />} />
-            <Route path="/admin/stats" element={<AdminStats />} />
-          </Route>
+            {/* Admins only */}
+            <Route element={<ProtectedRoute role="admin" />}>
+              <Route path="/admin/stations" element={<AdminStations />} />
+              <Route path="/admin/bikes" element={<AdminBikes />} />
+              <Route path="/admin/reports" element={<AdminReports />} />
+              <Route path="/admin/stats" element={<AdminStats />} />
+            </Route>
 
-          <Route path="*" element={<NotFound />} />
-        </Routes>
-      </main>
-    </>
+            <Route path="*" element={<NotFound />} />
+          </Routes>
+        </main>
+      </div>
+    </div>
   )
 }

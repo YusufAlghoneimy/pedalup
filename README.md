@@ -143,9 +143,13 @@ The rider app and the admin dashboard are one React app, built with Vite, in [`f
 | Part | File | What it does |
 |---|---|---|
 | API client | `src/api/client.js` | One Axios instance with the API address from `.env`. Adds `Authorization: Bearer <token>` to every request, and on a 401 clears the token and opens the login page. |
-| Login state | `src/context/AuthContext.jsx` | Keeps the logged-in user (id and role from the token) with `login()` and `logout()`. An expired token counts as logged out. |
+| Login state | `src/context/AuthContext.jsx` | Keeps the logged-in user (id and role from the token, plus the e-mail for the sidebar) with `login()` and `logout()`. An expired token counts as logged out. |
 | Route guard | `src/components/ProtectedRoute.jsx` | Without a login it opens the login page. A rider who opens an admin page is sent to the stations page. |
-| Design tokens | `src/styles/tokens.css` | Every colour, font and size in one file, used by all pages. |
+| App shell | `src/components/Sidebar.jsx`, `src/styles/layout.css` | The red sidebar with the pages of the user's role, the user's e-mail and Log out. On phones it becomes a top bar with a Menu button. |
+| Campus map | `src/components/map/` | One 3D map of the real GIU campus for every page that needs one (MapLibre with free OpenFreeMap tiles, no API key). Station pins show free bikes and bike pins show each loose bike's status. `MapBar` is the dark bar above a map. |
+| Live data | `src/hooks/usePolling.js` | Loads data, then loads it again every 30 seconds while the page is open, so the map and the lists stay current. |
+| Design tokens | `src/styles/tokens.css` | Every colour, font, border, shadow and size in one file, used by all pages. |
+| Fonts | `src/main.jsx` | Bowlby One (headings), Anybody (numbers) and Chivo (text), bundled with `@fontsource` so the installed app works offline. |
 
 ### Pages and User Stories
 
