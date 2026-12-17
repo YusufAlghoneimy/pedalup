@@ -83,3 +83,6 @@
 .map-bar__filter .number { font-size: 18px; }
 .map-bar__filter--active { background: var(--color-bg); color: var(--color-ink); border-color: var(--color-bg); }
 .map-bar__refresh { margin-left: auto; box-shadow: none; }
+
+/* When a page lets you click the map to place something */
+.campus-map--pick .maplibregl-canvas { cursor: crosshair; }

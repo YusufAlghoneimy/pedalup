@@ -1,0 +1,15 @@
+/* Admin Stations. Token variables only. */
+.admin-stations__map { min-width: 0; }
+.admin-stations__spot { display: flex; flex-direction: column; gap: var(--space-2); }
+.admin-stations__spot-title { margin: 0; }
+.admin-stations__spot-set { font-weight: 700; }
+.admin-stations__coords { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: var(--space-3); }
+.admin-stations__coords .field { font-size: var(--text-xs); }
+.admin-stations__row { grid-template-columns: minmax(0, 1fr) 9rem 10rem; }
+.admin-stations__free { font-size: var(--text-xl); margin-right: var(--space-1); }
+
+@media (max-width: 720px) {
+  .admin-stations__map { height: 360px !important; }
+  .admin-stations__row { grid-template-columns: minmax(0, 1fr) auto; }
+  .admin-stations__row > :last-child { grid-column: 1 / -1; }
+}

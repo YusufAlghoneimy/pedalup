@@ -2773,7 +2773,8 @@
 								"type": "text/javascript",
 								"exec": [
 									"pm.test('Admin can access stats', () => pm.response.to.have.status(200));",
-									"pm.test('Has the fleet summary', () => pm.expect(pm.response.json()).to.include.all.keys('bikes', 'stations', 'rides', 'complaints', 'revenue_total', 'riders'));"
+									"pm.test('Has the fleet summary', () => pm.expect(pm.response.json()).to.include.all.keys('bikes', 'stations', 'rides', 'complaints', 'revenue_total', 'riders'));",
+									"pm.test('Has rides per day for the last 7 days', () => { const days = pm.response.json().rides_per_day; pm.expect(days).to.be.an('array').with.lengthOf(7); days.forEach((d) => { pm.expect(d.day).to.match(/^\\d{4}-\\d{2}-\\d{2}$/); pm.expect(d.rides).to.be.a('number'); }); });"
 								]
 							}
 						}

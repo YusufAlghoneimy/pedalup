@@ -44,4 +44,11 @@ Build it to this description (the design was agreed in the team leader's chat):
 - An admin can add a station and a bike, print the QR, and move a bike to maintenance and back.
 
 ## What was built
-(The person who finishes Task 7 writes this.)
+- **API:** `GET /api/admin/stats` now has `rides_per_day` (last 7 days, days with no rides included) in `src/services/reports.service.js`, plus the Postman test "Has rides per day for the last 7 days".
+- **Shared map (affects every map page):** `CampusMap` takes an optional `onMapClick({ lng, lat })`. Clicks on pins don't trigger it, and the cursor becomes a crosshair only when it is set. Pages that don't pass it work as before.
+- **Helpers:** `src/pages/admin/adminHelpers.js` (`countWords`, `numberWord`, `bikePlace`, `reportAbout`, `shortTime`) and `admin.css` (filter pills, list rows, the side panel), shared by the admin pages.
+- **Overview** (`AdminStats.jsx` + `.css`): as described above. "Show on map" on a docked bike picks its station, because docked bikes have no pin of their own. "Manage this bike" in the panel opens `/admin/bikes?bike=<id>`.
+- **Stations** (`AdminStations.jsx` + `.css`): map plus "Add a station". Clicking the map places a draft pin and fills latitude and longitude. Checks: name, a spot inside the campus, 1 to 40 docks, a name that already exists (also the API's 409). The new station is picked in the list afterwards. `?station=<id>` picks one.
+- **Bikes** (`AdminBikes.jsx` + `.css`): filter pills with counts, list, and a side panel. With no bike picked the panel adds a bike to a station with free docks; with a bike picked it shows its QR sheet with "Print QR code" (only the sheet prints) and the status buttons. A bike on a ride has no buttons; a bike outside a dock can't be made free to hire. `?bike=<id>` picks one.
+- **Reports** (`AdminReports.jsx` + `.css`): status filter with counts, newest first. The bike or station name links to that bike or station. The API has no way to change a report's status, so the page only lists them.
+- Row and filter clicks are silent (no sound on dashboards); Add, Print and the status buttons keep the normal click.

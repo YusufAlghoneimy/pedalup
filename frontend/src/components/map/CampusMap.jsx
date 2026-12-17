@@ -17,6 +17,7 @@ setWorkerUrl(mapWorkerUrl)
     bikes={offDockBikes}         // rows from GET /api/bikes with no dock_id (optional)
     selected={{ type: 'station', id: 3 }}   // highlights one pin (optional)
     onSelect={({ type, id, item }) => ...}  // a pin was clicked (optional)
+    onMapClick={({ lng, lat }) => ...}       // the map itself was clicked, not a pin (optional)
     focus={[31.7006, 30.0049]}   // fly here when it changes, [lng, lat] (optional)
     focusZoom={17.2}             // how close to fly in for focus (optional)
     height="520px"
@@ -31,6 +32,7 @@ export default function CampusMap({
   bikes = [],
   selected = null,
   onSelect,
+  onMapClick,
   focus = null,
   focusZoom = 17.2,
   height = '520px',
@@ -40,11 +42,13 @@ export default function CampusMap({
   const mapRef = useRef(null)
   const markersRef = useRef(new Map()) // "station-1" -> its MapLibre Marker
   const onSelectRef = useRef(onSelect)
+  const onMapClickRef = useRef(onMapClick)
   const [problem, setProblem] = useState(() => (supportsWebGL() ? '' : 'This device cannot show the 3D map.'))
 
   useEffect(() => {
     onSelectRef.current = onSelect
-  }, [onSelect])
+    onMapClickRef.current = onMapClick
+  }, [onSelect, onMapClick])
 
   // Create the map once
   useEffect(() => {
@@ -58,13 +62,14 @@ export default function CampusMap({
       attributionControl: false, // our own credit line is shown under the map
     })
     map.addControl(new NavigationControl({ visualizePitch: true }), 'top-right')
-    // Tiles that fail (no internet) should not crash the page
     // A failed tile or worker should not crash the page, but it should not be silent either
     map.on('error', (event) => {
       console.error('Campus map:', event.error)
       if (!navigator.onLine) setProblem('You are offline, so the map can’t load.')
       else if (/worker/i.test(event.error?.message || '')) setProblem('The map could not start. Restart npm run dev and refresh.')
     })
+    // A click on the map itself (pins stop their own clicks), e.g. to place a new station
+    map.on('click', (event) => onMapClickRef.current?.({ lng: event.lngLat.lng, lat: event.lngLat.lat }))
     const markers = markersRef.current
     mapRef.current = map
     return () => {
@@ -129,7 +134,7 @@ export default function CampusMap({
   }, [focusKey, focusZoom])
 
   return (
-    <div className={`campus-map ${className}`} style={{ height }}>
+    <div className={`campus-map${onMapClick ? ' campus-map--pick' : ''} ${className}`} style={{ height }}>
       <div ref={containerRef} className="campus-map__canvas" />
       {problem && <p className="campus-map__problem" role="status">{problem}</p>}
       <p className="campus-map__credit">

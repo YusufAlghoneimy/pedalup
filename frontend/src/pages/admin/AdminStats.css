@@ -1,0 +1,79 @@
+/* Admin Overview. Token variables only. */
+.overview { display: flex; flex-direction: column; gap: var(--space-6); }
+.overview h1 { margin: 0; }
+.overview p { margin: 0; }
+
+/* The number row */
+.overview__numbers { display: grid; grid-template-columns: repeat(4, minmax(0, 1fr)); gap: var(--space-5); }
+.overview-number { padding: var(--space-4) var(--space-5); }
+.overview-number__label { font-size: var(--text-sm); font-weight: 800; }
+.overview-number__value { font-size: 3.5rem; line-height: 1.1; }
+
+/* The map block: bar on top, map and details panel side by side */
+.overview__map { scroll-margin-top: var(--space-4); }
+.overview__map-body { display: grid; grid-template-columns: minmax(0, 1fr) var(--panel-width); gap: var(--space-5); align-items: stretch; margin-top: var(--space-4); }
+.overview__campus-map { min-width: 0; }
+.overview-details { display: flex; flex-direction: column; gap: var(--space-3); padding: var(--space-5); }
+.overview-details__kind { font-size: var(--text-sm); font-weight: 800; }
+.overview-details__name { margin: 0; font-size: var(--text-lg); }
+.overview-details__name.number { font-size: 3rem; line-height: 1; }
+.overview-details__big { font-weight: 800; }
+.overview-details__big .number { font-size: 2.75rem; line-height: 1; margin-right: var(--space-2); }
+.overview-details__bikes { list-style: none; margin: 0; padding: 0; border-top: 2px solid var(--color-line); }
+.overview-details__bikes li { display: flex; gap: var(--space-3); align-items: baseline; padding: var(--space-2) 0; border-bottom: 2px solid var(--color-line); font-weight: 700; }
+.overview-details__bikes .number { font-size: var(--text-lg); min-width: 3.5rem; }
+.overview-details .button { align-self: flex-start; }
+
+/* Needs your attention: three lists side by side */
+.overview__heading { margin: 0; }
+.attention { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: var(--space-5); align-items: start; margin-top: calc(-1 * var(--space-2)); }
+.attention__list { background: var(--color-surface); border: var(--border); border-radius: var(--radius-lg); box-shadow: var(--shadow); overflow: hidden; }
+.attention__title {
+  display: flex; justify-content: space-between; align-items: baseline;
+  margin: 0; padding: var(--space-3) var(--space-4);
+  border-bottom: var(--border); font-size: var(--text-lg);
+}
+.attention__title .number { font-size: var(--text-xl); }
+.attention__list--red .attention__title { background: var(--color-accent); color: var(--color-accent-ink); }
+.attention__list--mustard .attention__title { background: var(--color-highlight); color: var(--color-ink); }
+.attention__list--ink .attention__title { background: var(--color-ink); color: var(--color-highlight); }
+.attention__list ul { list-style: none; margin: 0; padding: 0; }
+.attention__list li { display: flex; flex-direction: column; gap: var(--space-1); padding: var(--space-4); border-top: 2px solid var(--color-line); }
+.attention__list li:first-child { border-top: 0; }
+.attention__name { font-weight: 800; font-size: var(--text-md); }
+.attention__name .number { font-size: var(--text-lg); margin-right: var(--space-1); }
+.attention__fact { font-size: var(--text-sm); }
+.attention__when { font-size: var(--text-xs); }
+.attention__show { align-self: flex-start; margin-top: var(--space-2); }
+.attention__empty { padding: var(--space-4); }
+
+/* Rides per day: plain bars, today last */
+.rides-chart { padding: var(--space-5); max-width: 720px; }
+.rides-chart__title { display: flex; gap: var(--space-3); align-items: baseline; margin: 0 0 var(--space-4); font-size: var(--text-lg); }
+.rides-chart__title .number { font-size: var(--text-xl); }
+.rides-chart__bars { display: grid; grid-template-columns: repeat(7, minmax(0, 1fr)); gap: var(--space-3); margin: 0; padding: 0; list-style: none; }
+.rides-chart__day { display: flex; flex-direction: column; align-items: stretch; gap: var(--space-2); }
+.rides-chart__track { display: flex; flex-direction: column; justify-content: flex-end; align-items: center; height: 180px; padding-top: 2.25rem; border-bottom: var(--border); }
+.rides-chart__count { font-size: var(--text-xl); line-height: 1.2; }
+.rides-chart__bar { width: 70%; background: var(--color-ink); border-radius: var(--radius-sm) var(--radius-sm) 0 0; }
+.rides-chart__label { text-align: center; font-size: var(--text-sm); font-weight: 800; }
+
+@media (max-width: 1100px) {
+  .overview__map-body { grid-template-columns: minmax(0, 1fr); }
+  .attention { grid-template-columns: minmax(0, 1fr); }
+}
+@media (max-width: 720px) {
+  .overview__numbers { grid-template-columns: repeat(2, minmax(0, 1fr)); gap: var(--space-3); }
+  .overview-number { padding: var(--space-3); box-shadow: var(--shadow-sm); }
+  .overview-number__value { font-size: 2.5rem; }
+  .overview__campus-map { height: 360px !important; }
+  .rides-chart { padding: var(--space-4); }
+  .rides-chart__bars { gap: var(--space-1); }
+  .rides-chart__track { height: 140px; }
+  .rides-chart__label { font-size: var(--text-xs); }
+}
+
+/* On phones the red top bar stays on screen, so "Show on map" stops below it */
+@media (max-width: 900px) {
+  .overview__map { scroll-margin-top: 96px; }
+}

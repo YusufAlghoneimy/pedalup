@@ -60,7 +60,7 @@ async function list(status) {
 
 // GET /admin/stats: fleet statistics
 async function getStats() {
-  const [bikes, stations, sessions, complaints, revenue, riders] = await Promise.all([
+  const [bikes, stations, sessions, complaints, revenue, riders, perDay] = await Promise.all([
     pool.query(`SELECT bike_status, COUNT(*)::int AS n FROM bikes GROUP BY bike_status`),
     pool.query(`SELECT COUNT(*)::int AS total,
                        COALESCE(SUM(total_docks), 0)::int AS docks
@@ -74,6 +74,12 @@ async function getStats() {
                 FROM payments
                 WHERE payment_status = 'paid'`),
     pool.query(`SELECT COUNT(*)::int AS total FROM riders`),
+    // Rides started on each of the last 7 days, today last. Days with no rides count as 0.
+    pool.query(`SELECT to_char(d.day, 'YYYY-MM-DD') AS day, COUNT(s.session_id)::int AS rides
+                FROM generate_series(current_date - 6, current_date, interval '1 day') AS d(day)
+                LEFT JOIN sessions s ON s.start_time::date = d.day::date
+                GROUP BY d.day
+                ORDER BY d.day`),
   ]);
 
   // Turns [{bike_status:'available', n:5}, ...] into { available: 5, ... }
@@ -90,6 +96,7 @@ async function getStats() {
     complaints: toObject(complaints.rows, 'status'),
     revenue_total: revenue.rows[0].total,
     riders: riders.rows[0].total,
+    rides_per_day: perDay.rows,
   };
 }
 
