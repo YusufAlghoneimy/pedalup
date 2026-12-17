@@ -4,7 +4,9 @@
 -- 02_constraints_indexes.sql.
 --
 -- All e-mails use reserved ".example" domains, all password hashes are
--- placeholders (not real credentials), and coordinates are rough placeholders.
+-- placeholders (not real credentials). Stations, bikes and areas sit on the
+-- real GIU campus (centre about 30.0032 N, 31.6990 E). Each station's spot is
+-- approximate: move it if its pin lands off the right building on the map.
 --
 -- The data is designed to exercise every table, every foreign key
 -- (including the optional ones) and the interesting states:
@@ -80,10 +82,10 @@ INSERT INTO discounts (discount_id, company_id, discount_type, percent, min_mont
 -- (total_docks / docks_available below match the docks inserted further down)
 -- ---------------------------------------------------------------------
 INSERT INTO stations (station_id, station_name, station_type, latitude, longitude, total_docks, docks_available) VALUES
-(1, 'Main Gate',          'campus', 30.023100, 31.738900, 4, 1),
-(2, 'Library Plaza',      'campus', 30.026000, 31.741000, 3, 1),
-(3, 'Dorms',              'campus', 30.021500, 31.743500, 3, 2),
-(4, 'Engineering Block',  'hub',    30.028000, 31.737000, 2, 1);
+(1, 'Main Gate',          'campus', 30.001200, 31.699000, 4, 1),
+(2, 'Library Plaza',      'campus', 30.003000, 31.698400, 3, 1),
+(3, 'Dorms',              'campus', 30.004600, 31.701200, 3, 2),
+(4, 'Engineering Block',  'hub',    30.002900, 31.696500, 2, 1);
 
 INSERT INTO docks (dock_id, station_id, dock_status) VALUES
 (1, 1, 'occupied'), (2, 1, 'occupied'), (3, 1, 'available'), (4, 1, 'faulty'),
@@ -92,14 +94,14 @@ INSERT INTO docks (dock_id, station_id, dock_status) VALUES
 (11, 4, 'occupied'), (12, 4, 'available');
 
 INSERT INTO bikes (bike_id, dock_id, qr_code, bike_status, latitude, longitude, last_location_at, next_maintenance_date) VALUES
-(1, 1,    'QR-B001', 'available',      30.023100, 31.738900, now() - interval '5 minutes',  CURRENT_DATE + 60),
-(2, 2,    'QR-B002', 'available',      30.023100, 31.738900, now() - interval '5 minutes',  CURRENT_DATE + 1),
-(3, 5,    'QR-B003', 'available',      30.026000, 31.741000, now() - interval '5 minutes',  CURRENT_DATE + 45),
-(4, 6,    'QR-B004', 'available',      30.026000, 31.741000, now() - interval '5 minutes',  CURRENT_DATE + 30),
+(1, 1,    'QR-B001', 'available',      30.001200, 31.699000, now() - interval '5 minutes',  CURRENT_DATE + 60),
+(2, 2,    'QR-B002', 'available',      30.001200, 31.699000, now() - interval '5 minutes',  CURRENT_DATE + 1),
+(3, 5,    'QR-B003', 'available',      30.003000, 31.698400, now() - interval '5 minutes',  CURRENT_DATE + 45),
+(4, 6,    'QR-B004', 'available',      30.003000, 31.698400, now() - interval '5 minutes',  CURRENT_DATE + 30),
 (5, 8,    'QR-B005', 'available',      NULL,      NULL,      NULL,                          CURRENT_DATE + 7),
-(6, NULL, 'QR-B006', 'in_use',         30.024500, 31.740200, now() - interval '1 minute',   CURRENT_DATE + 90),   -- out on the active ride
-(7, 11,   'QR-B007', 'maintenance',    30.028000, 31.737000, now() - interval '3 days',     CURRENT_DATE + 14),
-(8, NULL, 'QR-B008', 'out_of_service', 30.022000, 31.742000, now() - interval '2 days',     NULL);               -- flat tyre, left off-dock
+(6, NULL, 'QR-B006', 'in_use',         30.004900, 31.700600, now() - interval '1 minute',   CURRENT_DATE + 90),   -- out on the active ride
+(7, 11,   'QR-B007', 'maintenance',    30.002900, 31.696500, now() - interval '3 days',     CURRENT_DATE + 14),
+(8, NULL, 'QR-B008', 'out_of_service', 30.004400, 31.702300, now() - interval '2 days',     NULL);               -- flat tyre, left off-dock
 
 INSERT INTO station_alerts (station_alert_id, station_id, bike_count, alert_status, created_at, resolved_at) VALUES
 (1, 2, 2, 'open',     now() - interval '2 hours',  NULL),
@@ -107,9 +109,9 @@ INSERT INTO station_alerts (station_alert_id, station_id, bike_count, alert_stat
 (3, 3, 1, 'open',     now() - interval '30 minutes', NULL);
 
 INSERT INTO areas (area_id, admin_id, area_type, boundary, block_duration_hours) VALUES
-(1, 1, 'block', '{"type":"Polygon","coordinates":[[[31.735,30.020],[31.737,30.020],[31.737,30.022],[31.735,30.022],[31.735,30.020]]]}', 24),
-(2, 1, 'allow', '{"type":"Polygon","coordinates":[[[31.730,30.015],[31.750,30.015],[31.750,30.035],[31.730,30.035],[31.730,30.015]]]}', NULL),
-(3, 2, 'block', '{"type":"Polygon","coordinates":[[[31.745,30.030],[31.748,30.030],[31.748,30.033],[31.745,30.033],[31.745,30.030]]]}', 48);
+(1, 1, 'block', '{"type":"Polygon","coordinates":[[[31.6935,29.9985],[31.6950,29.9985],[31.6950,30.0000],[31.6935,30.0000],[31.6935,29.9985]]]}', 24),
+(2, 1, 'allow', '{"type":"Polygon","coordinates":[[[31.6920,29.9970],[31.7070,29.9970],[31.7070,30.0090],[31.6920,30.0090],[31.6920,29.9970]]]}', NULL),
+(3, 2, 'block', '{"type":"Polygon","coordinates":[[[31.7045,30.0065],[31.7060,30.0065],[31.7060,30.0080],[31.7045,30.0080],[31.7045,30.0065]]]}', 48);
 
 -- ---------------------------------------------------------------------
 -- Rides

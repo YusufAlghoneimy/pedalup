@@ -1,6 +1,7 @@
 import axios from 'axios'
 
 export const TOKEN_KEY = 'pedalup_token'
+export const EMAIL_KEY = 'pedalup_email' // shown in the sidebar, never used for security
 
 // One Axios instance for the whole app. The API address comes from .env
 const client = axios.create({
@@ -24,6 +25,7 @@ client.interceptors.response.use(
     const isLoginCall = error.config?.url?.includes('/auth/login')
     if (status === 401 && !isLoginCall) {
       localStorage.removeItem(TOKEN_KEY)
+      localStorage.removeItem(EMAIL_KEY)
       if (window.location.pathname !== '/login') window.location.assign('/login')
     }
     return Promise.reject(error)

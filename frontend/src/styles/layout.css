@@ -1,0 +1,70 @@
+/* The app shell: red sidebar on the left, page on the right.
+   On phones the sidebar turns into a red top bar with a menu button. */
+.app { min-height: 100vh; }
+.app--signed-in { display: grid; grid-template-columns: var(--sidebar-width) 1fr; }
+
+.page { width: 100%; max-width: var(--page-width); margin: 0 auto; padding: var(--space-8) var(--space-8) var(--space-10); }
+.app--signed-out .page { max-width: 560px; padding-top: var(--space-10); }
+
+/* ---------- Sidebar ---------- */
+.sidebar {
+  position: sticky; top: 0; height: 100vh;
+  display: flex; flex-direction: column; gap: var(--space-6);
+  padding: var(--space-6) var(--space-5);
+  background: var(--color-accent); color: var(--color-accent-ink);
+  border-right: var(--border);
+  overflow-y: auto;
+}
+.sidebar__brand {
+  font-family: var(--font-display); font-size: 46px; line-height: 0.92;
+  text-transform: uppercase; text-decoration: none; color: var(--color-accent-ink);
+}
+.sidebar__toggle { display: none; }
+.sidebar__nav { display: flex; flex-direction: column; gap: var(--space-2); }
+.sidebar__link {
+  display: block; padding: 17px 20px;
+  font-size: 19px; font-weight: 800; text-decoration: none; color: var(--color-accent-ink);
+  border: var(--border-width) solid transparent; border-radius: var(--radius);
+}
+.sidebar__link:hover { border-color: var(--color-accent-ink); }
+.sidebar__link.active {
+  background: var(--color-bg); color: var(--color-accent);
+  border-color: var(--color-ink); box-shadow: var(--shadow);
+}
+.sidebar__footer { margin-top: auto; display: flex; flex-direction: column; gap: var(--space-3); }
+.sidebar__user { display: flex; align-items: center; gap: var(--space-3); min-width: 0; }
+.sidebar__badge {
+  flex: none; display: grid; place-items: center; width: 44px; height: 44px;
+  background: var(--color-highlight); color: var(--color-ink);
+  border: var(--border); border-radius: var(--radius-sm);
+  font-family: var(--font-display); font-size: 16px;
+}
+.sidebar__email { font-size: var(--text-sm); font-weight: 700; overflow-wrap: anywhere; }
+.sidebar__role { display: block; font-size: var(--text-xs); font-weight: 900; letter-spacing: 0.08em; text-transform: uppercase; opacity: 0.8; }
+
+/* ---------- Phones and small tablets ---------- */
+@media (max-width: 900px) {
+  .app--signed-in { display: block; }
+  .sidebar {
+    position: sticky; top: 0; z-index: 20; height: auto;
+    flex-direction: row; flex-wrap: wrap; align-items: center; gap: var(--space-3);
+    padding: var(--space-3) var(--space-4);
+    border-right: 0; border-bottom: var(--border);
+  }
+  .sidebar__brand { font-size: 28px; flex: 1; }
+  .sidebar__toggle { display: inline-flex; }
+  .sidebar__nav, .sidebar__footer { display: none; width: 100%; }
+  .sidebar--open .sidebar__nav, .sidebar--open .sidebar__footer { display: flex; }
+  .sidebar__footer { margin-top: 0; padding-bottom: var(--space-2); }
+  .page { padding: var(--space-5) var(--space-4) var(--space-8); }
+}
+.app__main { min-width: 0; }
+
+/* Big wordmark above the Login and Register cards */
+.signed-out-brand {
+  margin: var(--space-10) auto 0; text-align: center;
+  font-family: var(--font-display); font-size: 56px; line-height: 0.9; text-transform: uppercase;
+  color: var(--color-accent);
+}
+.app--signed-out .page { padding-top: var(--space-4); }
+.map-check__details { margin-top: var(--space-4); }

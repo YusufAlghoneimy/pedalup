@@ -1,38 +1,72 @@
 /*
-  PedalUp design tokens.
-  Every colour, font and size the app uses lives here, so the team can change
-  the whole look in one file once we pick the final style.
-  Placeholder values for now (neutral black and white).
+  PedalUp design tokens: the "Late-night / Box office" look.
+  Every colour, font, border, shadow and size the app uses lives here.
+  Pages never write a colour or a font by hand: they use these variables,
+  so the whole team's pages look like one app.
 */
 :root {
   /* Colours */
-  --color-bg: #f6f5f2;
-  --color-surface: #ffffff;
-  --color-ink: #111111;
-  --color-muted: #5c5a55;
-  --color-line: #dedbd4;
-  --color-accent: #111111;
-  --color-accent-ink: #ffffff;
-  --color-danger: #b42318;
-  --color-warning: #b54708;
-  --color-success: #067647;
+  --color-bg: #f6ebd3;          /* cream page background */
+  --color-surface: #fff8e8;     /* paper: cards, panels */
+  --color-surface-2: #fffdf6;   /* lightest panel, inputs */
+  --color-ink: #1f140c;         /* text, borders, dark bars */
+  --color-muted: #5a432f;       /* secondary text */
+  --color-line: #e6d6b3;        /* thin rules between rows */
+  --color-line-strong: #d8c49c; /* empty dock lines, quiet outlines */
+  --color-accent: #a71d18;      /* ad red: sidebar, primary buttons, "low" */
+  --color-accent-ink: #f6ebd3;  /* text on red */
+  --color-highlight: #e9ac1c;   /* mustard: "has bikes", map bar title */
+  --color-highlight-soft: #f5d98b;
+  --color-map-ground: #f2e5c9;  /* the campus map's ground colour */
+  --color-map-green: #e4dcb4;   /* grass and parks on the map */
+  --color-map-water: #cbd3c4;   /* water on the map */
+  --color-map-road: #fffdf6;    /* roads on the map */
+  --color-map-building: #e6d6b3;/* 3D buildings on the map */
 
-  /* Type */
-  --font-body: system-ui, -apple-system, 'Segoe UI', Roboto, Arial, sans-serif;
-  --font-display: var(--font-body);
+  /* Status colours (bikes, stations, reports) */
+  --color-danger: #a71d18;
+  --color-danger-soft: #f2c9c2; /* faulty dock, flat tyre background */
+  --color-warning: #e9ac1c;
+  --color-success: #2f6b3a;
+
+  /* Type: self-hosted with @fontsource, so the installed app works offline */
+  --font-display: 'Bowlby One', 'Arial Black', sans-serif;  /* headings, UPPERCASE */
+  --font-number: 'Anybody Variable', 'Arial Narrow', sans-serif; /* big numbers */
+  --font-body: 'Chivo Variable', system-ui, -apple-system, 'Segoe UI', Roboto, Arial, sans-serif;
   --font-mono: ui-monospace, 'Cascadia Code', Consolas, monospace;
-  --text-sm: 0.875rem;
-  --text-md: 1rem;
-  --text-lg: 1.25rem;
-  --text-xl: 2rem;
+  --number-stretch: 65%;        /* Anybody is drawn condensed */
+  --number-weight: 900;
 
-  /* Space and shape */
+  --text-xs: 0.8125rem;
+  --text-sm: 0.9375rem;
+  --text-md: 1rem;
+  --text-lg: 1.1875rem;
+  --text-xl: 2.25rem;
+  --text-2xl: 3rem;
+
+  /* Space */
   --space-1: 4px;
   --space-2: 8px;
   --space-3: 12px;
   --space-4: 16px;
+  --space-5: 20px;
   --space-6: 24px;
   --space-8: 32px;
-  --radius: 8px;
-  --page-width: 1120px;
+  --space-10: 40px;
+
+  /* Shape: thick ink borders and hard offset shadows */
+  --border-width: 3px;
+  --border: var(--border-width) solid var(--color-ink);
+  --radius-sm: 12px;
+  --radius: 14px;
+  --radius-lg: 18px;
+  --radius-pill: 999px;
+  --shadow: 5px 5px 0 var(--color-ink);
+  --shadow-sm: 3px 3px 0 var(--color-ink);
+  --shadow-red: 5px 5px 0 var(--color-accent);
+
+  /* Layout */
+  --sidebar-width: 280px;
+  --page-width: 1240px;
+  --panel-width: 420px;          /* the details panel beside a map */
 }
