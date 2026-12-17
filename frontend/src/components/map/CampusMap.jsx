@@ -1,8 +1,13 @@
 import { useEffect, useRef, useState } from 'react'
-import { Map as MapLibreMap, Marker, NavigationControl } from 'maplibre-gl'
+import { Map as MapLibreMap, Marker, NavigationControl, setWorkerUrl } from 'maplibre-gl'
+// MapLibre draws the streets in a background worker. Vite moves MapLibre's code
+// around, so MapLibre can't find that file by itself: we tell it where it is.
+import mapWorkerUrl from 'maplibre-gl/dist/maplibre-gl-worker.mjs?worker&url'
 import { buildMapStyle } from './mapStyle.js'
 import { BIKE_STATUS_LABEL, CAMPUS_BOUNDS, CAMPUS_VIEW, bikeCode, stationLevel, toLngLat } from './campus.js'
 import './CampusMap.css'
+
+setWorkerUrl(mapWorkerUrl)
 
 /*
   The shared 3D campus map. Every page with a map uses this one component.
@@ -54,8 +59,11 @@ export default function CampusMap({
     })
     map.addControl(new NavigationControl({ visualizePitch: true }), 'top-right')
     // Tiles that fail (no internet) should not crash the page
-    map.on('error', () => {
+    // A failed tile or worker should not crash the page, but it should not be silent either
+    map.on('error', (event) => {
+      console.error('Campus map:', event.error)
       if (!navigator.onLine) setProblem('You are offline, so the map can’t load.')
+      else if (/worker/i.test(event.error?.message || '')) setProblem('The map could not start. Restart npm run dev and refresh.')
     })
     const markers = markersRef.current
     mapRef.current = map
