@@ -3,10 +3,25 @@
 .auth-art { display: none; }
 
 @media (min-width: 1180px) and (min-height: 560px) {
-  .auth-art { display: block; position: fixed; inset: 0; z-index: 0; pointer-events: none; }
-  .auth-art__scene { width: 100%; height: 100%; }
+  .auth-art { display: block; position: fixed; inset: 0; z-index: 0; pointer-events: none; user-select: none; -webkit-user-select: none; }
+  /* Each layer gets its own place on the graphics card, so the moving train and the slow
+     wobble of the clouds never make the still drawing behind or in front be drawn again */
+  .auth-art__layer { position: absolute; inset: 0; width: 100%; height: 100%; will-change: transform; contain: strict; }
+  .auth-art__train { overflow: hidden; }
+  /* the still drawing, once drawn in, is shown as one picture (AuthArt.jsx freeze()); its
+     drawing stays only for the words on it */
+  .auth-art__still { object-fit: fill; user-select: none; }
+  .auth-art .is-frozen :is(path, rect, circle, ellipse, line, polygon, polyline, image) { display: none; }
+  .auth-art__car { position: absolute; overflow: visible; will-change: transform; }
+  /* the small moving pictures (AuthArt.jsx sprite()): each moved by the graphics card */
+  .auth-art__sprite { position: absolute; overflow: visible; }
+  .auth-art__drift, .auth-art__bird, .auth-art__sway, .auth-art__beam { will-change: transform, opacity; }
   /* The ticket and its links stay above the drawing */
   .app--signed-out .page { position: relative; z-index: 1; }
+  /* the PedalUp wordmark stays above the drawing's sky (which is coloured by the hour) */
+  .app--signed-out .brand-mark { z-index: 2; }
+  /* the links and the Sound / Motion buttons under the ticket stay above it too */
+  .app--signed-out .auth-switch, .app--signed-out .auth-sound { position: relative; z-index: 1; }
 }
 
 /* With the drawing showing, the signed-out page never scrolls (the ticket is fitted to the
@@ -15,3 +30,86 @@
   html:has(.app--signed-out), body:has(.app--signed-out) { overflow: hidden; scrollbar-gutter: auto; }
   .app--signed-out { height: 100vh; height: 100dvh; min-height: 0; overflow: hidden; }
 }
+
+/* GIU's windows light up as you type your e-mail */
+.auth-art__window { opacity: 0; transition: opacity 200ms ease-out; }
+.auth-art__window.is-on { opacity: 1; }
+:root[data-motion="off"] .auth-art__window { transition: none; }
+
+
+/* ---------- The time of day (sceneTime.js sets html data-scene) ----------
+   Every change glides over SCENE seconds: the sky colour fades, the light over the
+   drawing deepens, the sun sinks behind the track and the moon rises, the stars come out. */
+.auth-art { --scene: 2.8s; --scene-ease: cubic-bezier(0.45, 0, 0.25, 1); background: var(--color-bg); }
+.auth-art__skyfill { position: absolute; inset: 0; opacity: 0; transition: opacity var(--scene) var(--scene-ease); }
+.auth-art__skyfill--evening { background: linear-gradient(#f0b77f, #f5d4a8 45%, var(--color-bg)); }
+.auth-art__skyfill--night { background: linear-gradient(#17214a, #2a3866 55%, #394776); }
+:root[data-scene="evening"] .auth-art__skyfill--evening,
+:root[data-scene="night"] .auth-art__skyfill--night { opacity: 1; }
+
+/* One wash over the drawing for the light of the hour */
+.auth-art__tint { pointer-events: none; background-color: rgba(18, 30, 92, 0); transition: background-color var(--scene) var(--scene-ease); }
+:root[data-scene="evening"] .auth-art__tint { background-color: rgba(232, 128, 40, 0.13); }
+:root[data-scene="night"] .auth-art__tint { background-color: rgba(18, 30, 92, 0.52); }
+
+/* The sun sinks (turning orange) and the moon rises, behind the track */
+.auth-art__sun, .auth-art__moon { transition: transform var(--scene) var(--scene-ease), filter var(--scene) var(--scene-ease); }
+:root[data-scene="evening"] .auth-art__sun { transform: translate(var(--set-x), var(--set-y)); filter: sepia(0.5) saturate(1.8) hue-rotate(-14deg); }
+:root[data-scene="night"] .auth-art__sun { transform: translate(var(--set-x), var(--gone-y)); filter: sepia(0.6) saturate(2) hue-rotate(-22deg); }
+.auth-art__moon { transform: translateY(var(--gone-y)); }
+:root[data-scene="night"] .auth-art__moon { transform: none; }
+.auth-art__stars { position: absolute; inset: 0; opacity: 0; transition: opacity var(--scene) var(--scene-ease); }
+:root[data-scene="night"] .auth-art__stars { opacity: 1; transition-delay: calc(var(--scene) * 0.4); }
+/* pressing the sun or the moon moves on to the next time of day */
+.auth-art__sky-press { position: absolute; pointer-events: auto; cursor: pointer; padding: 0; border: 0; background: none; border-radius: 0 0 60% 0; }
+.auth-art__sky-press:focus { outline: none; }
+
+/* The clouds and birds sit above the light wash; in the evening they take its colour,
+   at night the clouds drift away and the birds go to sleep */
+.auth-art__drift, .auth-art__bird { transition: opacity var(--scene) var(--scene-ease), filter var(--scene) var(--scene-ease); }
+:root[data-scene="evening"] .auth-art__drift { filter: sepia(0.3) saturate(1.3); }
+:root[data-scene="night"] .auth-art__drift { opacity: 0; }
+:root[data-scene="night"] .auth-art__bird { filter: brightness(0.55); }
+/* the train runs above the light wash (so it passes in front of the sun and the moon), so
+   it takes the light of the hour itself */
+.auth-art__car { transition: filter var(--scene) var(--scene-ease); }
+:root[data-scene="evening"] .auth-art__car { filter: sepia(0.2) saturate(1.1) brightness(0.95); }
+:root[data-scene="night"] .auth-art__car { filter: brightness(0.55) saturate(0.75); }
+
+/* The sparrows fly off when a train comes, and land again */
+.auth-art__bird { transition: translate 900ms ease-in, opacity 900ms ease-in, filter var(--scene); }
+.auth-art__bird.is-off { translate: -60px -110px; opacity: 0; }
+
+/* The cat: head down asleep, head up while a train passes or you type your password */
+.auth-art__cat { position: absolute; inset: 0; }
+.auth-art__cat-up { opacity: 0; transition: opacity 250ms; }
+.auth-art__cat-down { transition: opacity 250ms; }
+.auth-art__cat.is-up .auth-art__cat-up { opacity: 1; }
+.auth-art__cat.is-up .auth-art__cat-down { opacity: 0; }
+
+/* Lights: the bays' little lights in the kerb, the kiosk's dot, the departure board, and
+   at night the train's headlight */
+.auth-art__dock-light, .auth-art__kiosk-dot, .auth-art__board { position: absolute; }
+.auth-art__dock-light { border-radius: 2px; background: #7fd04a; opacity: 0; transition: opacity var(--scene); }
+.auth-art__dock-light.is-ok { opacity: 1; }
+.is-fail .auth-art__dock-light { background: #e5482f; }
+:root[data-scene="night"] .auth-art__dock-light { opacity: 0.9; }
+.auth-art__kiosk-dot { border-radius: 50%; background: var(--color-accent, #a71d18); transition: transform 600ms ease-in-out; }
+.auth-art__board {
+  display: flex; flex-direction: column; align-items: center; justify-content: center;
+  color: var(--color-highlight, #e9ac1c); font-family: Kalam, cursive; font-weight: 700; line-height: 1;
+}
+.auth-art__board b { font-family: "Bowlby One", Kalam, sans-serif; font-weight: 400; margin-top: 0.1em; }
+.auth-art__beam { opacity: 0; transition: opacity var(--scene); }
+:root[data-scene="night"] .auth-art__beam { opacity: 1; }
+
+/* GIU's windows light up as you type your e-mail, and at night */
+.auth-art__window { transition: opacity 400ms ease-out; }
+
+/* At night the words under the ticket stay readable on the dark sky */
+.auth-switch { transition: color var(--scene, 2.8s); }
+:root[data-scene="night"] .app--signed-out .auth-switch { color: #f5ead4; }
+:root[data-scene="night"] .app--signed-out .auth-switch a { color: #f3dfa0; }
+
+/* With Motion off, the time of day changes at once */
+:root[data-motion="off"] .auth-art { --scene: 0s; }

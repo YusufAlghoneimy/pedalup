@@ -7,6 +7,45 @@
   border-radius: var(--radius-lg);
   box-shadow: var(--shadow);
 }
+/* With a stub, the paper and its shadow are two layers under the content, and both have
+   the notches cut out as real holes, at the tear line (--tear-y, set by Ticket.jsx) */
+.ticket--notched {
+  isolation: isolate;
+  background: none; box-shadow: none;
+  border-color: transparent;
+}
+.ticket--notched::before, .ticket--notched::after {
+  content: ''; position: absolute; z-index: -1;
+  inset: calc(-1 * var(--border-width));
+  border-radius: var(--radius-lg);
+  pointer-events: none;
+}
+/* the paper */
+.ticket--notched::after {
+  background: var(--color-surface);
+  border: var(--border);
+  -webkit-mask:
+    radial-gradient(circle 11px at 0 var(--tear-y, -50px), #0000 98%, #000) left / 51% 100% no-repeat,
+    radial-gradient(circle 11px at calc(100% + 5px) var(--tear-y, -50px), #0000 98%, #000) right / 51% 100% no-repeat;
+  mask:
+    radial-gradient(circle 11px at 0 var(--tear-y, -50px), #0000 98%, #000) left / 51% 100% no-repeat,
+    radial-gradient(circle 11px at calc(100% + 5px) var(--tear-y, -50px), #0000 98%, #000) right / 51% 100% no-repeat;
+}
+/* its hard shadow, 5px right and down, with the same holes. On the right the bite is
+   centred on the outer edge of the border and the shadow together, so it lines up with
+   that dark edge; on the left (no shadow there) on the paper's edge. The left hole in the
+   shadow is a little bigger, so no sliver of it shows inside the paper's hole. */
+.ticket--notched::before {
+  z-index: -2;
+  translate: 5px 5px;
+  background: var(--color-ink);
+  -webkit-mask:
+    radial-gradient(circle 14px at -5px calc(var(--tear-y, -50px) - 5px), #0000 98%, #000) left / 51% 100% no-repeat,
+    radial-gradient(circle 11px at 100% calc(var(--tear-y, -50px) - 5px), #0000 98%, #000) right / 51% 100% no-repeat;
+  mask:
+    radial-gradient(circle 14px at -5px calc(var(--tear-y, -50px) - 5px), #0000 98%, #000) left / 51% 100% no-repeat,
+    radial-gradient(circle 11px at 100% calc(var(--tear-y, -50px) - 5px), #0000 98%, #000) right / 51% 100% no-repeat;
+}
 .ticket__main { position: relative; padding: var(--space-6); }
 
 /* The tear line: a row of punched holes between the main part and the stub */
@@ -18,11 +57,11 @@
   background-repeat: space no-repeat;   /* only whole holes, no half hole at the end */
 }
 
-/* Each notch is a small SVG (Ticket.jsx) laid over the ticket's outer edge, so the
-   bite and its border meet the straight edge exactly. Its middle sits on the tear line. */
+/* Each notch's border is a small SVG (Ticket.jsx) laid on the ticket's outer edge, its
+   middle on the tear line; the hole itself is cut out of the paper (above) */
 .ticket__notch { position: absolute; top: -14px; display: block; overflow: hidden; }
-.ticket__notch--left { left: calc(-1 * var(--border-width) - 2px); } /* 2px spare */
-.ticket__notch--right { right: calc(-1 * var(--border-width) - 7px); } /* shadow 5px + 2px spare */
+.ticket__notch--left { left: calc(-1 * var(--border-width)); }
+.ticket__notch--right { right: calc(-1 * var(--border-width) - 5px); }
 
 .ticket__stub {
   display: flex; align-items: center; justify-content: space-between; flex-wrap: wrap;

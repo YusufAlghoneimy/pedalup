@@ -6,9 +6,10 @@ import Ticket from '../components/ticket/Ticket.jsx'
 import Stamp from '../components/ticket/Stamp.jsx'
 import { ticketDate } from '../components/ticket/ticketDate.js'
 import PasswordField from '../components/PasswordField.jsx'
-import { MIN_PASSWORD, STAMP_MS, isGiuEmail, loginMessage } from './authHelpers.js'
+import { MIN_PASSWORD, STAMP_MS, isGiuEmail, loginMessage, signalAuth } from './authHelpers.js'
 import { slideIntoApp } from '../motion/slideIntoApp.js'
 import SoundToggle from '../sound/SoundToggle.jsx'
+import SceneButton from '../components/SceneButton.jsx'
 import MotionToggle from '../motion/MotionToggle.jsx'
 import InstallButton from '../components/InstallButton.jsx'
 import './auth.css'
@@ -44,7 +45,7 @@ export default function Register() {
     event.preventDefault()
     setTouched({ email: true, password: true })
     setError('')
-    if (!emailOk || !passwordOk) return
+    if (!emailOk || !passwordOk) return signalAuth(false)
 
     setBusy(true)
     try {
@@ -52,12 +53,14 @@ export default function Register() {
     } catch (err) {
       setError(errorMessage(err))
       setBusy(false)
+      signalAuth(false)
       return
     }
 
     try {
       const { finish } = await checkLogin(email.trim(), password)
       setAdmitted(true)
+      signalAuth(true)
       timer.current = setTimeout(() => {
         slideIntoApp(() => {
           finish()
@@ -68,6 +71,7 @@ export default function Register() {
       setCreated(true)
       setError(loginMessage(err))
       setBusy(false)
+      signalAuth(false)
     }
   }
 
@@ -79,6 +83,7 @@ export default function Register() {
         stub={
           <>
             <span className="ticket__stub-title">Admit one</span>
+            <SceneButton />
             <span className="number ticket__stub-number">{ticketDate()}</span>
           </>
         }
