@@ -9,6 +9,9 @@ import LoadingRows from '../components/LoadingRows.jsx'
 import Select from '../components/Select.jsx'
 import { AnimatePresence, motion } from 'motion/react'
 import { ROW_MOTION } from '../motion/rows.js'
+import Icon from '../components/icons/Icon.jsx'
+import EmptyScene from '../components/doodle/EmptyScene.jsx'
+import BikeNote from '../components/deco/BikeNote.jsx'
 
 // US-005 (see bikes). Every bike with its status and station, filtered by station and
 // by status. "Unlock" next to a free bike opens the Unlock page for that bike.
@@ -22,6 +25,14 @@ const STATUS_PHRASE = {
   in_use: 'out on a ride',
   maintenance: 'in the workshop',
   out_of_service: 'out of service',
+}
+
+// The counts beside the status filter: a moving icon and a handwritten word for each
+const TALLY = {
+  available: { icon: 'bike', word: 'ready to ride' },
+  in_use: { icon: 'rush', word: 'out riding' },
+  maintenance: { icon: 'wrench', word: 'being fixed' },
+  out_of_service: { icon: 'moon', word: 'resting' },
 }
 
 const PILL = { available: 'pill--mustard', in_use: 'pill--ink', maintenance: 'pill--pink', out_of_service: 'pill--red' }
@@ -44,6 +55,9 @@ export default function Bikes() {
   }, [stationId, status])
 
   const bikesFeed = usePolling(loadBikes, 30000)
+  // Every bike (at the chosen station), for the counts beside the status filter
+  const loadAll = useCallback(() => client.get('/bikes', { params: stationId ? { station_id: stationId } : {} }).then((res) => res.data), [stationId])
+  const allFeed = usePolling(loadAll, 30000)
   const stationsFeed = usePolling(loadStations, 0) // names for the rows and the station filter
 
   // Load again straight away when a filter changes (the first load is usePolling's own)
@@ -56,6 +70,8 @@ export default function Bikes() {
     }
     refresh()
   }, [loadBikes, refresh])
+  const { refresh: refreshAll } = allFeed
+  useEffect(() => { refreshAll() }, [loadAll, refreshAll])
 
   const stations = useMemo(() => stationsFeed.data ?? [], [stationsFeed.data])
   const stationName = useMemo(
@@ -115,11 +131,37 @@ export default function Bikes() {
             ))}
           </div>
         </div>
+
+        {/* How many bikes in each state, as moving icons; press one to show only those */}
+        <ul className="bikes__tally" aria-label="Bikes by status">
+          {STATUSES.map((key) => {
+            const count = (allFeed.data ?? []).filter((b) => b.bike_status === key).length
+            return (
+              <li key={key}>
+                <button
+                  type="button"
+                  className={`bikes__tally-item${key === status ? ' bikes__tally-item--on' : ''}`}
+                  onClick={() => setFilter('status', key === status ? '' : key)}
+                  data-sound="none"
+                >
+                  <Icon name={TALLY[key].icon} size={40} />
+                  <span className="bikes__tally-count number">{allFeed.data ? count : '–'}</span>
+                  <span className="bikes__tally-word">{TALLY[key].word}</span>
+                </button>
+              </li>
+            )
+          })}
+        </ul>
       </div>
 
       {bikesFeed.error && <p role="alert" className="error">{bikesFeed.error}</p>}
       {!ready && !bikesFeed.error && <LoadingRows rows={5} label="Loading bikes…" />}
-      {ready && bikes.length === 0 && <p className="muted">No bikes match these filters.</p>}
+      {ready && bikes.length === 0 && (
+        <div className="bikes__empty">
+          <EmptyScene scene="gone" />
+          <p className="muted">No bikes match these filters.</p>
+        </div>
+      )}
 
       {bikes.length > 0 && (
         <ul className="bike-list" aria-busy={bikesFeed.loading}>
@@ -129,16 +171,20 @@ export default function Bikes() {
               <motion.li key={bike.bike_id} className={`bike-row bike-row--${bike.bike_status}`} {...ROW_MOTION}>
                 <span className="bike-row__code number">{bikeCode(bike.bike_id)}</span>
                 <span className={`pill ${PILL[bike.bike_status] ?? ''} bike-row__status`}>
+                  {bike.bike_status === 'maintenance' && <Icon name="wrench" size={16} />}
                   {BIKE_STATUS_LABEL[bike.bike_status] ?? bike.bike_status}
                 </span>
                 <span className="bike-row__where">
-                  {bike.station_id != null
-                    ? stationName.get(String(bike.station_id)) ?? `Station ${bike.station_id}`
-                    : 'Not at a station'}
+                  <span>
+                    {bike.station_id != null
+                      ? stationName.get(String(bike.station_id)) ?? `Station ${bike.station_id}`
+                      : 'Not at a station'}
+                  </span>
+                  <BikeNote status={bike.bike_status} id={bike.bike_id} />
                 </span>
                 {canUnlock && bike.bike_status === 'available' && (
-                  <Link to={`/unlock/${bike.bike_id}`} className="button button--small bike-row__unlock">
-                    Unlock
+                  <Link to={`/unlock/${bike.bike_id}`} className="button button--small button--go bike-row__unlock">
+                    <Icon name="rush" size={30} className="go-rush" /><Icon name="lock" size={18} light /> Unlock
                   </Link>
                 )}
               </motion.li>

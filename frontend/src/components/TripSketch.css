@@ -1,0 +1,8 @@
+/* The hand-drawn trip next to the ride receipt (TripSketch.jsx) */
+.trip-sketch { flex: 1; min-width: 0; min-height: 420px; }
+.trip-sketch .doodle { width: 100%; height: auto; max-height: 640px; }
+/* The needle swings up to the average speed once the drawing is in */
+.trip-sketch__needle { transform-box: view-box; transform: rotate(0deg); animation: trip-needle 1300ms cubic-bezier(0.3, 1.45, 0.5, 1) 1600ms forwards; }
+@keyframes trip-needle { to { transform: rotate(var(--turn, 0deg)); } }
+/* motion off (motion/motionPref.js) */
+:root[data-motion="off"] .trip-sketch__needle { animation: none; transform: rotate(var(--turn, 0deg)); }

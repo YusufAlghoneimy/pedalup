@@ -1,0 +1,85 @@
+import Doodle from './Doodle.jsx'
+
+/*
+  Drawings for pages with nothing to show yet:
+    asleep  no rides yet: a bike dozing under a street lamp
+    lost    page not found: someone holding a map, question marks
+    gone    no bikes match: empty docks with a "gone riding" note
+*/
+const SCENES = {
+  asleep: {
+    box: '120 170 420 570',
+    label: 'A bike asleep under a street lamp',
+    draw(D) {
+      const C = D.C
+      D.line(140, 720, 520, 716, { strokeWidth: 4 })
+      D.line(200, 716, 200, 300, { strokeWidth: 6 })
+      D.path([[200, 300], [250, 280], [290, 300]], { strokeWidth: 6 })
+      D.poly([[270, 300], [310, 300], [300, 330], [280, 330]], { fill: C.mustard, fillStyle: 'solid', strokeWidth: 3 })
+      D.bike(350, 718, 0.75, { frame: C.red, wheel: C.mustard })
+      D.group(() => {
+        D.text(400, 470, 'z', { size: 40, font: 'display' })
+        D.text(435, 425, 'z', { size: 52, font: 'display' })
+        D.text(470, 370, 'Z', { size: 66, font: 'display' })
+      }, { className: 'doodle__float' })
+      D.group(() => D.cloud(190, 210, 0.5), { className: 'doodle__drift doodle__drift--slow' })
+    },
+  },
+  lost: {
+    box: '620 240 420 500',
+    label: 'Someone lost, holding a map',
+    draw(D) {
+      const C = D.C
+      D.line(640, 720, 1020, 716, { strokeWidth: 4 })
+      D.person(780, 644, 1.5, { walking: false, bag: true })
+      D.rect(840, 470, 140, 100, { fill: C.mustard, fillStyle: 'hachure', hachureGap: 8, strokeWidth: 3.5 })
+      D.line(886, 470, 886, 570, { strokeWidth: 2 })
+      D.line(932, 470, 932, 570, { strokeWidth: 2 })
+      D.curve([[850, 540], [880, 500], [920, 540], [970, 490]], { stroke: C.red, strokeWidth: 4 })
+      D.group(() => {
+        D.text(700, 360, '?', { size: 90, font: 'display', fill: C.red, rotate: -12 })
+        D.text(880, 320, '?', { size: 64, font: 'display', rotate: 14 })
+        D.text(990, 400, '?', { size: 48, font: 'display', fill: C.red })
+      }, { className: 'doodle__bob' })
+    },
+  },
+  gone: {
+    box: '1140 230 400 510',
+    label: 'Empty bike docks with a note: gone riding',
+    draw(D) {
+      const C = D.C
+      D.line(1150, 720, 1520, 716, { strokeWidth: 4 })
+      for (let i = 0; i < 4; i++) {
+        D.rect(1170 + i * 80, 600, 26, 118, { fill: C.ink, fillStyle: 'hachure', hachureGap: 5, strokeWidth: 3 })
+        D.arc(1183 + i * 80, 600, 40, 40, Math.PI, Math.PI * 2, false, { strokeWidth: 4 })
+      }
+      D.rect(1200, 380, 220, 150, { fill: C.paper, fillStyle: 'solid', strokeWidth: 3.5 })
+      D.circle(1310, 384, 18, { fill: C.red, fillStyle: 'solid', strokeWidth: 2 })
+      D.text(1310, 440, 'GONE', { size: 30, font: 'display', anchor: 'middle', fill: C.red })
+      D.text(1310, 480, 'RIDING', { size: 30, font: 'display', anchor: 'middle' })
+      D.group(() => {
+        D.bike(1460, 320, 0.28, { frame: C.red })
+        for (const y of [270, 290, 310]) D.line(1400, y, 1360, y + 2, { strokeWidth: 2.5 })
+      }, { className: 'doodle__bob' })
+    },
+  },
+}
+
+export default function EmptyScene({ scene, className = '' }) {
+  const s = SCENES[scene]
+  return (
+    <div className={`empty-scene ${className}`.trim()}>
+      <Doodle
+        width={1600}
+        height={1000}
+        gap={40}
+        label={s.label}
+        deps={[scene]}
+        draw={(D) => {
+          D.svg.setAttribute('viewBox', s.box)
+          s.draw(D)
+        }}
+      />
+    </div>
+  )
+}

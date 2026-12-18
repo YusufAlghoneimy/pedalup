@@ -5,11 +5,14 @@ import usePolling from '../hooks/usePolling.js'
 import { useAuth } from '../context/AuthContext.jsx'
 import { bikeCode } from '../components/map/campus.js'
 import Ticket from '../components/ticket/Ticket.jsx'
+import StickyNote from '../components/deco/StickyNote.jsx'
+import StepStrip from '../components/deco/StepStrip.jsx'
 import Stamp from '../components/ticket/Stamp.jsx'
 import { ticketDate } from '../components/ticket/ticketDate.js'
 import './Report.css'
 import Select from '../components/Select.jsx'
 import SteadyText from '../components/SteadyText.jsx'
+import { PaperClip } from '../components/doodle/Bits.jsx'
 
 // US-018: report a damaged bike or station. POST /api/reports gives a CMP-0005 style number.
 // History links here as /report?bike=3&ride=7, so the bike is already picked.
@@ -20,6 +23,21 @@ async function loadPlaces() {
   const [bikes, stations] = await Promise.all([client.get('/bikes'), client.get('/stations')])
   return { bikes: bikes.data, stations: stations.data }
 }
+
+// Fillers around the form: what happens to a report, how to write a good one, and the
+// common problems a rider can tap to write in
+const NEXT_STEPS = [
+  { icon: 'plane', title: 'Sent', text: 'it lands straight with the bike team' },
+  { icon: 'look', title: 'Checked', text: 'someone looks at it, usually the same day' },
+  { icon: 'wrench', title: 'Fixed', text: 'and the bike or dock is back in use' },
+]
+const GOOD_REPORTS = [
+  { icon: 'pin', title: 'Say where', text: 'front or back wheel, left or right brake' },
+  { icon: 'watch', title: 'Say when', text: 'did it start during your ride?' },
+  { icon: 'bell', title: 'Not safe?', text: 'stop riding it and return it at the nearest station' },
+]
+const BIKE_PROBLEMS = ['Flat tyre', 'Loose brake', 'Chain came off', 'Seat won’t move', 'Bell broken', 'Squeaks a lot']
+const STATION_PROBLEMS = ['Dock won’t lock', 'Dock won’t let go', 'Screen is dark', 'Dock is damaged']
 
 export default function Report() {
   const { user } = useAuth()
@@ -91,6 +109,7 @@ function RiderReport() {
           className="report-ticket"
           stub={<p className="report-ticket__stub">We’ve passed this to the bike team. Quote this number if you ask about it.</p>}
         >
+          <PaperClip />
           <p className="report-ticket__label">Report</p>
           <p className="report-ticket__ref number">{sent.report.reference_number}</p>
           <dl className="report-ticket__facts">
@@ -102,6 +121,10 @@ function RiderReport() {
           <button type="button" className="button button--dark" onClick={startAgain}>Report something else</button>
           <Link className="button button--ghost" to="/stations">Back to stations</Link>
         </div>
+        <div className="report__after">
+          <StickyNote notes={[{ icon: 'heart', title: 'Thank you!', text: 'reports like yours keep every bike safe to ride' }]} tone="pink" tilt={-2} />
+          <StepStrip steps={NEXT_STEPS} />
+        </div>
       </section>
     )
   }
@@ -110,7 +133,8 @@ function RiderReport() {
     <section className="report">
       <h1>Report <span className="headline-band">damage</span></h1>
 
-      <form className="card report__form" onSubmit={send} noValidate>
+      <div className="report__layout">
+      <form className="card card--doodle report__form" onSubmit={send} noValidate>
         <fieldset className="report__kind">
           <legend>What is damaged?</legend>
           {['bike', 'station'].map((value) => (
@@ -173,6 +197,21 @@ function RiderReport() {
             required
           />
         </label>
+        {/* Common problems: press one to write it in */}
+        <div className="report__quick" aria-label="Common problems">
+          <span className="report__quick-hint">or tap one:</span>
+          {(kind === 'bike' ? BIKE_PROBLEMS : STATION_PROBLEMS).map((words) => (
+            <button
+              key={words}
+              type="button"
+              className="report__quick-chip"
+              data-sound="none"
+              onClick={() => setDescription((text) => (text.trim() ? `${text.trim()}. ${words}` : words))}
+            >
+              {words}
+            </button>
+          ))}
+        </div>
 
         {error && <p role="alert" className="error">{error}</p>}
 
@@ -180,6 +219,11 @@ function RiderReport() {
           <SteadyText options={['Send report', 'Sending…']} show={busy ? 1 : 0} />
         </button>
       </form>
+      <aside className="report__aside">
+        <StepStrip title="What happens next" steps={NEXT_STEPS} vertical />
+        <StickyNote notes={GOOD_REPORTS} tilt={2} />
+      </aside>
+      </div>
     </section>
   )
 }

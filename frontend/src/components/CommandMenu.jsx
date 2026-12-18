@@ -3,6 +3,7 @@ import { Command } from 'cmdk'
 import { useNavigate } from 'react-router-dom'
 import client from '../api/client.js'
 import './CommandMenu.css'
+import Doodle from './doodle/Doodle.jsx'
 
 // Jump anywhere: press Ctrl + K (Cmd + K on a Mac), or "Jump to" in the sidebar, and type
 // a page or a station. Built on cmdk (github.com/pacocoursey/cmdk, MIT); the look is ours.
@@ -45,7 +46,16 @@ export default function CommandMenu({ role, links }) {
 
   return (
     <Command.Dialog open={open} onOpenChange={setOpen} label="Jump to" className="jump" overlayClassName="jump__overlay">
-      <Command.Input className="jump__input" placeholder="Jump to a page or a station" />
+      <div className="jump__top">
+        <Command.Input className="jump__input" placeholder="Jump to a page or a station" />
+        <button type="button" className="jump__close" onClick={() => setOpen(false)} aria-label="Close">
+          {/* a pen-drawn cross */}
+          <Doodle width={40} height={40} animate={false} draw={(D) => {
+            D.line(11, 11, 29, 29, { strokeWidth: 3.4, roughness: 1 })
+            D.line(29, 11, 11, 29, { strokeWidth: 3.4, roughness: 1 })
+          }} />
+        </button>
+      </div>
       <Command.List className="jump__list">
         <Command.Empty className="jump__empty">Nothing by that name.</Command.Empty>
         <Command.Group heading="Pages" className="jump__group">

@@ -6,6 +6,8 @@ import { bikeCode } from '../components/map/campus.js'
 import './History.css'
 import LoadingRows from '../components/LoadingRows.jsx'
 import Annotate from '../components/Annotate.jsx'
+import EmptyScene from '../components/doodle/EmptyScene.jsx'
+import TyreTracks from '../components/doodle/TyreTracks.jsx'
 
 // US-021: the rider's own rides, newest first, from GET /api/rentals/history.
 const loadRides = () => client.get('/rentals/history').then((res) => res.data)
@@ -59,6 +61,7 @@ function RiderHistory() {
 
       {rides?.length === 0 && (
         <div className="card card--flat history__empty">
+          <EmptyScene scene="asleep" />
           <h2>No rides yet</h2>
           <Link className="button" to="/stations">Find a bike</Link>
         </div>
@@ -69,6 +72,7 @@ function RiderHistory() {
           {rides.map((ride) => <RideRow key={ride.session_id} ride={ride} longest={ride.session_id === longestId} />)}
         </ul>
       )}
+      {rides?.length > 0 && <TyreTracks />}
     </section>
   )
 }

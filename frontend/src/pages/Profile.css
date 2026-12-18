@@ -15,7 +15,7 @@
 .rider-pass__form { margin-bottom: 0; }
 .rider-pass__form fieldset { border: 0; margin: 0; padding: 0; min-width: 0; display: contents; }
 .rider-pass__actions { display: flex; align-items: center; gap: var(--space-4); }
-.rider-pass__saved { font-weight: 800; color: var(--color-success); }
+.rider-pass__saved { display: inline-flex; align-items: center; gap: 6px; font-weight: 800; color: var(--color-success); }
 
 .rider-pass__code { display: flex; flex-direction: column; gap: var(--space-1); }
 .rider-pass__code-label { font-size: var(--text-sm); font-weight: 800; }
@@ -54,3 +54,6 @@
   .profile-stat__unit { font-size: var(--text-xs); }
 }
 .profile-admin p:last-child { margin-bottom: 0; }
+.profile-medals h2 { margin-bottom: var(--space-2); }
+.profile__main { display: flex; flex-direction: column; gap: var(--space-8); min-width: 0; }
+.profile__main .sticky { max-width: 440px; margin-left: var(--space-4); }

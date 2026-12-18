@@ -1,5 +1,6 @@
 /* Report damage: the form, then the report's ticket. Token variables only. */
-.report { display: flex; flex-direction: column; gap: var(--space-6); max-width: 640px; }
+.report { display: flex; flex-direction: column; gap: var(--space-6); max-width: 1180px; }
+.report > .ticket, .report__actions { max-width: 640px; }
 .report h1 { margin: 0; }
 
 .report__form { display: flex; flex-direction: column; gap: var(--space-5); padding: var(--space-6); }
@@ -36,3 +37,25 @@
   .report-ticket .stamp-moment { top: auto; bottom: var(--space-2); right: var(--space-3); transform: rotate(-8deg); }
 }
 .report h1 .headline-band { white-space: nowrap; }
+
+/* the paper clip (doodle/Bits.jsx) sits over the top edge of the ticket */
+.report-ticket .ticket__main { position: relative; }
+
+/* The form with notes beside it */
+.report__layout { display: grid; grid-template-columns: minmax(0, 640px) minmax(280px, 420px); gap: var(--space-10, 40px); align-items: start; }
+.report__aside { display: flex; flex-direction: column; gap: var(--space-8); padding-top: var(--space-2); }
+@media (max-width: 1150px) { .report__layout { grid-template-columns: minmax(0, 1fr); } }
+/* Common problems to tap */
+.report__quick { display: flex; flex-wrap: wrap; align-items: center; gap: 8px; margin-top: calc(-1 * var(--space-2)); }
+.report__quick-hint { font-family: Kalam, cursive; font-weight: 700; color: #6b5a48; }
+.report__quick-chip {
+  padding: 3px 12px; font-family: Kalam, cursive; font-weight: 700; font-size: 1rem; color: var(--color-ink);
+  background: var(--color-highlight-soft); border: 2px solid var(--color-ink); border-radius: 999px 999px 999px 4px;
+  cursor: pointer; transition: transform 140ms, background 140ms;
+}
+.report__quick-chip:nth-child(odd) { transform: rotate(-1.5deg); }
+.report__quick-chip:nth-child(even) { transform: rotate(1.5deg); }
+.report__quick-chip:hover { background: var(--color-highlight); transform: rotate(0) translateY(-2px); }
+/* After sending: a thank-you and the steps */
+.report__after { display: grid; grid-template-columns: minmax(220px, 300px) minmax(0, 1fr); gap: var(--space-8); align-items: center; margin-top: var(--space-4); }
+@media (max-width: 1150px) { .report__after { grid-template-columns: minmax(0, 1fr); } }

@@ -1,5 +1,5 @@
 /* Admin Bikes. Token variables only. */
-.admin-bikes__row { grid-template-columns: 5rem 11rem minmax(0, 1fr); }
+.admin-bikes__row { grid-template-columns: 5rem 13rem minmax(0, 1fr); }
 .admin-bikes__head { display: flex; justify-content: space-between; align-items: flex-start; gap: var(--space-3); }
 .admin-bikes__code { font-size: 3rem; line-height: 1; }
 .admin-bikes__hint { font-size: var(--text-sm); }
@@ -28,3 +28,8 @@
   .qr-sheet, .qr-sheet * { visibility: visible; }
   .qr-sheet { position: fixed; top: 0; left: 0; box-shadow: none; }
 }
+
+/* The panel column: the add / bike panel, then the fleet ring chart */
+.admin-bikes__side { display: flex; flex-direction: column; gap: var(--space-5); min-width: 0; }
+.admin-bikes__where { display: flex; justify-content: space-between; align-items: center; gap: var(--space-3); }
+@media (max-width: 1100px) { .admin-bikes__where .row-note { display: none; } }

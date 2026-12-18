@@ -4,8 +4,11 @@ import client from '../api/client.js'
 import { useAuth } from '../context/AuthContext.jsx'
 import usePolling from '../hooks/usePolling.js'
 import SoundToggle from '../sound/SoundToggle.jsx'
+import MotionToggle from '../motion/MotionToggle.jsx'
 import InstallButton from './InstallButton.jsx'
 import CommandMenu from './CommandMenu.jsx'
+import Icon from './icons/Icon.jsx'
+import PenCircle from './doodle/PenCircle.jsx'
 
 // Each role sees its own pages. Add a page here when you add its route in App.jsx.
 const riderLinks = [
@@ -23,6 +26,13 @@ const adminLinks = [
   ['/admin/bikes', 'Bikes'],
   ['/admin/reports', 'Reports'],
 ]
+
+// Each link's hand-drawn icon (icons/Icon.jsx)
+const LINK_ICON = {
+  '/stations': 'pin', '/bikes': 'bike', '/unlock': 'lock', '/ride': 'watch', '/history': 'receipt',
+  '/report': 'wrench', '/profile': 'ticket',
+  '/admin/stats': 'chart', '/admin/stations': 'pin', '/admin/bikes': 'bike', '/admin/reports': 'bell',
+}
 
 // A small live number beside some links: free bikes for riders, open reports for admins
 const COUNT_WORDS = {
@@ -89,9 +99,15 @@ export default function Sidebar() {
         <span className={`sidebar__marker${marker.moving ? ' sidebar__marker--moving' : ''}`} style={marker.style} aria-hidden="true" />
         {links.map(([to, label]) => (
           <NavLink key={to} to={to} className="sidebar__link">
-            <span className="sidebar__label">{label}</span>
-            {counts[to] != null && (
-              <span className="sidebar__count number" aria-label={COUNT_WORDS[to]?.(counts[to])}>{counts[to]}</span>
+            {({ isActive }) => (
+              <>
+                
+                <Icon name={LINK_ICON[to]} size={20} light={!isActive} className="sidebar__icon" />
+                <span className="sidebar__label">{label}<PenCircle /></span>
+                {counts[to] != null && (
+                  <span className="sidebar__count number" aria-label={COUNT_WORDS[to]?.(counts[to])}>{counts[to]}</span>
+                )}
+              </>
             )}
           </NavLink>
         ))}
@@ -115,7 +131,10 @@ export default function Sidebar() {
           </span>
         </div>
         <InstallButton />
-        <SoundToggle />
+        <div className="sidebar__toggles">
+          <SoundToggle />
+          <MotionToggle />
+        </div>
         <button type="button" className="button button--dark" onClick={handleLogout}>
           Log out
         </button>

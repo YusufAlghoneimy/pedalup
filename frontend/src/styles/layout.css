@@ -65,7 +65,7 @@
 .sidebar__link {
   /* The links share the space between the logo and the footer, so they shrink together */
   flex: 0 1 clamp(30px, 7.2vh, 62px); min-height: 0;
-  display: flex; align-items: center; gap: var(--space-3); padding: 0 20px;
+  display: flex; align-items: center; gap: var(--space-2); padding: 0 16px;
   /* Ticket print: the condensed number font, upper case, a little spaced */
   font-family: var(--font-number, 'Anybody Variable', 'Arial Narrow', sans-serif);
   font-size: clamp(15px, 2.3vh, 21px); font-weight: 800; font-stretch: 85%;
@@ -75,14 +75,24 @@
 }
 /* Hover: an ink underline draws in from the left under the word, with a hard shadow */
 .sidebar__label { position: relative; padding-bottom: 2px; }
-.sidebar__label::after {
-  content: ''; position: absolute; left: 0; right: 0; bottom: -3px; height: 3px;
-  background: var(--color-accent-ink); box-shadow: 2px 2px 0 var(--color-ink);
-  transform: scaleX(0); transform-origin: left;
-  transition: transform 220ms cubic-bezier(0.2, 0.8, 0.2, 1);
+.sidebar__label .pen-circle {
+  /* a marker loop drawn round the link when you point at it (doodle/PenCircle.jsx) */
+  position: absolute; left: -22px; top: -13px;
+  width: calc(100% + 44px); height: calc(100% + 26px); overflow: visible; pointer-events: none;
 }
-.sidebar__link:hover .sidebar__label::after { transform: scaleX(1); }
-.sidebar__link.active .sidebar__label::after { display: none; }
+.sidebar__label .pen-circle path {
+  fill: none; stroke: var(--color-surface-2); stroke-width: 2.4; stroke-linecap: round; stroke-linejoin: round;
+  vector-effect: non-scaling-stroke;
+  stroke-dasharray: 1; stroke-dashoffset: 1;
+  transition: stroke-dashoffset 380ms cubic-bezier(0.5, 0, 0.3, 1);
+}
+.sidebar__label .pen-circle__pass--1 { opacity: 0.75; transition-delay: 0ms; }
+.sidebar__link:hover .sidebar__label .pen-circle path,
+.sidebar__link:focus-visible .sidebar__label .pen-circle path { stroke-dashoffset: 0; }
+/* the second pass follows the first */
+.sidebar__link:hover .sidebar__label .pen-circle__pass--1,
+.sidebar__link:focus-visible .sidebar__label .pen-circle__pass--1 { transition-delay: 220ms; }
+.sidebar__link.active .pen-circle { display: none; }
 /* The live number: a small ink tag at the end of the link */
 .sidebar__count {
   margin-left: auto; min-width: 1.9em; padding: 1px 6px; text-align: center;
@@ -105,6 +115,9 @@
 .sidebar__marker--moving { transition: transform 300ms cubic-bezier(0.2, 0.8, 0.2, 1), height 300ms cubic-bezier(0.2, 0.8, 0.2, 1); }
 .sidebar__footer { flex: none; margin-top: auto; display: flex; flex-direction: column; gap: clamp(6px, 1.3vh, 12px); }
 .sidebar__footer .button { padding-block: clamp(4px, 1vh, 10px); }
+/* Sound and Motion side by side */
+.sidebar__toggles { display: grid; grid-template-columns: 1fr 1fr; gap: 8px; }
+.sidebar__toggles .button { padding-inline: 6px; }
 .sidebar__jump { justify-content: space-between; }
 .sidebar__kbd { font: inherit; font-size: var(--text-xs); padding: 1px 6px; border: 2px solid var(--color-ink); border-radius: 5px; }
 @media (max-width: 900px) { .sidebar__jump { display: none; } }
@@ -121,7 +134,7 @@
 /* ---------- Admin: the same sidebar in ink, with a mustard "you are here" ----------
    So an admin always knows they are on the staff side of the app. */
 .sidebar--admin { background: var(--color-ink); }
-.sidebar--admin .sidebar__label::after { background: var(--color-highlight); box-shadow: 2px 2px 0 var(--color-accent); }
+.sidebar--admin .sidebar__label .pen-circle path { stroke: var(--color-highlight); }
 .sidebar--admin .sidebar__count { background: var(--color-accent); color: var(--color-accent-ink); }
 .sidebar--admin .sidebar__link.active .sidebar__count { background: var(--color-ink); color: var(--color-highlight); }
 .sidebar--admin .sidebar__link.active { color: var(--color-ink); }
@@ -152,10 +165,7 @@
 }
 .app__main { min-width: 0; }
 
-/* Big wordmark above the Login and Register cards */
-.signed-out-brand {
-  margin: var(--space-10) auto 0; text-align: center;
-  font-family: var(--font-display); font-size: 56px; line-height: 0.9; text-transform: uppercase;
-  color: var(--color-accent);
-}
+
 .app--signed-out .page { padding-top: var(--space-4); }
+/* motion off (motion/motionPref.js) */
+:root[data-motion="off"] .sidebar__label .pen-circle path { transition: none; }

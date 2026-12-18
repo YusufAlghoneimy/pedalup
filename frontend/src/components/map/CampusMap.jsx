@@ -48,6 +48,8 @@ export default function CampusMap({
   focusZoom = 17.2,
   height = '520px',
   className = '',
+  onReady,
+  children,
 }) {
   const containerRef = useRef(null)
   const mapRef = useRef(null)
@@ -59,10 +61,20 @@ export default function CampusMap({
   const [ready, setReady] = useState(false) // map style loaded and fonts ready
   const [problem, setProblem] = useState(() => (supportsWebGL() ? '' : 'This device cannot show the map.'))
 
+  const onReadyRef = useRef(onReady)
   useEffect(() => {
     onSelectRef.current = onSelect
     onMapClickRef.current = onMapClick
-  }, [onSelect, onMapClick])
+    onReadyRef.current = onReady
+  }, [onSelect, onMapClick, onReady])
+
+  // Hand the map to the page once it is ready (for drawings on top of it), and take it
+  // back when it goes
+  useEffect(() => {
+    if (!ready || !mapRef.current) return undefined
+    onReadyRef.current?.(mapRef.current)
+    return () => onReadyRef.current?.(null)
+  }, [ready])
 
   // Create the map once
   useEffect(() => {
@@ -213,6 +225,7 @@ export default function CampusMap({
       style={{ height }}
     >
       <div ref={containerRef} className="campus-map__canvas" role="region" aria-label="Campus map" />
+      {children}
       {problem && <p className="campus-map__problem" role="status">{problem}</p>}
       <p className="campus-map__credit">
         © <a href="https://www.openstreetmap.org/copyright" target="_blank" rel="noreferrer">OpenStreetMap</a>

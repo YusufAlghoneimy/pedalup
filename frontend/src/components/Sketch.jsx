@@ -55,29 +55,3 @@ export function SketchFill({ fill = '--color-ink', stroke = '--color-ink', seed 
   }, [fill, stroke, seed, gap])
   return <svg ref={ref} className="sketch sketch--fill" aria-hidden="true" focusable="false" />
 }
-
-// A hand-drawn arrow that draws itself in, pointing left (at a map) from the end of a
-// line of text. Put it after the text: <p>Click the map <SketchArrow /></p>
-export function SketchArrow({ direction = 'left', seed = 4, colour: stroke = '--color-accent' }) {
-  const ref = useSketch((rc, svg, w, h) => {
-    const options = { seed, roughness: 1.3, bowing: 1.2, stroke: colour(stroke), strokeWidth: 2.6 }
-    const flip = direction === 'left'
-    const x0 = flip ? w - 4 : 4
-    const x1 = flip ? 6 : w - 6
-    const midY = h * 0.35
-    // The shaft: a loose curve; then the two strokes of the head
-    const shaft = rc.curve([[x0, h * 0.7], [(x0 + x1) / 2, midY - 6], [x1, h * 0.5]], options)
-    const back = flip ? 12 : -12
-    const head1 = rc.line(x1, h * 0.5, x1 + back, h * 0.5 - 9, options)
-    const head2 = rc.line(x1, h * 0.5, x1 + back, h * 0.5 + 9, options)
-    for (const part of [shaft, head1, head2]) svg.append(part)
-    // Each stroke draws in, the head after the shaft
-    svg.querySelectorAll('path').forEach((path, index) => {
-      const length = Math.ceil(path.getTotalLength?.() || 120)
-      path.style.setProperty('--length', length)
-      path.style.setProperty('--at', `${index < 2 ? 0 : 380}ms`)
-      path.classList.add('sketch__draw')
-    })
-  }, [direction, seed, stroke], 'self')
-  return <svg ref={ref} className={`sketch sketch--arrow sketch--${direction}`} aria-hidden="true" focusable="false" />
-}

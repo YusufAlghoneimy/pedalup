@@ -1,5 +1,6 @@
 import useOnline from '../../hooks/useOnline.js'
 import SteadyText from '../SteadyText.jsx'
+import Icon from '../icons/Icon.jsx'
 
 /*
   The dark bar on top of a map: title, "LIVE" time, filter pills and Refresh.
@@ -31,7 +32,7 @@ export default function MapBar({
   return (
     <div className="map-bar">
       <h2 className="map-bar__title">{title}</h2>
-      {online && time && <span className="pill pill--red map-bar__live">Live · {time}</span>}
+      {online && time && <span className="pill pill--red map-bar__live"><Icon name={isDay() ? 'sun' : 'moon'} size={16} /> Live · {time}</span>}
       {!online && <span className="pill pill--mustard map-bar__live">Saved copy</span>}
 
       {filters.length > 0 && (
@@ -61,3 +62,6 @@ export default function MapBar({
     </div>
   )
 }
+
+// A sun by day, a moon at night, beside the Live time (by this device's clock)
+const isDay = () => { const h = new Date().getHours(); return h >= 6 && h < 18 }
