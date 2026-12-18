@@ -2,10 +2,14 @@ import { useMemo, useState } from 'react'
 import { useSearchParams } from 'react-router-dom'
 import client, { errorMessage } from '../../api/client.js'
 import usePolling from '../../hooks/usePolling.js'
-import { BIKE_STATUS_LABEL, bikeCode } from '../../components/map/campus.js'
+import { BIKE_STATUS_PILL, BIKE_STATUS_LABEL, bikeCode } from '../../components/map/campus.js'
 import { bikePlace, countWords, numberWord, shortTime } from './adminHelpers.js'
 import './admin.css'
 import './AdminBikes.css'
+import LoadingRows from '../../components/LoadingRows.jsx'
+import Select from '../../components/Select.jsx'
+import SteadyText from '../../components/SteadyText.jsx'
+import { toast } from 'sonner'
 
 // Manage bikes (US-023, US-026): the fleet with filters, adding a bike to a station,
 // printing its QR code, and moving a bike between free to hire, the workshop and out of service.
@@ -33,9 +37,7 @@ const MOVES = {
 }
 
 function statusPill(status) {
-  if (status === 'in_use') return 'pill pill--ink'
-  if (status === 'available') return 'pill pill--mustard'
-  return 'pill pill--pink'
+  return BIKE_STATUS_PILL[status] || 'pill'
 }
 
 export default function AdminBikes() {
@@ -72,7 +74,7 @@ export default function AdminBikes() {
     return (
       <section className="admin-page">
         <h1>Bikes</h1>
-        {error ? <p role="alert" className="error">{error}</p> : <p className="muted">Loading the bikes…</p>}
+        {error ? <p role="alert" className="error">{error}</p> : <LoadingRows rows={6} label="Loading the bikes…" />}
       </section>
     )
   }
@@ -160,6 +162,8 @@ function AddBike({ stations, onAdded }) {
       const res = await client.post('/bikes', { station_id: Number(stationId) })
       setStationId('')
       setFormError('')
+      const where = stations.find((st) => String(st.station_id) === String(stationId))?.station_name
+      toast(`${bikeCode(res.data.bike.bike_id)} added`, { description: where ? `Docked at ${where}` : undefined })
       await onAdded(res.data.bike)
     } catch (err) {
       setFormError(errorMessage(err))
@@ -172,21 +176,24 @@ function AddBike({ stations, onAdded }) {
     <aside className="card card--flat admin-panel">
       <h2>Add a bike</h2>
       <form onSubmit={add} noValidate>
-        <label className="field">
-          Station
-          <select value={stationId} onChange={(e) => { setStationId(e.target.value); setFormError('') }}>
-            <option value="">Pick a station</option>
-            {stations.map((s) => (
-              <option key={s.station_id} value={s.station_id} disabled={s.docks_available === 0}>
-                {s.station_name}: {s.docks_available === 0 ? 'no free docks' : countWords(s.docks_available, 'free dock').toLowerCase()}
-              </option>
-            ))}
-          </select>
-        </label>
+        <div className="field">
+          <span>Station</span>
+          <Select
+            label="Station"
+            value={String(stationId)}
+            onChange={(value) => { setStationId(value); setFormError('') }}
+            placeholder="Pick a station"
+            options={stations.map((s) => ({
+              value: String(s.station_id),
+              disabled: s.docks_available === 0,
+              label: `${s.station_name}: ${s.docks_available === 0 ? 'no free docks' : countWords(s.docks_available, 'free dock').toLowerCase()}`,
+            }))}
+          />
+        </div>
         {withRoom.length === 0 && <p className="muted">Every dock is taken. Add a station first.</p>}
         {formError && <p role="alert" className="error">{formError}</p>}
         <button type="submit" className="button button--dark" disabled={busy}>
-          {busy ? 'Adding…' : 'Add bike'}
+          <SteadyText options={['Add bike', 'Adding…']} show={busy ? 1 : 0} />
         </button>
       </form>
       <p className="muted admin-bikes__hint">Pick a bike in the list to print its QR code or change its status.</p>

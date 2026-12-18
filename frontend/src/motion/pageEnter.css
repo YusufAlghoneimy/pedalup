@@ -1,0 +1,14 @@
+/* Every page change: the page's blocks fade in and settle 6px, one after another (about
+   0.4 s in all, one ease-out curve, no bounce). Only the start is set ("backwards"), so nothing keeps a transform afterwards
+   and maps, sticky bars and pop-ups behave as normal once it ends. */
+.page > * > * {
+  animation: page-rise 380ms cubic-bezier(0.2, 0.8, 0.2, 1) backwards;
+}
+.page > * > :nth-child(2) { animation-delay: 45ms; }
+.page > * > :nth-child(3) { animation-delay: 90ms; }
+.page > * > :nth-child(4) { animation-delay: 135ms; }
+.page > * > :nth-child(n + 5) { animation-delay: 180ms; }
+
+@keyframes page-rise {
+  from { opacity: 0; transform: translateY(6px); }
+}

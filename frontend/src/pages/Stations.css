@@ -61,3 +61,4 @@
   .station-list { display: flex; }
   .station-row__count .number { font-size: 2.25rem; }
 }
+.station-row__count .annotate { margin: 0 8px 0 4px; }

@@ -4,9 +4,13 @@ import client from '../../api/client.js'
 import usePolling from '../../hooks/usePolling.js'
 import CampusMap from '../../components/map/CampusMap.jsx'
 import MapBar from '../../components/map/MapBar.jsx'
-import { BIKE_STATUS_LABEL, bikeCode, stationLevel, toLngLat } from '../../components/map/campus.js'
+import { BIKE_STATUS_PILL, BIKE_STATUS_LABEL, bikeCode, stationLevel, toLngLat } from '../../components/map/campus.js'
 import { WORKSHOP, bikePlace, countWords, reportAbout, shortTime } from './adminHelpers.js'
+import CountUp from '../../components/CountUp.jsx'
 import './AdminStats.css'
+import LoadingRows from '../../components/LoadingRows.jsx'
+import { SketchArrow, SketchFill } from '../../components/Sketch.jsx'
+import Annotate from '../../components/Annotate.jsx'
 
 // The admin's Overview (US-022, US-023, US-026, US-027): what needs attention, the live map,
 // three "Needs your attention" lists and rides per day. Everything reloads every 30 seconds.
@@ -61,14 +65,14 @@ export default function AdminStats() {
     const item = pick.type === 'station' ? stationsById.get(pick.id) : bikes.find((b) => b.bike_id === pick.id)
     setSelected(pick)
     if (item && toLngLat(item)) setFocus(toLngLat(item))
-    mapRef.current?.scrollIntoView({ block: 'start' })
+    mapRef.current?.scrollIntoView({ block: 'nearest' })
   }
 
   if (!data) {
     return (
       <section className="overview">
         <h1>Overview</h1>
-        {error ? <p role="alert" className="error">{error}</p> : <p className="muted">Loading the overview…</p>}
+        {error ? <p role="alert" className="error">{error}</p> : <LoadingRows rows={4} tiles label="Loading the overview…" />}
       </section>
     )
   }
@@ -82,7 +86,7 @@ export default function AdminStats() {
   ]
 
   return (
-    <section className="overview">
+    <section className="overview screen">
       <h1><Headline low={low} reports={reports.length} repairs={repairs.length} /></h1>
       {error && <p role="alert" className="error">{error}</p>}
 
@@ -90,26 +94,26 @@ export default function AdminStats() {
         {numbers.map((n) => (
           <div key={n.label} className="card overview-number">
             <p className="overview-number__label">{n.label}</p>
-            <p className="overview-number__value number">{n.value}</p>
+            <p className="overview-number__value number"><CountUp value={n.value} /></p>
           </div>
         ))}
       </div>
 
-      <div className="overview__map" ref={mapRef}>
-        <MapBar
-          updatedAt={updatedAt}
-          filters={[
-            { key: 'all', label: 'All bikes', count: bikes.length },
-            { key: 'free', label: 'Free to hire', count: count('free') },
-            { key: 'riding', label: 'On a ride', count: count('riding') },
-            { key: 'workshop', label: 'In the workshop', count: repairs.length },
-          ]}
-          activeFilter={filter}
-          onFilter={setFilter}
-          onRefresh={refresh}
-          busy={loading}
-        />
-        <div className="overview__map-body">
+      <div className="overview__split split">
+        <div className="overview__map split__map" ref={mapRef}>
+          <MapBar
+            updatedAt={updatedAt}
+            filters={[
+              { key: 'all', label: 'All bikes', count: bikes.length },
+              { key: 'free', label: 'Free to hire', count: count('free') },
+              { key: 'riding', label: 'On a ride', count: count('riding') },
+              { key: 'workshop', label: 'In the workshop', count: repairs.length },
+            ]}
+            activeFilter={filter}
+            onFilter={setFilter}
+            onRefresh={refresh}
+            busy={loading}
+          />
           <CampusMap
             stations={stations}
             bikes={looseBikes}
@@ -119,49 +123,52 @@ export default function AdminStats() {
             height="520px"
             className="overview__campus-map"
           />
+        </div>
+
+        <div className="overview__side split__side">
           <Details selected={selected} stationsById={stationsById} bikes={bikes} />
+
+          <h2 className="overview__heading">Needs your attention</h2>
+          <div className="attention">
+            <AttentionList tone="red" title="Low bikes" items={low} empty="Every station has bikes.">
+              {(station) => (
+                <li key={station.station_id}>
+                  <p className="attention__name">{station.station_name}</p>
+                  <p className="attention__fact">
+                    {station.free_bikes === 0 ? 'No free bikes' : countWords(station.free_bikes, 'free bike')} of {station.total_docks} docks
+                  </p>
+                  <ShowButton onClick={() => showOnMap({ type: 'station', id: station.station_id })} />
+                </li>
+              )}
+            </AttentionList>
+
+            <AttentionList tone="mustard" title="Damage reports" items={reports} empty="No open reports.">
+              {(report) => (
+                <li key={report.complaint_id}>
+                  <p className="attention__name"><span className="number">{report.reference_number}</span> {reportAbout(report)}</p>
+                  <p className="attention__fact">{report.description}</p>
+                  <p className="attention__when muted">{shortTime(report.time_stamp)}</p>
+                  <ShowButton
+                    onClick={() => showOnMap(report.bike_id ? { type: 'bike', id: report.bike_id } : { type: 'station', id: report.station_id })}
+                  />
+                </li>
+              )}
+            </AttentionList>
+
+            <AttentionList tone="ink" title="Repairs" items={repairs} empty="No bikes in the workshop.">
+              {(bike) => (
+                <li key={bike.bike_id}>
+                  <p className="attention__name"><span className="number">{bikeCode(bike.bike_id)}</span> {BIKE_STATUS_LABEL[bike.bike_status]}</p>
+                  <p className="attention__fact">{bikePlace(bike, stationsById)}</p>
+                  <ShowButton onClick={() => showOnMap({ type: 'bike', id: bike.bike_id })} />
+                </li>
+              )}
+            </AttentionList>
+          </div>
+
+          <RidesChart days={stats.rides_per_day ?? []} />
         </div>
       </div>
-
-      <h2 className="overview__heading">Needs your attention</h2>
-      <div className="attention">
-        <AttentionList tone="red" title="Low bikes" items={low} empty="Every station has bikes.">
-          {(station) => (
-            <li key={station.station_id}>
-              <p className="attention__name">{station.station_name}</p>
-              <p className="attention__fact">
-                {station.free_bikes === 0 ? 'No free bikes' : countWords(station.free_bikes, 'free bike')} of {station.total_docks} docks
-              </p>
-              <ShowButton onClick={() => showOnMap({ type: 'station', id: station.station_id })} />
-            </li>
-          )}
-        </AttentionList>
-
-        <AttentionList tone="mustard" title="Damage reports" items={reports} empty="No open reports.">
-          {(report) => (
-            <li key={report.complaint_id}>
-              <p className="attention__name"><span className="number">{report.reference_number}</span> {reportAbout(report)}</p>
-              <p className="attention__fact">{report.description}</p>
-              <p className="attention__when muted">{shortTime(report.time_stamp)}</p>
-              <ShowButton
-                onClick={() => showOnMap(report.bike_id ? { type: 'bike', id: report.bike_id } : { type: 'station', id: report.station_id })}
-              />
-            </li>
-          )}
-        </AttentionList>
-
-        <AttentionList tone="ink" title="Repairs" items={repairs} empty="No bikes in the workshop.">
-          {(bike) => (
-            <li key={bike.bike_id}>
-              <p className="attention__name"><span className="number">{bikeCode(bike.bike_id)}</span> {BIKE_STATUS_LABEL[bike.bike_status]}</p>
-              <p className="attention__fact">{bikePlace(bike, stationsById)}</p>
-              <ShowButton onClick={() => showOnMap({ type: 'bike', id: bike.bike_id })} />
-            </li>
-          )}
-        </AttentionList>
-      </div>
-
-      <RidesChart days={stats.rides_per_day ?? []} />
     </section>
   )
 }
@@ -188,26 +195,67 @@ function ShowButton({ onClick }) {
   )
 }
 
+// A hand-drawn circle around a list's count when something needs doing, in a colour
+// that shows on the list's header
+const CIRCLE = { red: '--color-accent-ink', mustard: '--color-accent', ink: '--color-highlight' }
+
 function AttentionList({ tone, title, items, empty, children }) {
   return (
     <div className={`attention__list attention__list--${tone}`}>
       <h3 className="attention__title">
-        {title} <span className="number">{items.length}</span>
+        {title}{' '}
+        {items.length > 0
+          ? <Annotate type="circle" color={CIRCLE[tone]} padding={[2, 7]} strokeWidth={2.2} delay={700}><span className="number">{items.length}</span></Annotate>
+          : <span className="number">{items.length}</span>}
       </h3>
       {items.length === 0 ? <p className="attention__empty muted">{empty}</p> : <ul>{items.map(children)}</ul>}
     </div>
   )
 }
 
+// The panel beside the map before a pin is picked: the whole campus at a glance
+function CampusSummary({ stationsById, bikes }) {
+  const stations = [...stationsById.values()]
+  const free = stations.reduce((sum, s) => sum + (Number(s.free_bikes) || 0), 0)
+  const docks = stations.reduce((sum, s) => sum + (Number(s.docks_available) || 0), 0)
+  const allDocks = stations.reduce((sum, s) => sum + (Number(s.total_docks) || 0), 0)
+  const status = (key) => bikes.filter((b) => b.bike_status === key).length
+  const rows = [
+    ['Stations', stations.length],
+    ['Free docks', `${docks} of ${allDocks}`],
+    ['On a ride', status('in_use')],
+    ['In the workshop', status('maintenance')],
+    ['Out of service', status('out_of_service')],
+  ]
+  // The fullest station, so the panel says something useful at once
+  const fullest = stations.reduce((best, s) => (!best || Number(s.free_bikes) > Number(best.free_bikes) ? s : best), null)
+  return (
+    <aside className="card card--flat overview-details">
+      <p className="overview-details__kind">Campus right now</p>
+      <p className="overview-details__big">
+        <span className="number"><CountUp value={free} /></span> of {bikes.length} bikes free to hire
+      </p>
+      <dl className="overview-summary">
+        {rows.map(([label, value]) => (
+          <div key={label}>
+            <dt>{label}</dt>
+            <dd className="number">{value}</dd>
+          </div>
+        ))}
+      </dl>
+      {fullest && Number(fullest.free_bikes) > 0 && (
+        <p className="overview-summary__note">
+          Most bikes: <strong>{fullest.station_name}</strong> ({fullest.free_bikes})
+        </p>
+      )}
+      <p className="muted overview-summary__hint">Pick a pin for one station or bike <SketchArrow /></p>
+    </aside>
+  )
+}
+
 // The panel beside the map: what the picked pin is
 function Details({ selected, stationsById, bikes }) {
-  if (!selected) {
-    return (
-      <aside className="card card--flat overview-details">
-        <p className="muted">Pick a pin to see its details.</p>
-      </aside>
-    )
-  }
+  if (!selected) return <CampusSummary stationsById={stationsById} bikes={bikes} />
 
   if (selected.type === 'station') {
     const station = stationsById.get(selected.id)
@@ -240,7 +288,7 @@ function Details({ selected, stationsById, bikes }) {
     <aside className="card card--flat overview-details">
       <p className="overview-details__kind">Bike</p>
       <h3 className="overview-details__name number">{bikeCode(bike.bike_id)}</h3>
-      <p><span className={`pill${bike.bike_status === 'in_use' ? ' pill--ink' : WORKSHOP.includes(bike.bike_status) ? ' pill--pink' : ' pill--mustard'}`}>{BIKE_STATUS_LABEL[bike.bike_status]}</span></p>
+      <p><span className={BIKE_STATUS_PILL[bike.bike_status] || 'pill'}>{BIKE_STATUS_LABEL[bike.bike_status]}</span></p>
       <p>{bike.station_id ? `At ${bikePlace(bike, stationsById)}` : `Last GPS ${shortTime(bike.last_location_at) || 'not known'}`}</p>
       <Link className="button button--ghost button--small" to={`/admin/bikes?bike=${bike.bike_id}`}>Manage this bike</Link>
     </aside>
@@ -263,7 +311,9 @@ function RidesChart({ days }) {
             <li key={d.day} className="rides-chart__day" aria-label={`${label}: ${d.rides} ${d.rides === 1 ? 'ride' : 'rides'}`}>
               <span className="rides-chart__track">
                 <span className="rides-chart__count number">{d.rides}</span>
-                <span className="rides-chart__bar" style={{ height: `${(d.rides / most) * 100}%` }} />
+                <span className="rides-chart__bar" style={{ height: `${(d.rides / most) * 100}%` }}>
+                  {d.rides > 0 && <SketchFill fill={i === days.length - 1 ? '--color-accent' : '--color-ink'} seed={i + 3} />}
+                </span>
               </span>
               <span className="rides-chart__label">{label}</span>
             </li>

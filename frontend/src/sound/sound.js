@@ -1,13 +1,18 @@
-// The app's three sounds: a button click (a soft pop), the ticket stamp and the
-// slide into the app. See public/sounds/CREDITS.md.
+// The app's sounds, all recorded by people (see public/sounds/CREDITS.md):
+// click (a soft pop), stamp (rubber stamp), whoosh (slide into the app),
+// punch (ticket punch, Unlock), printer + tear (the ride receipt), and scan (the QR
+// scanner's beep).
 // Login and Register buttons stay silent: there the stamp is the only sound.
 // The rider can switch sound off (SoundToggle). The choice is kept in this browser.
 //
 // Sounds go through the Web Audio API: the files are decoded once, early, and each
 // sound is started on an exact time, so it lands on the frame it belongs to.
 
-const FILES = { click: 'click.mp3', stamp: 'stamp.mp3', whoosh: 'whoosh.mp3' }
-const VOLUME = { click: 0.7, stamp: 0.9, whoosh: 0.85 }
+const FILES = {
+  click: 'click.mp3', stamp: 'stamp.mp3', whoosh: 'whoosh.mp3',
+  punch: 'punch.mp3', printer: 'printer.mp3', tear: 'tear.mp3', scan: 'scan.mp3',
+}
+const VOLUME = { click: 0.7, stamp: 0.9, whoosh: 0.85, punch: 0.9, printer: 0.6, tear: 0.7, scan: 0.5 }
 const KEY = 'pedalup_sound'
 
 let context = null

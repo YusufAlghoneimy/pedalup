@@ -28,6 +28,27 @@ a { color: inherit; text-underline-offset: 3px; }
 
 :focus-visible { outline: 3px solid var(--color-highlight); outline-offset: 2px; }
 
+/* Things you click never get the browser's blue text highlight, even on a quick double press,
+   and phones don't flash a grey box over them. Text you read can still be selected, in mustard. */
+html { -webkit-tap-highlight-color: transparent; }
+button, a, .button, .pill, .sidebar, .map-bar, .select, .campus-map, [role='button'], [role='tab'] {
+  -webkit-user-select: none; user-select: none;
+}
+::selection { background: var(--color-highlight); color: var(--color-ink); }
+
+/* Steady layout: nothing shifts when text or numbers change.
+   - the page never jumps sideways when a scrollbar comes or goes
+   - every digit is the same width, so counting numbers don't wiggle
+   - SteadyText keeps a button or label at the size of its longest wording */
+html { scrollbar-gutter: stable; }
+.number, .count-up { font-variant-numeric: tabular-nums; }
+.steady-text { display: inline-grid; }
+/* Hand-drawn marks (Annotate.jsx) wrap one box, so the mark fits it exactly */
+.annotate { position: relative; display: inline-block; }
+.annotate__word { display: inline-block; }
+.steady-text > span { grid-area: 1 / 1; text-align: center; }
+.steady-text__off { visibility: hidden; }
+
 /* ---------- Cards ---------- */
 .card {
   background: var(--color-surface);
@@ -40,6 +61,9 @@ a { color: inherit; text-underline-offset: 3px; }
 .card--flat { box-shadow: none; }
 
 /* A red band behind a headline, for the one line that matters most */
+ /* Headings with a red band get a little more room between lines, so on narrow
+   screens the band of one line never covers the line below it */
+h1:has(.headline-band) { line-height: 1.18; }
 .headline-band {
   display: inline;
   background: var(--color-accent);
@@ -59,6 +83,10 @@ a { color: inherit; text-underline-offset: 3px; }
   background: var(--color-surface-2); color: var(--color-ink);
 }
 .field textarea { min-height: 120px; resize: vertical; }
+/* Focused fields get the app's hard shadow in mustard, stuck to the box (no floating ring) */
+.field input:focus-visible, .field select:focus-visible, .field textarea:focus-visible {
+  outline: none; box-shadow: 4px 4px 0 var(--color-highlight);
+}
 
 /* ---------- Buttons ---------- */
 .button {

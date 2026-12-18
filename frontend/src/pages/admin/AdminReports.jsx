@@ -5,6 +5,7 @@ import usePolling from '../../hooks/usePolling.js'
 import { countWords, reportAbout, shortTime } from './adminHelpers.js'
 import './admin.css'
 import './AdminReports.css'
+import LoadingRows from '../../components/LoadingRows.jsx'
 
 // Damage reports (US-027): every report riders sent, newest first, with a filter by status.
 // The API has no way to change a report's status yet, so this page only lists them.
@@ -33,7 +34,7 @@ export default function AdminReports() {
             <button type="button" className="button button--ghost button--small" onClick={refresh}>Try again</button>
           </p>
         ) : (
-          <p className="muted">Loading the reports…</p>
+          <LoadingRows rows={4} label="Loading the reports…" />
         )}
       </section>
     )

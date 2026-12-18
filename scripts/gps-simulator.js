@@ -7,9 +7,9 @@ const BASE_URL = `http://localhost:${process.env.PORT || 3000}/api`;
 const DEVICE_KEY = process.env.DEVICE_KEY || 'bike-device-key-123';
 const INTERVAL_MS = 3000;
 
-// Starting coordinates at the Main Gate station on the GIU campus
-let lat = 30.001200;
-let lng = 31.699000;
+// Starting coordinates at the Campus station, inside the GIU campus
+let lat = 30.004600;
+let lng = 31.701200;
 
 async function sendLocation() {
   // Move slightly northeast each tick to simulate riding
@@ -39,4 +39,4 @@ async function sendLocation() {
 
 console.log(`Starting GPS simulator for Bike #${BIKE_ID} (Ctrl+C to stop)...`);
 sendLocation();
-setInterval(sendLocation, INTERVAL_MS);
+setInterval(sendLocation, INTERVAL_MS);

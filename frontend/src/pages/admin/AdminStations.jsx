@@ -7,6 +7,10 @@ import { CAMPUS_BOUNDS, toLngLat } from '../../components/map/campus.js'
 import { countWords } from './adminHelpers.js'
 import './admin.css'
 import './AdminStations.css'
+import LoadingRows from '../../components/LoadingRows.jsx'
+import Select from '../../components/Select.jsx'
+import SteadyText from '../../components/SteadyText.jsx'
+import { SketchArrow } from '../../components/Sketch.jsx'
 
 // Manage stations (US-022, US-025): every station on the map and in a list,
 // and a form to add one. Clicking the map puts the new station's pin there.
@@ -98,17 +102,17 @@ export default function AdminStations() {
     return (
       <section className="admin-page">
         <h1>Stations</h1>
-        {error ? <p role="alert" className="error">{error}</p> : <p className="muted">Loading the stations…</p>}
+        {error ? <p role="alert" className="error">{error}</p> : <LoadingRows rows={5} label="Loading the stations…" />}
       </section>
     )
   }
 
   return (
-    <section className="admin-page">
+    <section className="admin-page screen">
       <h1><span className="headline-band">{countWords(stations.length, 'station')}</span> and {docks} docks on campus</h1>
       {error && <p role="alert" className="error">{error}</p>}
 
-      <div className="admin-split" ref={mapRef}>
+      <div className="admin-split split" ref={mapRef}>
         <CampusMap
           stations={pins}
           selected={selected}
@@ -119,78 +123,82 @@ export default function AdminStations() {
           className="admin-stations__map"
         />
 
-        <aside className="card card--flat admin-panel">
-          <h2>Add a station</h2>
-          {added && (
-            <p className="admin-ok" role="status">
-              {added.station_name} is on the map with {countWords(Number(added.total_docks), 'empty dock').toLowerCase()}.
-            </p>
-          )}
-          <form onSubmit={add} noValidate>
-            <label className="field">
-              Name
-              <input value={form.name} onChange={set('name')} maxLength={100} />
-            </label>
-            <label className="field">
-              Type
-              <select value={form.type} onChange={set('type')}>
-                <option value="campus">Campus</option>
-                <option value="hub">Hub</option>
-              </select>
-            </label>
-            <div className="admin-stations__spot">
-              <p className="field admin-stations__spot-title">Where</p>
-              <p className={hasSpot ? 'admin-stations__spot-set' : 'muted'}>
-                {hasSpot ? 'Pin placed. Click the map again to move it.' : 'Click the map where the station stands.'}
+        <div className="split__side">
+          <aside className="card card--flat admin-panel">
+            <h2>Add a station</h2>
+            {added && (
+              <p className="admin-ok" role="status">
+                {added.station_name} is on the map with {countWords(Number(added.total_docks), 'empty dock').toLowerCase()}.
               </p>
-              <div className="admin-stations__coords">
-                <label className="field">
-                  Latitude
-                  <input inputMode="decimal" value={form.lat} onChange={set('lat')} />
-                </label>
-                <label className="field">
-                  Longitude
-                  <input inputMode="decimal" value={form.lng} onChange={set('lng')} />
-                </label>
+            )}
+            <form onSubmit={add} noValidate>
+              <label className="field">
+                Name
+                <input value={form.name} onChange={set('name')} maxLength={100} />
+              </label>
+              <div className="field">
+                <span>Type</span>
+                <Select
+                  label="Type"
+                  value={form.type}
+                  onChange={(value) => set('type')({ target: { value } })}
+                  options={[{ value: 'campus', label: 'Campus' }, { value: 'hub', label: 'Hub' }]}
+                />
               </div>
-            </div>
-            <label className="field">
-              Docks
-              <input type="number" min="1" max="40" value={form.docks} onChange={set('docks')} />
-            </label>
-            {formError && <p role="alert" className="error">{formError}</p>}
-            <button type="submit" className="button button--dark" disabled={busy}>
-              {busy ? 'Adding…' : 'Add station'}
-            </button>
-          </form>
-        </aside>
-      </div>
-
-      <ul className="admin-list">
-        {stations.map((station) => {
-          const isPicked = selected?.type === 'station' && selected.id === station.station_id
-          return (
-            <li key={station.station_id}>
-              <button
-                type="button"
-                className={`admin-row admin-stations__row${isPicked ? ' admin-row--picked' : ''}`}
-                aria-pressed={isPicked}
-                data-sound="none"
-                onClick={() => pick(station)}
-              >
-                <span>
-                  <span className="admin-row__name">{station.station_name}</span>{' '}
-                  <span className="pill">{TYPE_LABEL[station.station_type] ?? station.station_type}</span>
-                </span>
-                <span className="admin-row__fact">
-                  <span className="number admin-stations__free">{station.free_bikes}</span> free {station.free_bikes === 1 ? 'bike' : 'bikes'}
-                </span>
-                <span className="admin-row__fact">{station.docks_available} of {station.total_docks} docks free</span>
+              <div className="admin-stations__spot">
+                <p className="field admin-stations__spot-title">Where</p>
+                <p className={hasSpot ? 'admin-stations__spot-set' : 'muted'}>
+                  {hasSpot ? 'Pin placed. Click the map again to move it.' : <>Click the map where the station stands <SketchArrow /></>}
+                </p>
+                <div className="admin-stations__coords">
+                  <label className="field">
+                    Latitude
+                    <input inputMode="decimal" value={form.lat} onChange={set('lat')} />
+                  </label>
+                  <label className="field">
+                    Longitude
+                    <input inputMode="decimal" value={form.lng} onChange={set('lng')} />
+                  </label>
+                </div>
+              </div>
+              <label className="field">
+                Docks
+                <input type="number" min="1" max="40" value={form.docks} onChange={set('docks')} />
+              </label>
+              {formError && <p role="alert" className="error">{formError}</p>}
+              <button type="submit" className="button button--dark" disabled={busy}>
+                <SteadyText options={['Add station', 'Adding…']} show={busy ? 1 : 0} />
               </button>
-            </li>
-          )
-        })}
-      </ul>
+            </form>
+          </aside>
+
+          <ul className="admin-list">
+            {stations.map((station) => {
+              const isPicked = selected?.type === 'station' && selected.id === station.station_id
+              return (
+                <li key={station.station_id}>
+                  <button
+                    type="button"
+                    className={`admin-row admin-stations__row${isPicked ? ' admin-row--picked' : ''}`}
+                    aria-pressed={isPicked}
+                    data-sound="none"
+                    onClick={() => pick(station)}
+                  >
+                    <span>
+                      <span className="admin-row__name">{station.station_name}</span>{' '}
+                      <span className="pill">{TYPE_LABEL[station.station_type] ?? station.station_type}</span>
+                    </span>
+                    <span className="admin-row__fact">
+                      <span className="number admin-stations__free">{station.free_bikes}</span> free {station.free_bikes === 1 ? 'bike' : 'bikes'}
+                    </span>
+                    <span className="admin-row__fact">{station.docks_available} of {station.total_docks} docks free</span>
+                  </button>
+                </li>
+              )
+            })}
+          </ul>
+        </div>
+      </div>
     </section>
   )
 }

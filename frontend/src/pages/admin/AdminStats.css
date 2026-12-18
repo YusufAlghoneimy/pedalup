@@ -5,14 +5,17 @@
 
 /* The number row */
 .overview__numbers { display: grid; grid-template-columns: repeat(4, minmax(0, 1fr)); gap: var(--space-5); }
-.overview-number { padding: var(--space-4) var(--space-5); }
+.overview-number { padding: var(--space-3) var(--space-5); }
 .overview-number__label { font-size: var(--text-sm); font-weight: 800; }
-.overview-number__value { font-size: 3.5rem; line-height: 1.1; }
+.overview-number__value { font-size: 3rem; line-height: 1.05; }
 
 /* The map block: bar on top, map and details panel side by side */
 .overview__map { scroll-margin-top: var(--space-4); }
-.overview__map-body { display: grid; grid-template-columns: minmax(0, 1fr) var(--panel-width); gap: var(--space-5); align-items: stretch; margin-top: var(--space-4); }
+.overview__map .campus-map { margin-top: 0; }
 .overview__campus-map { min-width: 0; }
+/* In the right-hand column the attention lists stack */
+.overview__side .attention { grid-template-columns: minmax(0, 1fr); margin-top: 0; }
+.overview__side .overview__heading { margin-top: var(--space-2); }
 .overview-details { display: flex; flex-direction: column; gap: var(--space-3); padding: var(--space-5); }
 .overview-details__kind { font-size: var(--text-sm); font-weight: 800; }
 .overview-details__name { margin: 0; font-size: var(--text-lg); }
@@ -23,6 +26,14 @@
 .overview-details__bikes li { display: flex; gap: var(--space-3); align-items: baseline; padding: var(--space-2) 0; border-bottom: 2px solid var(--color-line); font-weight: 700; }
 .overview-details__bikes .number { font-size: var(--text-lg); min-width: 3.5rem; }
 .overview-details .button { align-self: flex-start; }
+
+/* The campus summary shown before a pin is picked */
+.overview-summary { margin: 0; border-top: 2px solid var(--color-line); }
+.overview-summary div { display: flex; justify-content: space-between; align-items: baseline; padding: var(--space-2) 0; border-bottom: 2px solid var(--color-line); }
+.overview-summary dt { font-weight: 700; }
+.overview-summary dd { margin: 0; font-size: var(--text-lg); }
+.overview-summary__note { margin: 0; }
+.overview-summary__hint { margin: auto 0 0; font-size: var(--text-sm); }
 
 /* Needs your attention: three lists side by side */
 .overview__heading { margin: 0; }
@@ -48,18 +59,29 @@
 .attention__empty { padding: var(--space-4); }
 
 /* Rides per day: plain bars, today last */
-.rides-chart { padding: var(--space-5); max-width: 720px; }
+.rides-chart { padding: var(--space-5); }
 .rides-chart__title { display: flex; gap: var(--space-3); align-items: baseline; margin: 0 0 var(--space-4); font-size: var(--text-lg); }
 .rides-chart__title .number { font-size: var(--text-xl); }
 .rides-chart__bars { display: grid; grid-template-columns: repeat(7, minmax(0, 1fr)); gap: var(--space-3); margin: 0; padding: 0; list-style: none; }
 .rides-chart__day { display: flex; flex-direction: column; align-items: stretch; gap: var(--space-2); }
 .rides-chart__track { display: flex; flex-direction: column; justify-content: flex-end; align-items: center; height: 180px; padding-top: 2.25rem; border-bottom: var(--border); }
 .rides-chart__count { font-size: var(--text-xl); line-height: 1.2; }
-.rides-chart__bar { width: 70%; background: var(--color-ink); border-radius: var(--radius-sm) var(--radius-sm) 0 0; }
+.rides-chart__bar {
+  position: relative; width: min(64px, 70%); background: transparent;   /* hand-drawn hatching (SketchFill) */
+  transform-origin: bottom; animation: bar-grow 520ms cubic-bezier(0.2, 0.8, 0.2, 1) backwards;
+}
+/* today's bar is hatched in red (AdminStats.jsx) */
+/* The bars grow up one after another when the page opens */
+.rides-chart__day:nth-child(2) .rides-chart__bar { animation-delay: 50ms; }
+.rides-chart__day:nth-child(3) .rides-chart__bar { animation-delay: 100ms; }
+.rides-chart__day:nth-child(4) .rides-chart__bar { animation-delay: 150ms; }
+.rides-chart__day:nth-child(5) .rides-chart__bar { animation-delay: 200ms; }
+.rides-chart__day:nth-child(6) .rides-chart__bar { animation-delay: 250ms; }
+.rides-chart__day:nth-child(7) .rides-chart__bar { animation-delay: 300ms; }
+@keyframes bar-grow { from { transform: scaleY(0); } }
 .rides-chart__label { text-align: center; font-size: var(--text-sm); font-weight: 800; }
 
 @media (max-width: 1100px) {
-  .overview__map-body { grid-template-columns: minmax(0, 1fr); }
   .attention { grid-template-columns: minmax(0, 1fr); }
 }
 @media (max-width: 720px) {

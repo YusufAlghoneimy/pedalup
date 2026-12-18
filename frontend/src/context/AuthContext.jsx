@@ -51,6 +51,8 @@ export function AuthProvider({ children }) {
   const logout = useCallback(() => {
     localStorage.removeItem(TOKEN_KEY)
     localStorage.removeItem(EMAIL_KEY)
+    // Task 8: forget this rider's saved API answers, so the next person on this phone can't see them
+    window.caches?.delete('pedalup-api')
     setUser(null)
   }, [])
 

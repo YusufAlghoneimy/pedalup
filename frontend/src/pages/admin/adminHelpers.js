@@ -22,7 +22,7 @@ export function bikePlace(bike, stationsById) {
   return 'Not at a station'
 }
 
-// What a report is about: "B003" or "Library Plaza"
+// What a report is about: "B003" or "Dorms"
 export function reportAbout(report) {
   if (report.bike_id) return bikeCode(report.bike_id)
   return report.station_name ?? 'A station'

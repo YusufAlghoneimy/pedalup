@@ -8,6 +8,8 @@ import Ticket from '../components/ticket/Ticket.jsx'
 import Stamp from '../components/ticket/Stamp.jsx'
 import { ticketDate } from '../components/ticket/ticketDate.js'
 import './Report.css'
+import Select from '../components/Select.jsx'
+import SteadyText from '../components/SteadyText.jsx'
 
 // US-018: report a damaged bike or station. POST /api/reports gives a CMP-0005 style number.
 // History links here as /report?bike=3&ride=7, so the bike is already picked.
@@ -94,7 +96,7 @@ function RiderReport() {
           <dl className="report-ticket__facts">
             <div><dt>About</dt><dd>{sent.about}</dd></div>
           </dl>
-          <Stamp word="Received" date={sent.date} />
+          <Stamp word="Filed" date={sent.date} deep />
         </Ticket>
         <div className="report__actions">
           <button type="button" className="button button--dark" onClick={startAgain}>Report something else</button>
@@ -133,27 +135,32 @@ function RiderReport() {
         )}
 
         {kind === 'bike' ? (
-          <label className="field">
-            Bike
-            <select value={bikeId} onChange={(e) => setBikeId(e.target.value)} disabled={loading && !data}>
-              <option value="">{loading && !data ? 'Loading bikes…' : 'Pick a bike'}</option>
-              {bikes.map((bike) => (
-                <option key={bike.bike_id} value={String(bike.bike_id)}>
-                  {bikeCode(bike.bike_id)}{bike.station_id ? ` at ${stationName(bike.station_id)}` : ''}
-                </option>
-              ))}
-            </select>
-          </label>
+          <div className="field">
+            <span>Bike</span>
+            <Select
+              label="Bike"
+              value={bikeId}
+              onChange={setBikeId}
+              disabled={loading && !data}
+              placeholder={loading && !data ? 'Loading bikes…' : 'Pick a bike'}
+              options={bikes.map((bike) => ({
+                value: String(bike.bike_id),
+                label: `${bikeCode(bike.bike_id)}${bike.station_id ? ` at ${stationName(bike.station_id)}` : ''}`,
+              }))}
+            />
+          </div>
         ) : (
-          <label className="field">
-            Station
-            <select value={stationId} onChange={(e) => setStationId(e.target.value)} disabled={loading && !data}>
-              <option value="">{loading && !data ? 'Loading stations…' : 'Pick a station'}</option>
-              {stations.map((station) => (
-                <option key={station.station_id} value={String(station.station_id)}>{station.station_name}</option>
-              ))}
-            </select>
-          </label>
+          <div className="field">
+            <span>Station</span>
+            <Select
+              label="Station"
+              value={stationId}
+              onChange={setStationId}
+              disabled={loading && !data}
+              placeholder={loading && !data ? 'Loading stations…' : 'Pick a station'}
+              options={stations.map((station) => ({ value: String(station.station_id), label: station.station_name }))}
+            />
+          </div>
         )}
 
         <label className="field">
@@ -170,7 +177,7 @@ function RiderReport() {
         {error && <p role="alert" className="error">{error}</p>}
 
         <button type="submit" className="button report__send" disabled={busy} data-sound="none">
-          {busy ? 'Sending…' : 'Send report'}
+          <SteadyText options={['Send report', 'Sending…']} show={busy ? 1 : 0} />
         </button>
       </form>
     </section>

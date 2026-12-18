@@ -13,3 +13,7 @@
   .admin-stations__row { grid-template-columns: minmax(0, 1fr) auto; }
   .admin-stations__row > :last-child { grid-column: 1 / -1; }
 }
+
+/* In the narrow right-hand column: the name on its own line, the two facts under it */
+.split__side .admin-stations__row { grid-template-columns: minmax(0, 1fr) auto; }
+.split__side .admin-stations__row > :first-child { grid-column: 1 / -1; }

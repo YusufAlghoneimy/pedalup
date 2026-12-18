@@ -5,6 +5,10 @@ import { useAuth } from '../context/AuthContext.jsx'
 import usePolling from '../hooks/usePolling.js'
 import { BIKE_STATUS_LABEL, bikeCode } from '../components/map/campus.js'
 import './Bikes.css'
+import LoadingRows from '../components/LoadingRows.jsx'
+import Select from '../components/Select.jsx'
+import { AnimatePresence, motion } from 'motion/react'
+import { ROW_MOTION } from '../motion/rows.js'
 
 // US-005 (see bikes). Every bike with its status and station, filtered by station and
 // by status. "Unlock" next to a free bike opens the Unlock page for that bike.
@@ -34,7 +38,9 @@ export default function Bikes() {
     const query = {}
     if (stationId) query.station_id = stationId
     if (status) query.status = status
-    return client.get('/bikes', { params: query }).then((res) => res.data)
+    // The answer remembers which filters it was loaded for, so the headline and the list
+    // switch together once the new bikes arrive (no flash of "No bikes…" in between)
+    return client.get('/bikes', { params: query }).then((res) => ({ bikes: res.data, stationId, status }))
   }, [stationId, status])
 
   const bikesFeed = usePolling(loadBikes, 30000)
@@ -56,7 +62,8 @@ export default function Bikes() {
     () => new Map(stations.map((s) => [String(s.station_id), s.station_name])),
     [stations],
   )
-  const bikes = useMemo(() => bikesFeed.data ?? [], [bikesFeed.data])
+  const bikes = useMemo(() => bikesFeed.data?.bikes ?? [], [bikesFeed.data])
+  const loadedFor = bikesFeed.data ?? { stationId, status }
 
   function setFilter(key, value) {
     const next = new URLSearchParams(params)
@@ -72,21 +79,24 @@ export default function Bikes() {
     <section className="bikes">
       <Headline
         bikes={bikes}
-        status={status}
-        station={stationId ? stationName.get(stationId) : ''}
+        status={loadedFor.status}
+        station={loadedFor.stationId ? stationName.get(loadedFor.stationId) : ''}
         ready={ready}
       />
 
       <div className="bikes__filters card card--flat">
-        <label className="field bikes__station">
-          Station
-          <select value={stationId} onChange={(event) => setFilter('station', event.target.value)}>
-            <option value="">All stations</option>
-            {stations.map((s) => (
-              <option key={s.station_id} value={String(s.station_id)}>{s.station_name}</option>
-            ))}
-          </select>
-        </label>
+        <div className="field bikes__station">
+          <span>Station</span>
+          <Select
+            label="Station"
+            value={stationId}
+            onChange={(value) => setFilter('station', value)}
+            options={[
+              { value: '', label: 'All stations' },
+              ...stations.map((s) => ({ value: String(s.station_id), label: s.station_name })),
+            ]}
+          />
+        </div>
 
         <div className="bikes__status" role="group" aria-label="Status">
           <span className="bikes__status-label">Status</span>
@@ -108,36 +118,39 @@ export default function Bikes() {
       </div>
 
       {bikesFeed.error && <p role="alert" className="error">{bikesFeed.error}</p>}
-      {!ready && !bikesFeed.error && <p className="muted">Loading bikes…</p>}
+      {!ready && !bikesFeed.error && <LoadingRows rows={5} label="Loading bikes…" />}
       {ready && bikes.length === 0 && <p className="muted">No bikes match these filters.</p>}
 
       {bikes.length > 0 && (
         <ul className="bike-list" aria-busy={bikesFeed.loading}>
-          {bikes.map((bike) => (
-            <li key={bike.bike_id} className={`bike-row bike-row--${bike.bike_status}`}>
-              <span className="bike-row__code number">{bikeCode(bike.bike_id)}</span>
-              <span className={`pill ${PILL[bike.bike_status] ?? ''} bike-row__status`}>
-                {BIKE_STATUS_LABEL[bike.bike_status] ?? bike.bike_status}
-              </span>
-              <span className="bike-row__where">
-                {bike.station_id != null
-                  ? stationName.get(String(bike.station_id)) ?? `Station ${bike.station_id}`
-                  : 'Not at a station'}
-              </span>
-              {canUnlock && bike.bike_status === 'available' && (
-                <Link to={`/unlock/${bike.bike_id}`} className="button button--small bike-row__unlock">
-                  Unlock
-                </Link>
-              )}
-            </li>
-          ))}
+          {/* Rows glide into their new places when a filter changes (Motion, MIT) */}
+          <AnimatePresence mode="popLayout" initial={false}>
+            {bikes.map((bike) => (
+              <motion.li key={bike.bike_id} className={`bike-row bike-row--${bike.bike_status}`} {...ROW_MOTION}>
+                <span className="bike-row__code number">{bikeCode(bike.bike_id)}</span>
+                <span className={`pill ${PILL[bike.bike_status] ?? ''} bike-row__status`}>
+                  {BIKE_STATUS_LABEL[bike.bike_status] ?? bike.bike_status}
+                </span>
+                <span className="bike-row__where">
+                  {bike.station_id != null
+                    ? stationName.get(String(bike.station_id)) ?? `Station ${bike.station_id}`
+                    : 'Not at a station'}
+                </span>
+                {canUnlock && bike.bike_status === 'available' && (
+                  <Link to={`/unlock/${bike.bike_id}`} className="button button--small bike-row__unlock">
+                    Unlock
+                  </Link>
+                )}
+              </motion.li>
+            ))}
+          </AnimatePresence>
         </ul>
       )}
     </section>
   )
 }
 
-// "3 bikes free to hire at Library Plaza", or "No bikes in the workshop"
+// "3 bikes free to hire at Campus", or "No bikes in the workshop"
 function Headline({ bikes, status, station, ready }) {
   if (!ready) return <h1>Bikes</h1>
   const shown = status || 'available'

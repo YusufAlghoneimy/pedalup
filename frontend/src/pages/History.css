@@ -35,3 +35,4 @@
   .ride-row__when { grid-column: 1 / -1; flex-direction: row; gap: var(--space-2); }
   .ride-row__end { grid-column: 2; grid-row: 2; }
 }
+.ride-row__longest { font-size: var(--text-xs); font-weight: 900; text-transform: uppercase; letter-spacing: 0.06em; color: var(--color-accent); margin-left: var(--space-2); }

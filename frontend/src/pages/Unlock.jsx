@@ -4,16 +4,19 @@ import client, { errorMessage } from '../api/client.js'
 import { useAuth } from '../context/AuthContext.jsx'
 import { bikeCode } from '../components/map/campus.js'
 import Ticket from '../components/ticket/Ticket.jsx'
-import Stamp from '../components/ticket/Stamp.jsx'
-import { ticketDate } from '../components/ticket/ticketDate.js'
+import Punch from '../components/moments/Punch.jsx'
+import ScanSweep, { SWEEP_MS } from '../components/moments/ScanSweep.jsx'
 import './Unlock.css'
+import SteadyText from '../components/SteadyText.jsx'
+import Annotate from '../components/Annotate.jsx'
 
 // US-006 (scan the bike's QR code to unlock it) and US-007 (type the code when the camera fails).
 // Find the bike by its code, show it on a ticket, then "Unlock bike" starts the ride and
 // opens My ride. Opened as /unlock/:bikeId (from the Bikes page) it checks the code is that bike's.
 const OFFLINE = 'You need the internet to unlock a bike.'
 const READER_ID = 'unlock-qr-reader'
-const STAMP_MS = 1400 // let the "Unlocked" stamp land before going to the ride
+const PHOTO_READER_ID = 'unlock-qr-photo' // a hidden spot the photo reader needs
+const STAMP_MS = 1300 // let the ticket punch bite before going to the ride
 
 // How a status reads in a sentence: "B007 is in the workshop right now."
 const STATUS_PHRASE = {
@@ -132,6 +135,7 @@ function RiderUnlock() {
       <div className="unlock__ways">
         <Scanner onCode={findBike} disabled={finding} />
 
+        <div className="unlock__side">
         <form
           className="card unlock-way unlock-type"
           onSubmit={(event) => {
@@ -157,6 +161,8 @@ function RiderUnlock() {
             </button>
           </div>
         </form>
+        {!wanted && <FreeNow onPick={findBike} disabled={finding} />}
+        </div>
       </div>
 
       {findError && <p role="alert" className="error">{findError}</p>}
@@ -179,6 +185,11 @@ function RiderUnlock() {
 function Scanner({ onCode, disabled }) {
   const scannerRef = useRef(null)
   const [state, setState] = useState('off') // off | starting | on | failed
+  const [photoError, setPhotoError] = useState('')
+  const [readingPhoto, setReadingPhoto] = useState(false)
+  const [sweep, setSweep] = useState(0) // > 0 while the red line sweeps over a code just read
+  const photoInputRef = useRef(null)
+  const readRef = useRef(false) // the camera can report the same code a few times: use the first
   const onCodeRef = useRef(onCode)
   useEffect(() => {
     onCodeRef.current = onCode
@@ -198,6 +209,7 @@ function Scanner({ onCode, disabled }) {
   }
 
   async function start() {
+    setPhotoError('')
     if (!navigator.onLine) {
       setState('offline')
       return
@@ -211,8 +223,16 @@ function Scanner({ onCode, disabled }) {
         { facingMode: 'environment' },
         { fps: 10, qrbox: (w, h) => { const side = Math.floor(Math.min(w, h) * 0.7); return { width: side, height: side } } },
         (text) => {
-          stop().then(() => setState('off'))
-          onCodeRef.current(text)
+          if (readRef.current) return
+          readRef.current = true
+          // The red line sweeps over the picture with a beep, then the bike opens
+          setSweep(Date.now())
+          setTimeout(() => {
+            stop().then(() => setState('off'))
+            setSweep(0)
+            readRef.current = false
+            onCodeRef.current(text)
+          }, SWEEP_MS)
         },
         () => {}, // no code in this frame yet
       )
@@ -220,6 +240,36 @@ function Scanner({ onCode, disabled }) {
     } catch {
       await stop()
       setState('failed')
+    }
+  }
+
+  // US-007 extra: read the QR code from a photo (a saved picture, or a new one from the
+  // phone's camera app). Useful when the live camera can't focus on the code.
+  async function readPhoto(event) {
+    const file = event.target.files?.[0]
+    event.target.value = '' // so the same photo can be picked again
+    if (!file) return
+    setPhotoError('')
+    if (!navigator.onLine) {
+      setState('offline')
+      return
+    }
+    await stop()
+    setState('off')
+    setReadingPhoto(true)
+    try {
+      const { Html5Qrcode } = await import('html5-qrcode')
+      const reader = new Html5Qrcode(PHOTO_READER_ID, { verbose: false })
+      const text = await reader.scanFile(file, false)
+      reader.clear()
+      setSweep(Date.now())
+      await new Promise((done) => setTimeout(done, SWEEP_MS))
+      setSweep(0)
+      onCodeRef.current(text)
+    } catch {
+      setPhotoError('No QR code found in this photo. Take it closer, with the whole code sharp and in frame.')
+    } finally {
+      setReadingPhoto(false)
     }
   }
 
@@ -231,6 +281,7 @@ function Scanner({ onCode, disabled }) {
       <h2>Scan the QR code</h2>
       <div className={`unlock-scan__view unlock-scan__view--${state}`}>
         <div id={READER_ID} className="unlock-scan__reader" />
+        {sweep > 0 && <ScanSweep key={sweep} />}
         {state !== 'on' && (
           <p className="unlock-scan__hint">
             {state === 'starting' && 'Starting the camera…'}
@@ -240,17 +291,36 @@ function Scanner({ onCode, disabled }) {
           </p>
         )}
       </div>
-      <div>
+      <div className="unlock-scan__buttons">
         {state === 'on' ? (
           <button type="button" className="button button--ghost" onClick={() => stop().then(() => setState('off'))}>
             Stop camera
           </button>
         ) : (
-          <button type="button" className="button button--dark" onClick={start} disabled={disabled || state === 'starting'}>
+          <button type="button" className="button button--dark" onClick={start} disabled={disabled || readingPhoto || state === 'starting'}>
             {state === 'failed' ? 'Try the camera again' : 'Start camera'}
           </button>
         )}
+        <button
+          type="button"
+          className="button button--ghost"
+          onClick={() => photoInputRef.current?.click()}
+          disabled={disabled || readingPhoto}
+        >
+          {readingPhoto ? 'Reading the photo…' : 'Scan from a photo'}
+        </button>
+        <input
+          ref={photoInputRef}
+          type="file"
+          accept="image/*"
+          className="unlock-scan__file"
+          onChange={readPhoto}
+          tabIndex={-1}
+          aria-hidden="true"
+        />
       </div>
+      {photoError && <p role="alert" className="error unlock-scan__error">{photoError}</p>}
+      <div id={PHOTO_READER_ID} hidden />
     </div>
   )
 }
@@ -279,7 +349,7 @@ function ConfirmBike({ bike, stationName, onBack, onUnlocked }) {
     return () => { active = false }
   }, [bike.bike_id, bike.dock_id, stationName])
 
-  // After the stamp lands, go to the ride
+  // After the punch bites, go to the ride
   const onUnlockedRef = useRef(onUnlocked)
   useEffect(() => {
     onUnlockedRef.current = onUnlocked
@@ -300,7 +370,7 @@ function ConfirmBike({ bike, stationName, onBack, onUnlocked }) {
     setBusy(true)
     try {
       const { data } = await client.post(`/bikes/${bike.bike_id}/unlock`, { qr_payload: bike.scanned })
-      setUnlocked({ rental: data.rental, date: ticketDate(new Date()) })
+      setUnlocked({ rental: data.rental })
     } catch (err) {
       setBusy(false)
       setError(unlockMessage(err, code))
@@ -327,9 +397,9 @@ function ConfirmBike({ bike, stationName, onBack, onUnlocked }) {
         <p className="unlock-ticket__code number">{code}</p>
         <dl className="unlock-ticket__facts">
           <div><dt>At</dt><dd>{station || (bike.dock_id ? '…' : 'Not at a station')}</dd></div>
-          <div><dt>Status</dt><dd>{free ? 'Free to hire' : `It’s ${STATUS_PHRASE[bike.bike_status] ?? bike.bike_status}`}</dd></div>
+          <div><dt>Status</dt><dd>{free ? <Annotate type="underline" color="--color-highlight" strokeWidth={3} padding={1}>Free to hire</Annotate> : `It’s ${STATUS_PHRASE[bike.bike_status] ?? bike.bike_status}`}</dd></div>
         </dl>
-        {unlocked && <Stamp word="Unlocked" date={unlocked.date} />}
+        {unlocked && <Punch buzz />}
       </Ticket>
 
       {error && (
@@ -341,7 +411,7 @@ function ConfirmBike({ bike, stationName, onBack, onUnlocked }) {
       <div className="unlock__actions">
         {free && (
           <button type="button" className="button unlock__go" onClick={unlock} disabled={busy} data-sound="none">
-            {unlocked ? 'Unlocked' : busy ? 'Unlocking…' : 'Unlock bike'}
+            <SteadyText options={['Unlock bike', 'Unlocking…', 'Unlocked']} show={unlocked ? 2 : busy ? 1 : 0} />
           </button>
         )}
         {!unlocked && (
@@ -376,4 +446,42 @@ function unlockMessage(err, code) {
   const busy = text.match(/^Bike is (\w+)$/)
   if (busy) return `${code} is ${STATUS_PHRASE[busy[1]] ?? busy[1]} right now.`
   return errorMessage(err)
+}
+
+// Beside the code box: the bikes free right now, so a rider standing at a station can
+// pick theirs in one tap (it uses the code printed on that bike, like typing it).
+function FreeNow({ onPick, disabled }) {
+  const [rows, setRows] = useState(null)
+  useEffect(() => {
+    let active = true
+    Promise.all([client.get('/bikes'), client.get('/stations')])
+      .then(([bikes, stations]) => {
+        if (!active) return
+        const names = new Map(stations.data.map((s) => [s.station_id, s.station_name]))
+        setRows(bikes.data
+          .filter((b) => b.bike_status === 'available')
+          .slice(0, 4)
+          .map((b) => ({ ...b, station: names.get(b.station_id) || 'On campus' })))
+      })
+      .catch(() => active && setRows([]))
+    return () => { active = false }
+  }, [])
+
+  if (!rows?.length) return null
+  return (
+    <div className="card unlock-free">
+      <h2>Free right now</h2>
+      <ul>
+        {rows.map((bike) => (
+          <li key={bike.bike_id}>
+            <span className="unlock-free__code number">{bikeCode(bike.bike_id)}</span>
+            <span className="unlock-free__where">{bike.station}</span>
+            <button type="button" className="button button--ghost button--small" disabled={disabled} onClick={() => onPick(bike.qr_code)}>
+              Pick
+            </button>
+          </li>
+        ))}
+      </ul>
+    </div>
+  )
 }

@@ -8,7 +8,9 @@ import PasswordField from '../components/PasswordField.jsx'
 import { STAMP_MS, loginMessage } from './authHelpers.js'
 import { slideIntoApp } from '../motion/slideIntoApp.js'
 import SoundToggle from '../sound/SoundToggle.jsx'
+import InstallButton from '../components/InstallButton.jsx'
 import './auth.css'
+import AuthArt from '../components/AuthArt.jsx'
 
 // US-003. Log in as a rider or an admin. Riders go to /stations, admins to /admin/stats.
 export default function Login() {
@@ -49,6 +51,7 @@ export default function Login() {
 
   return (
     <>
+      <AuthArt page="login" />
       <Ticket
         className="auth-ticket"
         stub={
@@ -90,6 +93,7 @@ export default function Login() {
       </p>
       <div className="auth-sound">
         <SoundToggle />
+        <InstallButton />
       </div>
     </>
   )

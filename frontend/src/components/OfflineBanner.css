@@ -1,0 +1,12 @@
+/* Ink bar with cream text, like the map bar, so it reads as part of the app */
+.offline-banner {
+  position: sticky; top: 0; z-index: 30;
+  margin: 0; padding: var(--space-2) var(--space-5);
+  background: var(--color-ink); color: var(--color-accent-ink);
+  border-bottom: var(--border);
+  font-size: var(--text-sm); font-weight: 800; text-align: center;
+}
+/* On phones the red top bar is already stuck to the top, so the banner sits under it */
+@media (max-width: 900px) {
+  .offline-banner { position: static; }
+}

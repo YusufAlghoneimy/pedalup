@@ -31,6 +31,11 @@
 .unlock-scan__view--failed .unlock-scan__hint,
 .unlock-scan__view--offline .unlock-scan__hint { color: var(--color-bg); }
 
+/* Start camera and Scan from a photo side by side; the file picker itself stays hidden */
+.unlock-scan__buttons { display: flex; flex-wrap: wrap; gap: var(--space-3); }
+.unlock-scan__file { display: none; }
+.unlock-scan__error { margin: 0; }
+
 .unlock-wrong { display: flex; flex-wrap: wrap; align-items: center; gap: var(--space-3); max-width: 960px; padding: var(--space-4) var(--space-5); }
 .unlock-wrong p { margin: 0; font-weight: 800; }
 
@@ -48,9 +53,6 @@
 .unlock-ticket__stub .number { font-size: 1.5rem; overflow-wrap: anywhere; }
 
 /* The "Unlocked" stamp lands on the right of the ticket, clear of the facts */
-.unlock-ticket .stamp-moment { left: auto; right: var(--space-5); transform: translateY(-50%) rotate(-8deg); }
-.unlock-ticket .stamp__word { font-size: 2rem; }
-.unlock-ticket .stamp__date { font-size: 1rem; }
 
 .unlock__actions { display: flex; flex-wrap: wrap; gap: var(--space-3); }
 .unlock__go { padding: var(--space-3) var(--space-8); font-size: var(--text-lg); }
@@ -63,5 +65,13 @@
 @media (max-width: 480px) {
   .unlock-ticket__facts { max-width: none; }
   .unlock-ticket .ticket__main { padding-bottom: 96px; }
-  .unlock-ticket .stamp-moment { top: auto; bottom: var(--space-2); right: var(--space-3); transform: rotate(-8deg); }
 }
+
+/* The right column: the code box, then the bikes free right now */
+.unlock__side { display: flex; flex-direction: column; gap: var(--space-6); min-width: 0; }
+.unlock-free { display: flex; flex-direction: column; gap: var(--space-3); }
+.unlock-free h2 { margin: 0; }
+.unlock-free ul { list-style: none; margin: 0; padding: 0; border-top: 2px solid var(--color-line); }
+.unlock-free li { display: flex; align-items: center; gap: var(--space-3); padding: var(--space-2) 0; border-bottom: 2px solid var(--color-line); }
+.unlock-free__code { font-size: var(--text-lg); min-width: 3.5rem; }
+.unlock-free__where { flex: 1; min-width: 0; font-weight: 700; }

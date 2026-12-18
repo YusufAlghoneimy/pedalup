@@ -1,8 +1,12 @@
 import { useEffect, useState } from 'react'
+import { Link } from 'react-router-dom'
 import client, { errorMessage } from '../api/client.js'
 import { useAuth } from '../context/AuthContext.jsx'
 import Ticket from '../components/ticket/Ticket.jsx'
+import CountUp from '../components/CountUp.jsx'
 import './Profile.css'
+import SteadyText from '../components/SteadyText.jsx'
+import { toast } from 'sonner'
 
 // The three totals from GET /api/users/me/stats
 const STATS = [
@@ -37,6 +41,7 @@ function RiderProfile() {
   const [profileError, setProfileError] = useState('')
   const [stats, setStats] = useState(null)
   const [statsError, setStatsError] = useState('')
+  const [rides, setRides] = useState(null) // finished rides, newest first
 
   // Load the profile and the totals separately, so one failing doesn't hide the other
   useEffect(() => {
@@ -47,13 +52,16 @@ function RiderProfile() {
     client.get('/users/me/stats')
       .then(({ data }) => active && setStats(data))
       .catch((err) => active && setStatsError(errorMessage(err)))
+    client.get('/rentals/history')
+      .then(({ data }) => active && setRides(data.filter((r) => r.session_status === 'completed')))
+      .catch(() => active && setRides([]))
     return () => { active = false }
   }, [])
 
   const km = stats ? formatNumber(stats.total_km, 1) : null
   let headline = 'Your profile'
   if (stats && Number(stats.total_km) > 0) headline = <><span className="headline-band">{km} km</span> ridden so far</>
-  else if (stats) headline = 'No rides yet'
+  else if (stats) headline = <><span className="headline-band">0 km</span> ridden so far</>
 
   return (
     <div className="profile">
@@ -65,17 +73,56 @@ function RiderProfile() {
           <section key={key} className="card profile-stat">
             <h2 className="profile-stat__label">{label}</h2>
             <p className="profile-stat__value">
-              <span className="number">{stats ? formatNumber(stats[key], digits) : '\u00a0'}</span>
+              <span className="number">{stats ? <CountUp value={stats[key]} digits={digits} /> : '\u00a0'}</span>
               {stats && <span className="profile-stat__unit">{unit}</span>}
             </p>
           </section>
         ))}
       </div>
 
-      {profileError
-        ? <p role="alert" className="error">{profileError}</p>
-        : <RiderPass profile={profile} onSaved={setProfile} />}
+      <div className="profile__lower">
+        {profileError
+          ? <p role="alert" className="error">{profileError}</p>
+          : <RiderPass profile={profile} onSaved={setProfile} />}
+        <div className="profile__side">
+          <RecentRides rides={rides} />
+        </div>
+      </div>
     </div>
+  )
+}
+
+// Beside the rider pass: the last three rides, with a link to the full history
+function RecentRides({ rides: all }) {
+  if (all === null) return null
+  const rides = all.slice(0, 3)
+  return (
+    <section className="card recent-rides">
+      <h2>Recent rides</h2>
+      {rides.length === 0 ? (
+        <>
+          <p className="muted">Your rides will show here.</p>
+          <Link className="button" to="/stations">Find a bike</Link>
+        </>
+      ) : (
+        <>
+          <ul>
+            {rides.map((ride) => (
+              <li key={ride.session_id}>
+                <span className="recent-rides__route">{ride.start_station} to {ride.end_station}</span>
+                <span className="recent-rides__when muted">
+                  {new Date(ride.start_time).toLocaleDateString([], { day: 'numeric', month: 'short' })}
+                </span>
+                <span className="recent-rides__km number">
+                  {ride.distance_km != null ? `${Number(ride.distance_km).toFixed(1)} km` : `${ride.duration_minutes ?? 0} min`}
+                </span>
+              </li>
+            ))}
+          </ul>
+          <Link className="button button--ghost button--small" to="/history">All rides</Link>
+        </>
+      )}
+    </section>
   )
 }
 
@@ -125,6 +172,7 @@ function RiderPass({ profile, onSaved }) {
       setName(data.full_name || '')
       setPhone(data.phone || '')
       setSaved(true)
+      toast('Rider pass updated', { description: [data.full_name, data.phone].filter(Boolean).join(' · ') })
     } catch (err) {
       setError(errorMessage(err))
     } finally {
@@ -136,6 +184,7 @@ function RiderPass({ profile, onSaved }) {
     try {
       await navigator.clipboard.writeText(profile.referral_code)
       setCopy('copied')
+      toast('Referral code copied', { description: profile.referral_code })
     } catch {
       setCopy('failed')
     }
@@ -153,7 +202,7 @@ function RiderPass({ profile, onSaved }) {
             </span>
           </div>
           <button type="button" className="button button--ghost button--small" onClick={copyCode} disabled={loading}>
-            {copy === 'copied' ? 'Copied' : 'Copy code'}
+            <SteadyText options={['Copy code', 'Copied']} show={copy === 'copied' ? 1 : 0} />
           </button>
           {copy === 'failed' && <p className="field__hint rider-pass__copy-failed">Copying didn’t work. Select the code and copy it.</p>}
         </>
@@ -174,7 +223,7 @@ function RiderPass({ profile, onSaved }) {
           {error && <p role="alert" className="error">{error}</p>}
           <div className="rider-pass__actions">
             <button type="submit" className="button" disabled={!hasChanges}>
-              {saving ? 'Saving…' : 'Save changes'}
+              <SteadyText options={['Save changes', 'Saving…']} show={saving ? 1 : 0} />
             </button>
             <span className="rider-pass__saved" role="status">{saved ? 'Saved' : ''}</span>
           </div>

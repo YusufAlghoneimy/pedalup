@@ -48,3 +48,6 @@ button.admin-row:hover { background: var(--color-surface-2); }
 @media (max-width: 900px) {
   .admin-split, .admin-panel { scroll-margin-top: 96px; }
 }
+
+/* Inside a fitted map page the panel sits in the scrolling right-hand column */
+.split__side .admin-panel { position: static; }

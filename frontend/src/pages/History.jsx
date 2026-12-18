@@ -4,6 +4,8 @@ import usePolling from '../hooks/usePolling.js'
 import { useAuth } from '../context/AuthContext.jsx'
 import { bikeCode } from '../components/map/campus.js'
 import './History.css'
+import LoadingRows from '../components/LoadingRows.jsx'
+import Annotate from '../components/Annotate.jsx'
 
 // US-021: the rider's own rides, newest first, from GET /api/rentals/history.
 const loadRides = () => client.get('/rentals/history').then((res) => res.data)
@@ -27,6 +29,10 @@ function RiderHistory() {
 
   const finished = (rides ?? []).filter((ride) => ride.session_status === 'completed')
   const minutes = finished.reduce((sum, ride) => sum + (Number(ride.duration_minutes) || 0), 0)
+  // The longest ride gets a hand-drawn circle around its distance (when there are two or more)
+  const longestId = finished.length > 1
+    ? finished.reduce((best, ride) => (Number(ride.distance_km) > Number(best.distance_km) ? ride : best)).session_id
+    : null
 
   return (
     <section className="history">
@@ -49,7 +55,7 @@ function RiderHistory() {
           <button type="button" className="button button--ghost button--small" onClick={refresh}>Try again</button>
         </p>
       )}
-      {!rides && !error && <p className="muted">Loading your rides…</p>}
+      {!rides && !error && <LoadingRows rows={3} label="Loading your rides…" />}
 
       {rides?.length === 0 && (
         <div className="card card--flat history__empty">
@@ -60,14 +66,14 @@ function RiderHistory() {
 
       {rides?.length > 0 && (
         <ul className="ride-list">
-          {rides.map((ride) => <RideRow key={ride.session_id} ride={ride} />)}
+          {rides.map((ride) => <RideRow key={ride.session_id} ride={ride} longest={ride.session_id === longestId} />)}
         </ul>
       )}
     </section>
   )
 }
 
-function RideRow({ ride }) {
+function RideRow({ ride, longest = false }) {
   const start = new Date(ride.start_time)
   const active = ride.session_status === 'active'
   const cancelled = ride.session_status === 'cancelled'
@@ -86,7 +92,9 @@ function RideRow({ ride }) {
         </p>
         <p className="ride-row__meta">
           <span className="number">{bikeCode(ride.bike_id)}</span>
-          {km > 0 && <span>{km.toFixed(2)} km</span>}
+          {km > 0 && (longest
+            ? <span><Annotate type="circle" padding={[4, 8]}>{km.toFixed(2)} km</Annotate> <span className="ride-row__longest">your longest</span></span>
+            : <span>{km.toFixed(2)} km</span>)}
           {active && <span className="pill pill--red">On this ride now</span>}
           {cancelled && <span className="pill">Cancelled</span>}
         </p>

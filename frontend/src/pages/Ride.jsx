@@ -6,10 +6,11 @@ import usePolling from '../hooks/usePolling.js'
 import CampusMap from '../components/map/CampusMap.jsx'
 import MapBar from '../components/map/MapBar.jsx'
 import { bikeCode, toLngLat } from '../components/map/campus.js'
-import Ticket from '../components/ticket/Ticket.jsx'
-import Stamp from '../components/ticket/Stamp.jsx'
+import Receipt from '../components/moments/Receipt.jsx'
 import { ticketDate } from '../components/ticket/ticketDate.js'
+import CountUp from '../components/CountUp.jsx'
 import './Ride.css'
+import Annotate from '../components/Annotate.jsx'
 
 // US-008 (track my ride) and US-011 (end the ride and see the summary).
 // Riders see their ride that is still going: a running meter, the bike moving on the
@@ -76,18 +77,69 @@ function RiderRide() {
     )
   }
 
-  if (ride === null) {
-    return (
-      <section className="ride">
-        <h1>You’re not on a ride</h1>
-        <div>
-          <Link to="/stations" className="button">Find a bike</Link>
-        </div>
-      </section>
-    )
-  }
+  if (ride === null) return <NotRiding />
 
   return <ActiveRide ride={ride} onEnded={setSummary} />
+}
+
+// ---------- No ride yet: where the free bikes are right now ----------
+
+function NotRiding() {
+  const { data, updatedAt, refresh, loading } = usePolling(loadStations)
+  const [picked, setPicked] = useState(null)
+  const stations = useMemo(() => data ?? [], [data])
+  // Stations with free bikes first, the fullest at the top
+  const withBikes = useMemo(
+    () => stations.filter((s) => Number(s.free_bikes) > 0).sort((a, b) => b.free_bikes - a.free_bikes),
+    [stations],
+  )
+  const total = withBikes.reduce((sum, s) => sum + Number(s.free_bikes), 0)
+  const selected = picked ? { type: 'station', id: picked } : null
+  const focusStation = stations.find((s) => s.station_id === picked)
+  const focus = focusStation ? toLngLat(focusStation) : null
+
+  return (
+    <section className="ride ride--idle screen">
+      <h1>
+        {data
+          ? <>Pick one of <span className="headline-band">{total} free {total === 1 ? 'bike' : 'bikes'}</span></>
+          : 'You’re not on a ride'}
+      </h1>
+      <div className="ride__layout split">
+        <div className="ride__map split__map">
+          <MapBar title="Free bikes" updatedAt={updatedAt} onRefresh={refresh} busy={loading} />
+          <CampusMap
+            stations={stations}
+            selected={selected}
+            onSelect={({ type, id }) => type === 'station' && setPicked(id)}
+            focus={focus}
+            height="520px"
+          />
+        </div>
+        <aside className="ride__panel split__side">
+          <ul className="idle-list">
+            {withBikes.map((station) => (
+              <li key={station.station_id}>
+                <button
+                  type="button"
+                  className={`idle-station${picked === station.station_id ? ' idle-station--picked' : ''}`}
+                  onClick={() => setPicked(station.station_id)}
+                >
+                  <span className="idle-station__count number">{station.free_bikes}</span>
+                  <span className="idle-station__name">{station.station_name}</span>
+                </button>
+                <Link className="button button--small" to={`/bikes?station=${station.station_id}&status=available`}>
+                  Unlock here
+                </Link>
+              </li>
+            ))}
+            {data && withBikes.length === 0 && <li className="muted">No station has a free bike right now.</li>}
+          </ul>
+          <Link to="/unlock" className="button button--dark idle-scan">Scan a bike’s QR code</Link>
+        </aside>
+      </div>
+    </section>
+  )
 }
 
 // ---------- The ride that is still going ----------
@@ -175,13 +227,15 @@ function ActiveRide({ ride, onEnded }) {
   }
 
   const noFreeDock = stations.length > 0 && !stations.some(hasFreeDock)
+  // The closest station with a free dock gets a hand-drawn underline
+  const nearestId = here ? byDistance.find(({ station }) => hasFreeDock(station))?.station.station_id : null
 
   return (
-    <div className="ride">
+    <div className="ride screen">
       <h1>Riding <span className="headline-band">{bikeCode(ride.bike_id)}</span></h1>
 
-      <div className="ride__layout">
-        <div className="ride__map">
+      <div className="ride__layout split">
+        <div className="ride__map split__map">
           {bike.error && <p role="alert" className="error">{bike.error}</p>}
           <MapBar title="Your ride" updatedAt={bike.updatedAt} onRefresh={bike.refresh} busy={bike.loading} />
           <CampusMap
@@ -196,7 +250,7 @@ function ActiveRide({ ride, onEnded }) {
           />
         </div>
 
-        <aside className="ride__panel">
+        <aside className="ride__panel split__side">
           <RideMeter startTime={ride.start_time} startStation={ride.start_station} />
 
           <form className="card ride-return" onSubmit={handleEnd}>
@@ -222,7 +276,11 @@ function ActiveRide({ ride, onEnded }) {
                         disabled={full}
                         onChange={() => { setPicked(station.station_id); setEndError('') }}
                       />
-                      <span className="ride-station__name">{station.station_name}</span>
+                      <span className="ride-station__name">
+                        {station.station_id === nearestId
+                          ? <><Annotate type="underline" color="--color-accent" padding={1}>{station.station_name}</Annotate> <span className="ride-station__nearest">nearest</span></>
+                          : station.station_name}
+                      </span>
                       <span className="ride-station__meta">
                         {metres != null && `${formatDistance(metres)} · `}
                         {full ? 'Full' : `${docks} free dock${docks === 1 ? '' : 's'}`}
@@ -237,7 +295,7 @@ function ActiveRide({ ride, onEnded }) {
             {alreadyEnded
               ? <Link to="/history" className="button button--dark">See your rides</Link>
               : (
-                // Silent click: the "Returned" stamp on the summary makes the sound
+                // Silent click: the receipt printing on the summary makes the sound
                 <button type="submit" className="button ride-return__end" disabled={!returnStation || ending} data-sound="none">
                   {ending ? 'Ending ride…' : 'End ride'}
                 </button>
@@ -279,10 +337,10 @@ function RideSummary({ summary }) {
   const co2InKg = co2 >= 1000 // show grams as kg from 1000 g
 
   const stats = [
-    { label: 'Ride time', value: formatNumber(summary.duration_minutes, 0), unit: 'min' },
-    { label: 'Distance', value: formatNumber(summary.distance_km, 2), unit: 'km' },
-    { label: 'CO₂ saved', value: co2InKg ? formatNumber(co2 / 1000, 2) : formatNumber(co2, 0), unit: co2InKg ? 'kg' : 'g' },
-    { label: 'Calories', value: formatNumber(summary.calories_burned, 0), unit: 'kcal' },
+    { label: 'Ride time', value: summary.duration_minutes, digits: 0, unit: 'min' },
+    { label: 'Distance', value: summary.distance_km, digits: 2, unit: 'km' },
+    { label: 'CO₂ saved', value: co2InKg ? co2 / 1000 : co2, digits: co2InKg ? 2 : 0, unit: co2InKg ? 'kg' : 'g' },
+    { label: 'Calories', value: summary.calories_burned, digits: 0, unit: 'kcal' },
   ]
   const clock = (value) => new Date(value).toLocaleTimeString([], { hour: '2-digit', minute: '2-digit' })
 
@@ -291,33 +349,29 @@ function RideSummary({ summary }) {
       <h1>Bike returned to <span className="headline-band">{summary.end_station}</span></h1>
 
       <div className="ride-summary__stats">
-        {stats.map(({ label, value, unit }) => (
+        {stats.map(({ label, value, digits, unit }) => (
           <section key={label} className="card ride-stat">
             <h2 className="ride-stat__label">{label}</h2>
             <p className="ride-stat__value">
-              <span className="number">{value}</span>
+              <span className="number"><CountUp value={value} digits={digits} /></span>
               <span className="ride-stat__unit">{unit}</span>
             </p>
           </section>
         ))}
       </div>
 
-      <Ticket
-        className="ride-ticket"
-        stub={
-          <div className="ride-ticket__bike">
-            <span className="ride-ticket__stub-label">Bike</span>
-            <span className="number ticket__stub-number">{bikeCode(summary.bike_id)}</span>
-          </div>
-        }
-      >
-        <h2>Ride ticket</h2>
-        <dl className="ride-ticket__trip">
-          <div><dt>From</dt><dd>{summary.start_station} <span className="muted">{clock(summary.start_time)}</span></dd></div>
-          <div><dt>To</dt><dd>{summary.end_station} <span className="muted">{clock(summary.end_time)}</span></dd></div>
-        </dl>
-        <Stamp word="Returned" date={ticketDate(new Date(summary.end_time))} />
-      </Ticket>
+      {/* The receipt prints out and is torn off: the moment that ends a ride */}
+      <Receipt
+        title="PedalUp ride"
+        lines={[
+          { label: 'Bike', value: bikeCode(summary.bike_id) },
+          { label: 'From', value: `${summary.start_station} ${clock(summary.start_time)}` },
+          { label: 'To', value: `${summary.end_station} ${clock(summary.end_time)}` },
+          ...stats.map(({ label, value, digits, unit }) => ({ label, value: `${Number(value || 0).toFixed(digits)} ${unit}` })),
+        ]}
+        total={{ label: 'Returned', value: ticketDate(new Date(summary.end_time)) }}
+        footer="Thanks for riding"
+      />
 
       <div>
         <Link to="/stations" className="button">Back to stations</Link>
@@ -336,9 +390,6 @@ function formatClock(totalSeconds) {
   const two = (n) => String(n).padStart(2, '0')
   return h > 0 ? `${h}:${two(m)}:${two(s)}` : `${two(m)}:${two(s)}`
 }
-
-const formatNumber = (value, digits) =>
-  Number(value || 0).toLocaleString('en-GB', { minimumFractionDigits: digits, maximumFractionDigits: digits })
 
 // 350 -> "350 m", 1240 -> "1.2 km"
 function formatDistance(metres) {

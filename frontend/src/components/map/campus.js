@@ -3,13 +3,13 @@
 
 export const GIU_CENTER = [31.699032, 30.003229] // [lng, lat], middle of the campus
 
-// The first camera view: tilted so the 3D buildings show
-export const CAMPUS_VIEW = { center: GIU_CENTER, zoom: 16.2, pitch: 50, bearing: -18 }
+// The first camera view: flat and north-up, like a printed campus map
+export const CAMPUS_VIEW = { center: GIU_CENTER, zoom: 15.8, pitch: 0, bearing: 0 }
 
-// People can't scroll the map far away from campus
+// People can't scroll the map far away from campus (a wide margin, so dragging never hits a wall)
 export const CAMPUS_BOUNDS = [
-  [31.6860, 29.9940], // south-west corner [lng, lat]
-  [31.7120, 30.0120], // north-east corner [lng, lat]
+  [31.6700, 29.9820], // south-west corner [lng, lat]
+  [31.7280, 30.0240], // north-east corner [lng, lat]
 ]
 
 // The API sends coordinates as text ("30.003000"), so turn them into numbers.
@@ -43,4 +43,12 @@ export const BIKE_STATUS_LABEL = {
   in_use: 'Riding',
   maintenance: 'In the workshop',
   out_of_service: 'Out of service',
+}
+
+// The badge for each bike_status: the same colours on every page and on the map's bike tags
+export const BIKE_STATUS_PILL = {
+  available: 'pill pill--mustard',
+  in_use: 'pill pill--ink',
+  maintenance: 'pill pill--pink',
+  out_of_service: 'pill pill--red',
 }
