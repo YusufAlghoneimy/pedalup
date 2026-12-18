@@ -1,0 +1,7 @@
+/* The PedalUp wordmark (BrandMark.jsx) */
+.brand-mark { margin: var(--space-6) auto 0; width: min(92vw, 520px); line-height: 0; position: relative; z-index: 1; }
+.brand-mark .doodle { width: 100%; height: auto; overflow: visible; }
+.brand-mark__tag { transform-box: view-box; animation: brand-tag 2.6s ease-in-out infinite alternate; }
+@keyframes brand-tag { from { transform: rotate(-9deg) translateY(-2px); } to { transform: rotate(-5deg) translateY(3px); } }
+/* motion off (motion/motionPref.js) */
+:root[data-motion="off"] .brand-mark__tag { animation: none; transform: rotate(-7deg); }

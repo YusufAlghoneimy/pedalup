@@ -9,8 +9,9 @@ import { WORKSHOP, bikePlace, countWords, reportAbout, shortTime } from './admin
 import CountUp from '../../components/CountUp.jsx'
 import './AdminStats.css'
 import LoadingRows from '../../components/LoadingRows.jsx'
-import { SketchArrow, SketchFill } from '../../components/Sketch.jsx'
+import { SketchFill } from '../../components/Sketch.jsx'
 import Annotate from '../../components/Annotate.jsx'
+import Icon from '../../components/icons/Icon.jsx'
 
 // The admin's Overview (US-022, US-023, US-026, US-027): what needs attention, the live map,
 // three "Needs your attention" lists and rides per day. Everything reloads every 30 seconds.
@@ -79,10 +80,10 @@ export default function AdminStats() {
 
   const { stats } = data
   const numbers = [
-    { label: 'Free to hire', value: count('free') },
-    { label: 'On a ride', value: count('riding') },
-    { label: 'In the workshop', value: repairs.length },
-    { label: 'Open reports', value: reports.length },
+    { label: 'Free to hire', value: count('free'), icon: 'bike' },
+    { label: 'On a ride', value: count('riding'), icon: 'watch' },
+    { label: 'In the workshop', value: repairs.length, icon: 'wrench' },
+    { label: 'Open reports', value: reports.length, icon: 'bell' },
   ]
 
   return (
@@ -93,8 +94,10 @@ export default function AdminStats() {
       <div className="overview__numbers">
         {numbers.map((n) => (
           <div key={n.label} className="card overview-number">
+            {/* the icon keeps moving while there is something to it (bikes out, reports open) */}
+            <Icon name={n.icon} size={30} className="overview-number__icon" />
             <p className="overview-number__label">{n.label}</p>
-            <p className="overview-number__value number"><CountUp value={n.value} /></p>
+            <p className="overview-number__value number"><CountUp value={n.value} sparks /></p>
           </div>
         ))}
       </div>
@@ -248,7 +251,10 @@ function CampusSummary({ stationsById, bikes }) {
           Most bikes: <strong>{fullest.station_name}</strong> ({fullest.free_bikes})
         </p>
       )}
-      <p className="muted overview-summary__hint">Pick a pin for one station or bike <SketchArrow /></p>
+      <p className="map-hint overview-summary__hint">
+        <Icon name="pin" size={38} />
+        <span>pick a pin on the map to see one station or bike up close</span>
+      </p>
     </aside>
   )
 }

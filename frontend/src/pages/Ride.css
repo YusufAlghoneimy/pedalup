@@ -75,6 +75,11 @@
 
 /* The ride receipt under the numbers */
 .ride-summary .receipt-moment { align-self: flex-start; }
+/* The receipt (with the two buttons under it) and the hand-drawn trip side by side */
+.ride-summary__paper { position: relative; display: flex; gap: var(--space-6); align-items: flex-start; }
+.ride-summary__receipt { flex: none; width: min(100%, 400px); display: flex; flex-direction: column; gap: var(--space-5); }
+.ride-summary__actions { display: flex; flex-wrap: wrap; gap: var(--space-3); }
+@media (max-width: 900px) { .ride-summary__paper { flex-direction: column; } }
 
 /* ---------- No ride yet: stations with free bikes beside the map ---------- */
 .idle-list { list-style: none; margin: 0; padding: 0; display: flex; flex-direction: column; gap: var(--space-3); }

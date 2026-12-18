@@ -75,3 +75,17 @@
 .unlock-free li { display: flex; align-items: center; gap: var(--space-3); padding: var(--space-2) 0; border-bottom: 2px solid var(--color-line); }
 .unlock-free__code { font-size: var(--text-lg); min-width: 3.5rem; }
 .unlock-free__where { flex: 1; min-width: 0; font-weight: 700; }
+
+/* The page around the scanner and the ticket: notes on the right, the strip underneath */
+.unlock__layout { display: grid; grid-template-columns: minmax(0, 960px) minmax(240px, 320px); gap: var(--space-8); align-items: start; }
+.unlock__layout--ticket { grid-template-columns: minmax(0, 560px) minmax(260px, 340px); }
+.unlock__main { display: flex; flex-direction: column; gap: var(--space-6); min-width: 0; }
+.unlock__aside { display: flex; flex-direction: column; gap: var(--space-8); padding-top: var(--space-4); }
+@media (max-width: 1200px) { .unlock__layout, .unlock__layout--ticket { grid-template-columns: minmax(0, 1fr); } .unlock__aside { max-width: 420px; } }
+.unlock .steps { max-width: 1312px; margin-top: var(--space-2); }
+.unlock-ticket { position: relative; }
+.unlock-ticket__hello {
+  position: absolute; right: 30px; bottom: 44px; transform: rotate(-6deg);
+  font-family: Kalam, cursive; font-weight: 700; font-size: 1.25rem; color: var(--color-accent);
+}
+.unlock-ticket .ticket__main { position: relative; }

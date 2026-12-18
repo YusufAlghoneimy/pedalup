@@ -39,4 +39,5 @@
 .select__item[data-disabled] { color: var(--color-muted); cursor: not-allowed; }
 .select__tick { position: absolute; left: 9px; display: flex; }
 
-@media (prefers-reduced-motion: reduce) { .select__menu { animation: none; } }
+/* motion off (motion/motionPref.js) */
+:root[data-motion="off"] .select__menu { animation: none; }

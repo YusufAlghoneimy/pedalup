@@ -6,11 +6,12 @@ import CampusMap from '../../components/map/CampusMap.jsx'
 import { CAMPUS_BOUNDS, toLngLat } from '../../components/map/campus.js'
 import { countWords } from './adminHelpers.js'
 import './admin.css'
+import Icon from '../../components/icons/Icon.jsx'
 import './AdminStations.css'
 import LoadingRows from '../../components/LoadingRows.jsx'
 import Select from '../../components/Select.jsx'
 import SteadyText from '../../components/SteadyText.jsx'
-import { SketchArrow } from '../../components/Sketch.jsx'
+import { NewBurst } from '../../components/doodle/Bits.jsx'
 
 // Manage stations (US-022, US-025): every station on the map and in a list,
 // and a form to add one. Clicking the map puts the new station's pin there.
@@ -147,8 +148,9 @@ export default function AdminStations() {
               </div>
               <div className="admin-stations__spot">
                 <p className="field admin-stations__spot-title">Where</p>
-                <p className={hasSpot ? 'admin-stations__spot-set' : 'muted'}>
-                  {hasSpot ? 'Pin placed. Click the map again to move it.' : <>Click the map where the station stands <SketchArrow /></>}
+                <p className={`map-hint${hasSpot ? ' map-hint--done' : ''}`}>
+                  <Icon name={hasSpot ? 'tick' : 'pin'} size={38} />
+                  <span>{hasSpot ? 'pin placed! click the map again to move it' : 'click the map where the station stands, and a pin drops there'}</span>
                 </p>
                 <div className="admin-stations__coords">
                   <label className="field">
@@ -187,6 +189,7 @@ export default function AdminStations() {
                     <span>
                       <span className="admin-row__name">{station.station_name}</span>{' '}
                       <span className="pill">{TYPE_LABEL[station.station_type] ?? station.station_type}</span>
+                      {added?.station_id === station.station_id && <> <NewBurst /></>}
                     </span>
                     <span className="admin-row__fact">
                       <span className="number admin-stations__free">{station.free_bikes}</span> free {station.free_bikes === 1 ? 'bike' : 'bikes'}

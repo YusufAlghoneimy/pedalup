@@ -2,6 +2,7 @@ import { Link, useLocation } from 'react-router-dom'
 import Ticket from '../components/ticket/Ticket.jsx'
 import './NotFound.css'
 import Annotate from '../components/Annotate.jsx'
+import EmptyScene from '../components/doodle/EmptyScene.jsx'
 
 // A page that does not exist: a ticket for a seat that isn't there
 export default function NotFound() {
@@ -17,6 +18,7 @@ export default function NotFound() {
           </div>
         }
       >
+        <EmptyScene scene="lost" className="not-found__scene" />
         <p className="not-found__code number">404</p>
         <h1>This page isn’t on the map</h1>
         <Link to="/" className="button">Back to the start</Link>

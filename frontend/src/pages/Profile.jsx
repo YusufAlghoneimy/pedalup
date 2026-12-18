@@ -7,12 +7,16 @@ import CountUp from '../components/CountUp.jsx'
 import './Profile.css'
 import SteadyText from '../components/SteadyText.jsx'
 import { toast } from 'sonner'
+import { DrawnTick } from '../components/doodle/Bits.jsx'
+import Icon from '../components/icons/Icon.jsx'
+import Badges from '../components/deco/Badges.jsx'
+import StickyNote from '../components/deco/StickyNote.jsx'
 
 // The three totals from GET /api/users/me/stats
 const STATS = [
-  { key: 'total_km', label: 'Distance ridden', unit: 'km', digits: 1 },
-  { key: 'co2_kg', label: 'CO₂ saved', unit: 'kg', digits: 2 },
-  { key: 'kcal', label: 'Calories burned', unit: 'kcal', digits: 0 },
+  { key: 'total_km', label: 'Distance ridden', unit: 'km', digits: 1, icon: 'route' },
+  { key: 'co2_kg', label: 'CO₂ saved', unit: 'kg', digits: 2, icon: 'leaf' },
+  { key: 'kcal', label: 'Calories burned', unit: 'kcal', digits: 0, icon: 'flame' },
 ]
 
 const formatNumber = (value, digits) =>
@@ -69,8 +73,9 @@ function RiderProfile() {
 
       {statsError && <p role="alert" className="error">{statsError}</p>}
       <div className="profile__stats" aria-busy={!stats && !statsError}>
-        {STATS.map(({ key, label, unit, digits }) => (
+        {STATS.map(({ key, label, unit, digits, icon }) => (
           <section key={key} className="card profile-stat">
+            <Icon name={icon} size={30} className="ride-stat__icon" />
             <h2 className="profile-stat__label">{label}</h2>
             <p className="profile-stat__value">
               <span className="number">{stats ? <CountUp value={stats[key]} digits={digits} /> : '\u00a0'}</span>
@@ -83,13 +88,52 @@ function RiderProfile() {
       <div className="profile__lower">
         {profileError
           ? <p role="alert" className="error">{profileError}</p>
-          : <RiderPass profile={profile} onSaved={setProfile} />}
+          : (
+            <div className="profile__main">
+              <RiderPass profile={profile} onSaved={setProfile} />
+              <StickyNote
+                tilt={-1.5}
+                notes={[
+                  { icon: 'ticket', title: 'Bring a friend', text: 'share your referral code from the rider pass' },
+                  { icon: 'leaf', title: 'Every km counts', text: 'about 120 g of CO₂ stays out of the air' },
+                  { icon: 'flame', title: 'Warm up', text: 'every km you ride burns about 30 kcal' },
+                ]}
+              />
+            </div>
+          )}
         <div className="profile__side">
           <RecentRides rides={rides} />
+          {stats && rides && (
+            <section className="card profile-medals">
+              <h2>Your medals</h2>
+              <Badges badges={medals(stats, rides)} />
+            </section>
+          )}
         </div>
       </div>
     </div>
   )
+}
+
+// Medals earned by riding, worked out from the totals and the ride history
+function medals(stats, rides) {
+  const count = rides.length
+  const km = Number(stats.total_km) || 0
+  const co2 = (Number(stats.co2_kg) || 0)
+  const kcal = Number(stats.kcal) || 0
+  const hour = (r) => new Date(r.start_time).getHours()
+  const places = new Set(rides.flatMap((r) => [r.start_station, r.end_station]).filter(Boolean))
+  const left = (n, unit, digits = 0) => `${n.toFixed(digits)} ${unit} to go`
+  return [
+    { id: 'first', name: 'First ride', mark: '1', won: count >= 1, how: 'take your first ride' },
+    { id: 'five', name: 'Five rides', mark: '5', colour: 'red', won: count >= 5, how: `${5 - count} ${5 - count === 1 ? 'ride' : 'rides'} to go` },
+    { id: 'ten-km', name: '10 km club', mark: '10K', won: km >= 10, how: left(10 - km, 'km', 1) },
+    { id: 'co2', name: 'Clean air', mark: 'CO₂', colour: 'green', won: co2 >= 1, how: left(1 - co2, 'kg CO₂', 2) },
+    { id: 'kcal', name: 'Burner', mark: '500', colour: 'red', won: kcal >= 500, how: left(500 - kcal, 'kcal') },
+    { id: 'early', name: 'Early bird', mark: 'AM', won: rides.some((r) => hour(r) < 9), how: 'ride before 9 am' },
+    { id: 'night', name: 'Night owl', mark: 'PM', colour: 'red', won: rides.some((r) => hour(r) >= 20), how: 'ride after 8 pm' },
+    { id: 'explorer', name: 'Explorer', mark: places.size >= 3 ? '3+' : String(places.size), colour: 'green', won: places.size >= 3, how: `visit ${3 - places.size} more ${3 - places.size === 1 ? 'station' : 'stations'}` },
+  ]
 }
 
 // Beside the rider pass: the last three rides, with a link to the full history
@@ -225,7 +269,7 @@ function RiderPass({ profile, onSaved }) {
             <button type="submit" className="button" disabled={!hasChanges}>
               <SteadyText options={['Save changes', 'Saving…']} show={saving ? 1 : 0} />
             </button>
-            <span className="rider-pass__saved" role="status">{saved ? 'Saved' : ''}</span>
+            <span className="rider-pass__saved" role="status">{saved && <><DrawnTick /> Saved</>}</span>
           </div>
         </fieldset>
       </form>

@@ -10,6 +10,11 @@ import LoadingRows from '../../components/LoadingRows.jsx'
 import Select from '../../components/Select.jsx'
 import SteadyText from '../../components/SteadyText.jsx'
 import { toast } from 'sonner'
+import Icon from '../../components/icons/Icon.jsx'
+import BikeNote from '../../components/deco/BikeNote.jsx'
+import Donut from '../../components/deco/Donut.jsx'
+import { NewBurst } from '../../components/doodle/Bits.jsx'
+import Loading from '../../components/Loading.jsx'
 
 // Manage bikes (US-023, US-026): the fleet with filters, adding a bike to a station,
 // printing its QR code, and moving a bike between free to hire, the workshop and out of service.
@@ -44,6 +49,7 @@ export default function AdminBikes() {
   const { data, error, refresh } = usePolling(loadFleet, 30000)
   const [searchParams] = useSearchParams()
   const [filter, setFilter] = useState('all')
+  const [newId, setNewId] = useState(null) // the bike just added gets a NEW burst
   const [pickedId, setPickedId] = useState(() => Number(searchParams.get('bike')) || null)
   const [note, setNote] = useState('')
 
@@ -64,6 +70,7 @@ export default function AdminBikes() {
   }
 
   async function added(bike) {
+    setNewId(bike.bike_id)
     await refresh()
     setFilter('all')
     setPickedId(bike.bike_id)
@@ -120,8 +127,11 @@ export default function AdminBikes() {
                       onClick={() => pick(bike.bike_id)}
                     >
                       <span className="number admin-row__code">{bikeCode(bike.bike_id)}</span>
-                      <span><span className={statusPill(bike.bike_status)}>{BIKE_STATUS_LABEL[bike.bike_status]}</span></span>
-                      <span className="admin-row__fact">{bikePlace(bike, stationsById)}</span>
+                      <span><span className={statusPill(bike.bike_status)}>{bike.bike_status === 'maintenance' && <Icon name="wrench" size={16} />}{BIKE_STATUS_LABEL[bike.bike_status]}</span></span>
+                      <span className="admin-row__fact admin-bikes__where">
+                        <span>{bikePlace(bike, stationsById)}{bike.bike_id === newId && <> <NewBurst /></>}</span>
+                        <BikeNote status={bike.bike_status} id={bike.bike_id} />
+                      </span>
                     </button>
                   </li>
                 )
@@ -130,6 +140,7 @@ export default function AdminBikes() {
           )}
         </div>
 
+        <div className="admin-bikes__side">
         {picked ? (
           <BikePanel
             key={picked.bike_id}
@@ -142,6 +153,20 @@ export default function AdminBikes() {
         ) : (
           <AddBike stations={stations} onAdded={added} />
         )}
+          <section className="card card--flat admin-panel admin-bikes__fleet">
+            <h2>The fleet</h2>
+            <Donut
+              centre={`${bikes.length} bikes`}
+              onPick={(slice) => setFilter(slice.key)}
+              slices={[
+                { key: 'available', label: 'Free to hire', value: count('available'), colour: 'mustard', icon: 'bike' },
+                { key: 'in_use', label: 'On a ride', value: count('in_use'), colour: 'ink', icon: 'rush' },
+                { key: 'maintenance', label: 'In the workshop', value: count('maintenance'), colour: 'pink', icon: 'wrench' },
+                { key: 'out_of_service', label: 'Out of service', value: count('out_of_service'), colour: 'red', icon: 'moon' },
+              ]}
+            />
+          </section>
+        </div>
       </div>
     </section>
   )
@@ -266,7 +291,7 @@ function BikePanel({ bike, place, note, onChanged, onClose }) {
 function BikeQr({ bikeId, code }) {
   const { data, error } = usePolling(() => client.get(`/bikes/${bikeId}/qr`).then((res) => res.data), 0)
   if (error) return <p role="alert" className="error">{error}</p>
-  if (!data) return <p className="muted">Loading the QR code…</p>
+  if (!data) return <Loading>Loading the QR code…</Loading>
   return (
     <div className="admin-bikes__qr">
       <div className="qr-sheet">

@@ -146,3 +146,17 @@ h1:has(.headline-band) { line-height: 1.18; }
   position: absolute; width: 1px; height: 1px; margin: -1px; padding: 0; overflow: hidden;
   clip: rect(0 0 0 0); white-space: nowrap; border: 0;
 }
+
+/* ---------- Hand-drawn titles ----------
+   Page titles and card titles get a marker stroke under them, drawn by hand (two passes of a
+   pen, a little uneven), stretched to the title's own width. */
+.page h1, .card h2:not([class]) {
+  width: fit-content; max-width: 100%;
+  padding-bottom: 12px;
+  background: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 200 14' preserveAspectRatio='none'%3E%3Cpath d='M3 9 C 40 4, 90 12, 140 7 S 190 5, 197 8' fill='none' stroke='%23e9ac1c' stroke-width='5' stroke-linecap='round'/%3E%3Cpath d='M10 12 C 60 9, 130 13, 186 10' fill='none' stroke='%23e9ac1c' stroke-width='2.4' stroke-linecap='round' opacity='.8'/%3E%3C/svg%3E") no-repeat 0 100% / 100% 12px;
+}
+.page h1 { padding-bottom: 14px; background-size: 100% 14px; }
+
+/* A faint hand-drawn doodle (a looping pen line and two small stars, in mustard) in the
+   bottom corner of a card that has room there: add class card--doodle */
+.card--doodle { background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 160 120'%3E%3Cg fill='none' stroke='%23e9ac1c' stroke-width='3' stroke-linecap='round' stroke-linejoin='round' opacity='.38'%3E%3Cpath d='M18 104 C 40 70, 70 110, 84 84 S 70 52, 96 58 S 128 92, 148 66'/%3E%3Cpath d='M118 22 l4 10 l10 2 l-8 7 l2 10 l-8 -5 l-9 5 l2 -10 l-7 -7 l10 -2 z'/%3E%3Cpath d='M62 34 l2 6 l6 1 l-5 4 l1 6 l-4 -3 l-5 3 l1 -6 l-4 -4 l6 -1 z'/%3E%3C/g%3E%3C/svg%3E"); background-repeat: no-repeat; background-position: right 10px bottom 8px; background-size: 150px auto; }

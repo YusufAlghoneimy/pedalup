@@ -13,8 +13,16 @@
   width: 100%; padding: var(--space-4) var(--space-5);
   font: inherit; font-weight: 800; font-size: var(--text-lg);
   background: transparent; color: var(--color-ink);
-  border: 0; border-bottom: var(--border); outline: none;
+  border: 0; outline: none;
 }
+.jump__top { display: flex; align-items: center; border-bottom: var(--border); }
+.jump__close {
+  flex: none; width: 40px; height: 40px; margin-right: var(--space-3); padding: 4px;
+  background: none; border: 0; border-radius: var(--radius); cursor: pointer; color: var(--color-ink);
+  transition: transform 160ms ease;
+}
+.jump__close:hover { transform: rotate(90deg); }
+.jump__close .doodle { width: 100%; height: 100%; }
 .jump__list { max-height: min(360px, 60vh); overflow-y: auto; padding: var(--space-2); }
 .jump__empty { padding: var(--space-4); font-weight: 700; color: var(--color-muted); }
 .jump__group [cmdk-group-heading] {
@@ -28,4 +36,6 @@
 }
 .jump__item[data-selected='true'] { background: var(--color-ink); color: var(--color-highlight); }
 .jump__meta { font-size: var(--text-md); }
-@media (prefers-reduced-motion: reduce) { .jump { animation: none; } }
+/* motion off (motion/motionPref.js) */
+:root[data-motion="off"] .jump { animation: none; }
+.jump__input:focus, .jump__input:focus-visible { outline: none; box-shadow: none; }

@@ -1,0 +1,24 @@
+/* Hand-drawn icons that move frame by frame (Icon.jsx, kit frames()). */
+.icon { display: inline-flex; flex: none; vertical-align: middle; }
+.icon .doodle { width: 100%; height: 100%; overflow: visible; }
+
+/* Where the icons sit */
+.button .icon { margin-right: 6px; }
+.pill .icon { margin-right: 4px; margin-left: -4px; }
+.pill:has(.icon), .button:has(.icon) { display: inline-flex; align-items: center; }
+.sidebar__icon { margin-right: 2px; }
+.overview-number, .ride-stat, .profile-stat { position: relative; }
+.overview-number__icon, .ride-stat__icon { position: absolute; top: 14px; right: 16px; }
+.ride-meter__label { display: inline-flex; align-items: center; gap: 8px; }
+
+/* "Go" buttons (unlock a bike): three speed lines rush past behind the button when you point at it */
+.button--go { position: relative; overflow: visible; }
+.go-rush {
+  position: absolute; right: calc(100% - 2px); top: 50%; transform: translateY(-50%);
+  opacity: 0; transition: opacity 120ms; pointer-events: none;
+}
+.button--go:hover .go-rush, .button--go:focus-visible .go-rush { opacity: 1; }
+
+.loading-line { display: flex; align-items: center; gap: var(--space-2); }
+.sidebar__label { white-space: nowrap; }
+.pill:has(.icon) { white-space: nowrap; }

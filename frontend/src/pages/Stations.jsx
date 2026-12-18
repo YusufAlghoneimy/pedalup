@@ -140,7 +140,7 @@ function StationRow({ station, selected, most, onPick }) {
       <button type="button" className="station-row__pick" onClick={onPick} aria-pressed={selected} data-sound="none">
         <span className="station-row__top">
           <span className="station-row__name">{station.station_name}</span>
-          {LEVEL_WORD[level] && <span className={`pill${level === 'low' ? ' pill--red' : ''} station-row__level`}>{LEVEL_WORD[level]}</span>}
+          {LEVEL_WORD[level] && <span className={`pill${level === 'low' ? ' pill--red pill--shake' : ''} station-row__level`}>{LEVEL_WORD[level]}</span>}
         </span>
         <span className="station-row__count">
           {most

@@ -9,6 +9,10 @@ import ScanSweep, { SWEEP_MS } from '../components/moments/ScanSweep.jsx'
 import './Unlock.css'
 import SteadyText from '../components/SteadyText.jsx'
 import Annotate from '../components/Annotate.jsx'
+import Icon from '../components/icons/Icon.jsx'
+import StickyNote from '../components/deco/StickyNote.jsx'
+import StepStrip from '../components/deco/StepStrip.jsx'
+import Sprinkles from '../components/deco/Sprinkles.jsx'
 
 // US-006 (scan the bike's QR code to unlock it) and US-007 (type the code when the camera fails).
 // Find the bike by its code, show it on a ticket, then "Unlock bike" starts the ride and
@@ -24,6 +28,25 @@ const STATUS_PHRASE = {
   maintenance: 'in the workshop',
   out_of_service: 'out of service',
 }
+
+// The notes and the strip that fill the page around the scanner and the ticket
+const RIDE_STEPS = [
+  { icon: 'lock', title: 'Unlock', text: 'scan the QR on the bike, or type its code' },
+  { icon: 'bike', title: 'Ride', text: 'anywhere on campus, as long as you like' },
+  { icon: 'pin', title: 'Drop it', text: 'at any station with a free dock' },
+  { icon: 'receipt', title: 'Receipt', text: 'your time, km, CO₂ and calories' },
+]
+const RIDE_TIPS = [
+  { icon: 'bell', title: 'Ring the bell', text: 'give it a ring before you set off' },
+  { icon: 'heart', title: 'Ride kind', text: 'people walking on campus go first' },
+  { icon: 'sun', title: 'Stay seen', text: 'keep to the bike lane, in the light' },
+  { icon: 'route', title: 'Any station', text: 'drop it wherever there is a free dock' },
+]
+const CHECKS = [
+  { icon: 'wrench', title: 'Squeeze the brakes', text: 'both should bite before the handle hits the bar' },
+  { icon: 'bike', title: 'Spin the wheels', text: 'they should turn freely, tyres firm' },
+  { icon: 'look', title: 'Something wrong?', text: 'pick another bike and report this one' },
+]
 
 export default function Unlock() {
   const { user } = useAuth()
@@ -132,12 +155,13 @@ function RiderUnlock() {
         {wanted ? <>Unlock <span className="headline-band">{wanted}</span></> : 'Unlock a bike'}
       </h1>
 
+      <div className="unlock__layout">
       <div className="unlock__ways">
         <Scanner onCode={findBike} disabled={finding} />
 
         <div className="unlock__side">
         <form
-          className="card unlock-way unlock-type"
+          className="card card--doodle unlock-way unlock-type"
           onSubmit={(event) => {
             event.preventDefault()
             findBike(code)
@@ -164,6 +188,12 @@ function RiderUnlock() {
         {!wanted && <FreeNow onPick={findBike} disabled={finding} />}
         </div>
       </div>
+      <aside className="unlock__aside">
+        <StickyNote notes={RIDE_TIPS} tilt={2} />
+        <StickyNote notes={CHECKS} tone="paper" tilt={-2} />
+      </aside>
+      </div>
+      <StepStrip title="How a ride goes" steps={RIDE_STEPS} />
 
       {findError && <p role="alert" className="error">{findError}</p>}
       {wrongBike && (
@@ -384,6 +414,8 @@ function ConfirmBike({ bike, stationName, onBack, onUnlocked }) {
         {free ? <>Ready to unlock <span className="headline-band">{code}</span></> : `${code} can’t be unlocked`}
       </h1>
 
+      <div className="unlock__layout unlock__layout--ticket">
+      <div className="unlock__main">
       <Ticket
         className="unlock-ticket"
         stub={
@@ -400,6 +432,12 @@ function ConfirmBike({ bike, stationName, onBack, onUnlocked }) {
           <div><dt>Status</dt><dd>{free ? <Annotate type="underline" color="--color-highlight" strokeWidth={3} padding={1}>Free to hire</Annotate> : `It’s ${STATUS_PHRASE[bike.bike_status] ?? bike.bike_status}`}</dd></div>
         </dl>
         {unlocked && <Punch buzz />}
+        <Sprinkles items={[
+          { name: 'star', top: 18, right: 26, size: 34 },
+          { name: 'sparkle', top: 62, right: 84, size: 22 },
+          { name: 'heart', top: 104, right: 30, size: 30 },
+        ]} />
+        <span className="unlock-ticket__hello" aria-hidden="true">{free ? 'have a nice ride!' : 'sorry, not this one'}</span>
       </Ticket>
 
       {error && (
@@ -410,8 +448,8 @@ function ConfirmBike({ bike, stationName, onBack, onUnlocked }) {
 
       <div className="unlock__actions">
         {free && (
-          <button type="button" className="button unlock__go" onClick={unlock} disabled={busy} data-sound="none">
-            <SteadyText options={['Unlock bike', 'Unlocking…', 'Unlocked']} show={unlocked ? 2 : busy ? 1 : 0} />
+          <button type="button" className="button button--go unlock__go" onClick={unlock} disabled={busy} data-sound="none">
+            <Icon name="rush" size={34} className="go-rush" /><Icon name="lock" size={20} light /> <SteadyText options={['Unlock bike', 'Unlocking…', 'Unlocked']} show={unlocked ? 2 : busy ? 1 : 0} />
           </button>
         )}
         {!unlocked && (
@@ -420,6 +458,13 @@ function ConfirmBike({ bike, stationName, onBack, onUnlocked }) {
           </button>
         )}
       </div>
+      </div>
+      <aside className="unlock__aside">
+        <StickyNote notes={CHECKS} tone="paper" tilt={-2} />
+        <StickyNote notes={RIDE_TIPS} tilt={2} />
+      </aside>
+      </div>
+      <StepStrip title="How a ride goes" steps={RIDE_STEPS} />
     </section>
   )
 }

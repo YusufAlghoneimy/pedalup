@@ -19,13 +19,14 @@
   overflow: hidden;
 }
 .bike-row {
-  display: grid; grid-template-columns: 6rem 10rem minmax(0, 1fr) auto; align-items: center; gap: var(--space-4);
+  display: grid; grid-template-columns: 6rem 12.5rem minmax(0, 1fr) auto; align-items: center; gap: var(--space-4);
   min-height: 64px; padding: var(--space-3) var(--space-5);
 }
 .bike-row + .bike-row { border-top: 2px solid var(--color-line); }
 .bike-row__code { font-size: 2rem; line-height: 1; }
 .bike-row__status { justify-self: start; }
-.bike-row__where { font-weight: 700; overflow-wrap: anywhere; }
+.bike-row__where { font-weight: 700; overflow-wrap: anywhere; display: flex; align-items: center; justify-content: space-between; gap: var(--space-4); }
+@media (max-width: 1100px) { .bike-row__where .row-note { display: none; } }
 .bike-row--maintenance .bike-row__code,
 .bike-row--out_of_service .bike-row__code { color: var(--color-muted); }
 .bike-row__unlock { justify-self: end; }
@@ -40,3 +41,18 @@
   .bike-row__where { grid-column: 2; font-size: var(--text-sm); }
   .bike-row__unlock { grid-column: 3; grid-row: 1 / span 2; }
 }
+.bikes__empty { padding: var(--space-5) 0; text-align: center; }
+
+/* The tally beside the filters: moving icons with counts, press one to filter */
+.bikes__tally { margin: 0 0 0 auto; padding: 0; list-style: none; display: flex; gap: var(--space-2); align-self: center; }
+.bikes__tally-item {
+  display: grid; grid-template-columns: auto auto; grid-template-rows: auto auto; column-gap: 8px; align-items: center;
+  padding: 6px 12px 6px 8px; background: none; border: 2px solid transparent; border-radius: 14px; font: inherit; color: inherit; cursor: pointer;
+  transition: background 160ms, border-color 160ms, transform 160ms;
+}
+.bikes__tally-item .icon { grid-row: span 2; }
+.bikes__tally-item:hover { background: var(--color-highlight-soft); transform: rotate(-1.5deg); }
+.bikes__tally-item--on { border-color: var(--color-ink); background: var(--color-highlight-soft); }
+.bikes__tally-count { font-size: 1.7rem; line-height: 1; }
+.bikes__tally-word { font-family: Kalam, cursive; font-weight: 700; font-size: 0.98rem; line-height: 1.1; color: #6b5a48; white-space: nowrap; }
+@media (max-width: 1350px) { .bikes__tally { margin-left: 0; flex-wrap: wrap; } }

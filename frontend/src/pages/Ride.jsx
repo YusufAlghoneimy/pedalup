@@ -1,16 +1,22 @@
-import { useCallback, useEffect, useMemo, useState } from 'react'
+import { useCallback, useEffect, useMemo, useRef, useState } from 'react'
 import { Link } from 'react-router-dom'
 import client, { errorMessage } from '../api/client.js'
 import { useAuth } from '../context/AuthContext.jsx'
 import usePolling from '../hooks/usePolling.js'
 import CampusMap from '../components/map/CampusMap.jsx'
+import { CompassAndScale } from '../components/map/MapExtras.jsx'
+import { createRideSketch, kalamReady } from '../components/map/rideSketch.js'
 import MapBar from '../components/map/MapBar.jsx'
 import { bikeCode, toLngLat } from '../components/map/campus.js'
 import Receipt from '../components/moments/Receipt.jsx'
+import TripSketch from '../components/TripSketch.jsx'
 import { ticketDate } from '../components/ticket/ticketDate.js'
 import CountUp from '../components/CountUp.jsx'
 import './Ride.css'
 import Annotate from '../components/Annotate.jsx'
+import Icon from '../components/icons/Icon.jsx'
+import Loading from '../components/Loading.jsx'
+import useFitToScreen from '../hooks/useFitToScreen.js'
 
 // US-008 (track my ride) and US-011 (end the ride and see the summary).
 // Riders see their ride that is still going: a running meter, the bike moving on the
@@ -72,7 +78,7 @@ function RiderRide() {
     return (
       <section className="ride" aria-busy="true">
         <h1>Your ride</h1>
-        <p className="muted">Loading your ride…</p>
+        <Loading>Loading your ride…</Loading>
       </section>
     )
   }
@@ -128,8 +134,8 @@ function NotRiding() {
                   <span className="idle-station__count number">{station.free_bikes}</span>
                   <span className="idle-station__name">{station.station_name}</span>
                 </button>
-                <Link className="button button--small" to={`/bikes?station=${station.station_id}&status=available`}>
-                  Unlock here
+                <Link className="button button--small button--go" to={`/bikes?station=${station.station_id}&status=available`}>
+                  <Icon name="rush" size={30} className="go-rush" /><Icon name="lock" size={18} light /> Unlock here
                 </Link>
               </li>
             ))}
@@ -179,6 +185,7 @@ function ActiveRide({ ride, onEnded }) {
     if (here) addToTrack(trackKey, here)
   }, [here, trackKey])
 
+  const [map, setMap] = useState(null) // the map, once it is ready (for the drawings on it)
   const [picked, setPicked] = useState(null)
   const [ending, setEnding] = useState(false)
   const [endError, setEndError] = useState('')
@@ -228,7 +235,38 @@ function ActiveRide({ ride, onEnded }) {
 
   const noFreeDock = stations.length > 0 && !stations.some(hasFreeDock)
   // The closest station with a free dock gets a hand-drawn underline
-  const nearestId = here ? byDistance.find(({ station }) => hasFreeDock(station))?.station.station_id : null
+  const nearestRow = here ? byDistance.find(({ station }) => hasFreeDock(station)) : null
+  const nearestId = nearestRow?.station.station_id ?? null
+
+  // The hand-drawn route on the map: from the start station through your GPS points to now
+  const startStation = stations.find((s) => s.station_id === ride.start_station_id)
+  const startAt = startStation ? toLngLat(startStation) : null
+  const destKey = returnStation ? `${Number(returnStation.longitude)},${Number(returnStation.latitude)}|${returnStation.station_name}` : ''
+  useRideSketch(map, { start: startAt, startTime: ride.start_time, here, trackKey, destKey })
+
+  // Picking a station to return to: show your bike and that station together
+  const pickedKey = pickedStation ? `${Number(pickedStation.longitude)},${Number(pickedStation.latitude)}` : ''
+  useEffect(() => {
+    if (!map || !pickedKey || !here) return
+    const [lng, lat] = pickedKey.split(',').map(Number)
+    const w = map.getContainer().clientWidth
+    const pad = Math.round(Math.min(120, w * 0.16))
+    map.fitBounds([[Math.min(lng, here[0]), Math.min(lat, here[1])], [Math.max(lng, here[0]), Math.max(lat, here[1])]], { padding: { top: pad + 40, bottom: pad + 40, left: pad + 60, right: pad + 60 }, maxZoom: 16, duration: 700 })
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, [map, pickedKey])
+
+  // Frame the start station and your bike together: at first, and again whenever the bike
+  // rides out of view (so panning around yourself is not undone every 5 seconds)
+  const framedRef = useRef(false)
+  useEffect(() => {
+    if (!map || !startAt || !here) return
+    if (framedRef.current && map.getBounds().contains(here)) return
+    framedRef.current = true
+    const w = map.getContainer().clientWidth
+    const pad = Math.round(Math.min(110, w * 0.16))
+    const box = [[Math.min(startAt[0], here[0]), Math.min(startAt[1], here[1])], [Math.max(startAt[0], here[0]), Math.max(startAt[1], here[1])]]
+    map.fitBounds(box, { padding: { top: pad + 40, bottom: pad + 30, left: pad + 60, right: pad + 60 }, maxZoom: 16, duration: 700 })
+  }, [map, startAt, here])
 
   return (
     <div className="ride screen">
@@ -243,11 +281,12 @@ function ActiveRide({ ride, onEnded }) {
             bikes={bikes}
             selected={selected}
             onSelect={onSelect}
-            focus={here}
-            focusZoom={16.4}
             height="560px"
             className="ride__campus-map"
-          />
+            onReady={setMap}
+          >
+            <CompassAndScale map={map} />
+          </CampusMap>
         </div>
 
         <aside className="ride__panel split__side">
@@ -256,7 +295,7 @@ function ActiveRide({ ride, onEnded }) {
           <form className="card ride-return" onSubmit={handleEnd}>
             <h2>Return to</h2>
             {stationsFeed.error && <p role="alert" className="error">{stationsFeed.error}</p>}
-            {!stationsFeed.data && !stationsFeed.error && <p className="muted">Loading stations…</p>}
+            {!stationsFeed.data && !stationsFeed.error && <Loading>Loading stations…</Loading>}
             {stationsFeed.data && stations.length === 0 && <p>No stations to return to yet.</p>}
             {noFreeDock && <p>Every station is full right now.</p>}
 
@@ -307,6 +346,56 @@ function ActiveRide({ ride, onEnded }) {
   )
 }
 
+// Draws the route, circles and notes onto the map (rideSketch.js) and keeps them in step
+// with the bike. After a zoom or turn the notes are laid out again for the new view.
+function useRideSketch(map, { start, startTime, here, trackKey, destKey }) {
+  const sketchRef = useRef(null)
+  const [sketchReady, setSketchReady] = useState(false)
+  const startKey = start?.join(',') ?? ''
+  const hereKey = here?.join(',') ?? ''
+  useEffect(() => {
+    if (!map) return undefined
+    let sketch = null
+    let alive = true
+    kalamReady().then(() => {
+      if (!alive) return
+      sketch = createRideSketch(map)
+      sketchRef.current = sketch
+      setSketchReady(true)
+    })
+    return () => {
+      alive = false
+      sketch?.remove()
+      sketchRef.current = null
+      setSketchReady(false)
+    }
+  }, [map])
+  useEffect(() => {
+    const sketch = sketchRef.current
+    if (!map || !sketch) return undefined
+    const draw = () => {
+      const track = readTrack(trackKey)
+      sketch.update({
+        start: startKey ? startKey.split(',').map(Number) : null,
+        here: hereKey ? hereKey.split(',').map(Number) : null,
+        startTime,
+        points: track.points,
+        km: track.metres / 1000,
+        dest: destKey ? { at: destKey.split('|')[0].split(',').map(Number), name: destKey.split('|')[1] } : null,
+      })
+    }
+    draw()
+    map.on('zoomend', draw)
+    map.on('rotateend', draw)
+    map.on('pitchend', draw)
+    return () => {
+      map.off('zoomend', draw)
+      map.off('rotateend', draw)
+      map.off('pitchend', draw)
+    }
+  }, [map, sketchReady, startKey, hereKey, startTime, trackKey, destKey])
+}
+
 // The ride meter: time since the ride started, counted on screen once a second (no API calls).
 // It is its own component, so the ticking only redraws the meter, not the map.
 function RideMeter({ startTime, startStation }) {
@@ -323,7 +412,7 @@ function RideMeter({ startTime, startStation }) {
 
   return (
     <section className="ride-meter" aria-label="Ride time">
-      <h2 className="ride-meter__label">Ride time</h2>
+      <h2 className="ride-meter__label"><Icon name="watch" size={26} light /> Ride time</h2>
       <p className="ride-meter__time number" role="timer">{formatClock(seconds)}</p>
       <p className="ride-meter__from">From {startStation} at {time}</p>
     </section>
@@ -332,35 +421,46 @@ function RideMeter({ startTime, startStation }) {
 
 // ---------- After the ride ----------
 
+// Room kept free under the summary: the page's own bottom padding and a little more
+const summaryMargin = () => (parseFloat(getComputedStyle(document.querySelector('.page') ?? document.body).paddingBottom) || 0) + 16
+
 function RideSummary({ summary }) {
+  const receiptRef = useRef(null)
+  // On a laptop the whole summary fits the window at the browser's normal zoom
+  const summaryRef = useRef(null)
+  useFitToScreen(summaryRef, { media: '(min-width: 901px)', margin: summaryMargin })
   const co2 = Number(summary.co2_saved_g) || 0
   const co2InKg = co2 >= 1000 // show grams as kg from 1000 g
 
   const stats = [
-    { label: 'Ride time', value: summary.duration_minutes, digits: 0, unit: 'min' },
-    { label: 'Distance', value: summary.distance_km, digits: 2, unit: 'km' },
-    { label: 'CO₂ saved', value: co2InKg ? co2 / 1000 : co2, digits: co2InKg ? 2 : 0, unit: co2InKg ? 'kg' : 'g' },
-    { label: 'Calories', value: summary.calories_burned, digits: 0, unit: 'kcal' },
+    { label: 'Ride time', value: summary.duration_minutes, digits: 0, unit: 'min', icon: 'watch' },
+    { label: 'Distance', value: summary.distance_km, digits: 2, unit: 'km', icon: 'route' },
+    { label: 'CO₂ saved', value: co2InKg ? co2 / 1000 : co2, digits: co2InKg ? 2 : 0, unit: co2InKg ? 'kg' : 'g', icon: 'leaf' },
+    { label: 'Calories', value: summary.calories_burned, digits: 0, unit: 'kcal', icon: 'flame' },
   ]
   const clock = (value) => new Date(value).toLocaleTimeString([], { hour: '2-digit', minute: '2-digit' })
 
   return (
-    <div className="ride ride-summary">
+    <div className="ride ride-summary" ref={summaryRef}>
       <h1>Bike returned to <span className="headline-band">{summary.end_station}</span></h1>
 
       <div className="ride-summary__stats">
-        {stats.map(({ label, value, digits, unit }) => (
+        {stats.map(({ label, value, digits, unit, icon }) => (
           <section key={label} className="card ride-stat">
+            <Icon name={icon} size={30} className="ride-stat__icon" />
             <h2 className="ride-stat__label">{label}</h2>
             <p className="ride-stat__value">
-              <span className="number"><CountUp value={value} digits={digits} /></span>
+              <span className="number"><CountUp value={value} digits={digits} sparks /></span>
               <span className="ride-stat__unit">{unit}</span>
             </p>
           </section>
         ))}
       </div>
 
-      {/* The receipt prints out and is torn off: the moment that ends a ride */}
+      {/* The receipt prints out and is torn off: the moment that ends a ride. Next to it,
+          the trip drawn by hand. */}
+      <div className="ride-summary__paper">
+      <div ref={receiptRef} className="ride-summary__receipt">
       <Receipt
         title="PedalUp ride"
         lines={[
@@ -371,10 +471,14 @@ function RideSummary({ summary }) {
         ]}
         total={{ label: 'Returned', value: ticketDate(new Date(summary.end_time)) }}
         footer="Thanks for riding"
+        code={`PU-${String(summary.session_id ?? summary.bike_id).padStart(6, '0')}`}
       />
-
-      <div>
+      <div className="ride-summary__actions">
         <Link to="/stations" className="button">Back to stations</Link>
+        <Link to="/history" className="button button--ghost">All my rides</Link>
+      </div>
+      </div>
+      <TripSketch summary={summary} receiptRef={receiptRef} />
       </div>
     </div>
   )
@@ -397,17 +501,19 @@ function formatDistance(metres) {
   return `${(metres / 1000).toFixed(1)} km`
 }
 
-// The ride's track in this browser tab: { metres, last: [lng, lat] }.
-// sessionStorage keeps it through a reload of the page.
+// The ride's track in this browser tab: { metres, last: [lng, lat], points: [{ at, t }] }.
+// points are the bike's GPS spots with the time it was there (the hand-drawn route on the
+// map follows them). sessionStorage keeps the track through a reload of the page.
 function readTrack(key) {
   try {
     const saved = JSON.parse(sessionStorage.getItem(key))
-    if (saved && Number.isFinite(saved.metres)) return saved
+    if (saved && Number.isFinite(saved.metres)) return { points: [], ...saved }
   } catch {
     // a broken value counts as no track
   }
-  return { metres: 0, last: null }
+  return { metres: 0, last: null, points: [] }
 }
+const MAX_POINTS = 300
 
 // GPS wobbles a few metres even when the bike stands still, so steps under 10 m are not counted
 const MIN_STEP_METRES = 10
@@ -420,6 +526,7 @@ function addToTrack(key, point) {
     track.metres += step
   }
   track.last = point
+  track.points = [...track.points, { at: point, t: Date.now() }].slice(-MAX_POINTS)
   sessionStorage.setItem(key, JSON.stringify(track))
 }
 

@@ -1,5 +1,6 @@
 // Catches the browser's install offer before anything else runs (Task 8, PWA)
 import './pwa/installPrompt.js'
+import './motion/motionPref.js' // sets html[data-motion] before anything draws
 import { StrictMode } from 'react'
 import { createRoot } from 'react-dom/client'
 import { BrowserRouter } from 'react-router-dom'
