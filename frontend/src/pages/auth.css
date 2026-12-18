@@ -5,7 +5,7 @@
 .auth-ticket fieldset { border: 0; margin: 0; padding: 0; min-width: 0; display: contents; }
 
 .auth-switch { max-width: 440px; margin: var(--space-5) auto 0; text-align: center; }
-.auth-sound { display: flex; justify-content: center; margin-top: var(--space-3); }
+.auth-sound { display: flex; justify-content: center; gap: var(--space-2); margin-top: var(--space-3); }
 
 /* Password box with its Show/Hide button */
 .password-field { display: flex; gap: var(--space-2); align-items: stretch; }

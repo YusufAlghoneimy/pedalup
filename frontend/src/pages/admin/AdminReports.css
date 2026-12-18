@@ -1,0 +1,14 @@
+/* Admin damage reports. Token variables only. */
+.admin-reports__row { grid-template-columns: 10rem minmax(0, 1fr) 14rem; align-items: start; }
+.admin-reports__ref { display: flex; flex-direction: column; align-items: flex-start; gap: var(--space-2); }
+.admin-reports__number { font-size: var(--text-lg); line-height: 1; }
+.admin-reports__body { display: flex; flex-direction: column; gap: var(--space-1); min-width: 0; }
+.admin-reports__body a { color: inherit; }
+.admin-reports__text { overflow-wrap: anywhere; }
+.admin-reports__meta { font-size: var(--text-sm); text-align: right; overflow-wrap: anywhere; }
+
+@media (max-width: 720px) {
+  .admin-reports__row { grid-template-columns: minmax(0, 1fr); gap: var(--space-2); }
+  .admin-reports__ref { flex-direction: row; align-items: center; }
+  .admin-reports__meta { text-align: left; }
+}

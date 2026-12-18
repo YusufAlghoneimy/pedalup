@@ -65,6 +65,18 @@ async function endRide(sessionId, riderId, { end_station_id, distance_km } = {})
   }
 }
 
+// GET /api/rentals/active: the rider's ride that is still going, or null when there is none
+async function active(riderId) {
+  const { rows } = await pool.query(
+    `SELECT s.session_id, s.bike_id, s.start_station_id, st.station_name AS start_station, s.start_time
+     FROM sessions s
+     JOIN stations st ON st.station_id = s.start_station_id
+     WHERE s.rider_id = $1 AND s.session_status = 'active'
+     ORDER BY s.start_time DESC
+     LIMIT 1`, [riderId]);
+  return rows[0] || null;
+}
+
 // GET /api/rentals/history: the rider's own rides, newest first
 async function history(riderId) {
   const { rows } = await pool.query(
@@ -81,4 +93,4 @@ async function history(riderId) {
   return rows;
 }
 
-module.exports = { endRide, history };
+module.exports = { endRide, active, history };

@@ -1,3 +1,5 @@
+// Catches the browser's install offer before anything else runs (Task 8, PWA)
+import './pwa/installPrompt.js'
 import { StrictMode } from 'react'
 import { createRoot } from 'react-dom/client'
 import { BrowserRouter } from 'react-router-dom'
@@ -12,6 +14,8 @@ import 'maplibre-gl/dist/maplibre-gl.css'
 import './styles/tokens.css'
 import './styles/base.css'
 import './styles/layout.css'
+import './motion/pageEnter.css'
+import './components/InstallButton.css'
 
 // The click, stamp and slide sounds (riders can switch them off in the sidebar)
 loadSounds()

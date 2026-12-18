@@ -86,7 +86,7 @@ pedalup/
 
 ### How to Run
 
-1. **Database.** Create an empty PostgreSQL database named `smart_bike_rental` in pgAdmin and run the scripts in [`schema/`](schema) in order, `01` to `05`. The last script adds the test admin `admin@giu-uni.de` with the password `Admin12345`.
+1. **Database.** Create an empty PostgreSQL database named `smart_bike_rental` in pgAdmin and run the scripts in [`schema/`](schema) in order, `01` to `07`. Script `05` adds the test admin `admin@giu-uni.de` with the password `Admin12345`, `06` gives the seeded rides their distance, CO2 and calories, and `07` puts the stations at their real places (Campus, Dorms by the park, Monorail Station by the highway).
 2. **Install.** Run `npm install` in the repository folder.
 3. **Configure.** Copy `.env.example` to `.env` and put your PostgreSQL password into `DATABASE_URL`.
 4. **Start.** Run `npm run dev`. The terminal prints `Database connected successfully.` and `Server listening on port 3000`, and `http://localhost:3000/api/health` answers.
@@ -136,7 +136,9 @@ The rider app and the admin dashboard are one React app, built with Vite, in [`f
 3. **Configure.** Copy `frontend/.env.example` to `frontend/.env`. It points the app at `http://localhost:3000/api`.
 4. **Start.** Run `npm run dev` inside `frontend` and open `http://localhost:5173`. Log in with the test admin `admin@giu-uni.de` / `Admin12345`, or register a rider.
 
-**Deployed app:** link added after deployment.
+**Deployed app:** link added after deployment (see [Deployment](#deployment)).
+
+**Tests.** Run `npm test` inside `frontend`. The tests (Vitest and Testing Library, in `src/test/`) check the API client, the login state and page guards, the sidebar for each role, the offline banner, the install button and the small helpers.
 
 ### How the App Is Organised
 
@@ -146,10 +148,17 @@ The rider app and the admin dashboard are one React app, built with Vite, in [`f
 | Login state | `src/context/AuthContext.jsx` | Keeps the logged-in user (id and role from the token, plus the e-mail for the sidebar) with `login()` and `logout()`. An expired token counts as logged out. |
 | Route guard | `src/components/ProtectedRoute.jsx` | Without a login it opens the login page. A rider who opens an admin page is sent to the stations page. |
 | App shell | `src/components/Sidebar.jsx`, `src/styles/layout.css` | The red sidebar with the pages of the user's role, the user's e-mail and Log out. On phones it becomes a top bar with a Menu button. |
-| Campus map | `src/components/map/` | One 3D map of the real GIU campus for every page that needs one (MapLibre with free OpenFreeMap tiles, no API key). Station pins show free bikes and bike pins show each loose bike's status. `MapBar` is the dark bar above a map. |
+| Moments | `src/components/moments/` | Short moments after a rider's own action, each with one recorded sound: a ticket punch on Unlock, the ride receipt printing and being torn off, and a red scanner line when a QR code is read (the rubber stamp stays on Login, Register and Report). Sound credits: `frontend/public/sounds/CREDITS.md`. |
+| Map pages fit the screen | `src/styles/layout.css` (`.screen`, `.split`) | On a laptop, pages with a map are exactly the window's height: the map stays in view and only the list beside it scrolls. |
+| Login artwork | `src/components/AuthArt.jsx` | Hand-drawn art beside the Login and Register ticket on wide screens: a bike on the left, our three stations on a route that climbs on the right. It draws itself in once. |
+| Small helpers | `Toasts.jsx`, `Annotate.jsx`, `Sketch.jsx`, `CommandMenu.jsx`, `SteadyText.jsx`, `src/motion/rows.js` | Note slips after an action (Sonner), hand-drawn circles, underlines and cross-outs (Rough Notation), hand-drawn chart bars and arrows (Rough.js), Ctrl + K to jump to a page or station (cmdk), labels that change wording without changing size, and list rows that glide when a filter changes (Motion). All MIT. |
+| Dropdowns | `src/components/Select.jsx` | Our dropdown, built on Radix Select (MIT): opens with the picked option on top of the button, like a Mac menu, and works with the keyboard and screen readers. |
+| Campus map | `src/components/map/` | One map of the real GIU campus for every page that needs one (MapLibre with free OpenFreeMap street data, no API key), drawn in our own printed-poster style: paper and ink, mustard main roads, thin ink lanes and crisp building outlines (`mapStyle.js`, pins drawn in `mapArt.js`). The map turns and tilts; tilted, the buildings stand up in 3D and the station tokens stand on stems like real pins. The map draws the pins itself, so they move smoothly and station names step aside instead of covering other pins. Station tokens show free bikes, bike tags show each loose bike's status, Tilt leans the map into 3D and Campus brings back the flat view of every pin. `MapBar` is the dark bar above a map. |
 | Live data | `src/hooks/usePolling.js` | Loads data, then loads it again every 30 seconds while the page is open, so the map and the lists stay current. |
 | Design tokens | `src/styles/tokens.css` | Every colour, font, border, shadow and size in one file, used by all pages. |
 | Fonts | `src/main.jsx` | Bowlby One (headings), Anybody (numbers) and Chivo (text), bundled with `@fontsource` so the installed app works offline. |
+| PWA | `vite.config.js`, `public/offline.html`, `public/icons/` | `vite-plugin-pwa` writes the manifest and the service worker. The service worker saves the app files on install, keeps the last answer of the stations, bikes, profile and history calls for offline viewing (NetworkFirst), keeps map tiles (StaleWhileRevalidate), and never saves POST, PATCH or DELETE requests. |
+| Offline and install | `src/components/OfflineBanner.jsx`, `src/components/InstallButton.jsx`, `src/pwa/installPrompt.js` | The banner "You are offline. Showing saved data." shows while there is no connection. The Install app button (sidebar footer, and under the Login and Register tickets) shows when the browser says the app can be installed; the browser's offer is caught as soon as the page loads, so it is never missed. |
 
 ### Pages and User Stories
 
@@ -169,3 +178,30 @@ The rider app and the admin dashboard are one React app, built with Vite, in [`f
 | Admin: reports | `/admin/reports` | `GET /api/reports` | admin | US-027 |
 | Admin: statistics | `/admin/stats` | `GET /api/admin/stats` | admin | US-025, US-026 |
 | Offline page | `/offline.html` | none | public | |
+
+### Install and Offline (PWA)
+
+The service worker only runs in a build, not in `npm run dev`:
+
+1. Inside `frontend`, run `npm run build`, then `npm run preview`, and open `http://localhost:4173`.
+2. In Chrome DevTools, open **Application**: **Manifest** shows the name, icons and "installable"; **Service workers** shows `sw.js` as activated.
+3. Open the stations page once, then tick **Offline** in DevTools (Network tab) and reload. The app and the saved stations still show, with the offline banner. Unlocking says that it needs the internet.
+
+| Feature | Online | Offline |
+|---|:-:|:-:|
+| Open the app | yes | yes (saved app files) |
+| Stations, bikes, profile, history | yes | last saved copy |
+| Login, register | yes | no |
+| Unlock, end ride, report, admin changes | yes | no (never cached) |
+
+### Deployment
+
+The app is deployed on [Render](https://render.com) with HTTPS, from [`render.yaml`](render.yaml): a PostgreSQL database, the API and the React app as a static site.
+
+1. In Render, choose **New > Blueprint**, connect this GitHub repository and pick the `main` branch. Render reads `render.yaml`.
+2. Render asks for two values. `VITE_API_URL`: the API address plus `/api`, for example `https://pedalup-api.onrender.com/api`. `CORS_ORIGIN`: the app address, for example `https://pedalup-app.onrender.com`. Both addresses are shown on Render once the services exist; if they differ from these examples, change the two values under **Environment** and redeploy.
+3. Fill the new database once from your laptop: copy the database's **External Database URL** from Render, then in the repository folder run `$env:DATABASE_URL="<that URL>"; npm run db:setup` (PowerShell). It runs `schema/01` to `07` and refuses to run twice.
+4. Open the app's `https://` address on a phone and choose **Install app** (Android) or **Share > Add to Home Screen** (iPhone).
+
+On the free plan the API sleeps after 15 minutes without visits, so the first request after a pause takes about a minute.
+

@@ -2056,6 +2056,77 @@
 			"name": "Rentals",
 			"item": [
 				{
+					"name": "Active ride - during the ride",
+					"event": [
+						{
+							"listen": "test",
+							"script": {
+								"type": "text/javascript",
+								"exec": [
+									"pm.test('Status is 200', () => pm.response.to.have.status(200));",
+									"pm.test('It is the ride that was just started', () => { const r = pm.response.json(); pm.expect(r.session_id).to.eql(Number(pm.collectionVariables.get('rentalId'))); pm.expect(r.bike_id).to.eql(Number(pm.collectionVariables.get('bikeId'))); });",
+									"pm.test('It has the start station and time', () => { const r = pm.response.json(); pm.expect(r.start_station).to.be.a('string'); pm.expect(r.start_station_id).to.be.a('number'); pm.expect(r.start_time).to.be.a('string'); });"
+								]
+							}
+						}
+					],
+					"request": {
+						"method": "GET",
+						"header": [],
+						"url": {
+							"raw": "{{baseUrl}}/rentals/active",
+							"host": [
+								"{{baseUrl}}"
+							],
+							"path": [
+								"rentals",
+								"active"
+							]
+						},
+						"auth": {
+							"type": "bearer",
+							"bearer": [
+								{
+									"key": "token",
+									"value": "{{riderToken}}",
+									"type": "string"
+								}
+							]
+						}
+					}
+				},
+				{
+					"name": "Active ride - no token",
+					"event": [
+						{
+							"listen": "test",
+							"script": {
+								"type": "text/javascript",
+								"exec": [
+									"pm.test('Status is 401', () => pm.response.to.have.status(401));"
+								]
+							}
+						}
+					],
+					"request": {
+						"method": "GET",
+						"header": [],
+						"url": {
+							"raw": "{{baseUrl}}/rentals/active",
+							"host": [
+								"{{baseUrl}}"
+							],
+							"path": [
+								"rentals",
+								"active"
+							]
+						},
+						"auth": {
+							"type": "noauth"
+						}
+					}
+				},
+				{
 					"name": "Get Stations - pick a return station",
 					"event": [
 						{
@@ -2200,6 +2271,45 @@
 									"language": "json"
 								}
 							}
+						}
+					}
+				},
+				{
+					"name": "Active ride - after the ride",
+					"event": [
+						{
+							"listen": "test",
+							"script": {
+								"type": "text/javascript",
+								"exec": [
+									"pm.test('Status is 200', () => pm.response.to.have.status(200));",
+									"pm.test('No ride is going', () => pm.expect(pm.response.json()).to.eql(null));"
+								]
+							}
+						}
+					],
+					"request": {
+						"method": "GET",
+						"header": [],
+						"url": {
+							"raw": "{{baseUrl}}/rentals/active",
+							"host": [
+								"{{baseUrl}}"
+							],
+							"path": [
+								"rentals",
+								"active"
+							]
+						},
+						"auth": {
+							"type": "bearer",
+							"bearer": [
+								{
+									"key": "token",
+									"value": "{{riderToken}}",
+									"type": "string"
+								}
+							]
 						}
 					}
 				},
@@ -2663,7 +2773,8 @@
 								"type": "text/javascript",
 								"exec": [
 									"pm.test('Admin can access stats', () => pm.response.to.have.status(200));",
-									"pm.test('Has the fleet summary', () => pm.expect(pm.response.json()).to.include.all.keys('bikes', 'stations', 'rides', 'complaints', 'revenue_total', 'riders'));"
+									"pm.test('Has the fleet summary', () => pm.expect(pm.response.json()).to.include.all.keys('bikes', 'stations', 'rides', 'complaints', 'revenue_total', 'riders'));",
+									"pm.test('Has rides per day for the last 7 days', () => { const days = pm.response.json().rides_per_day; pm.expect(days).to.be.an('array').with.lengthOf(7); days.forEach((d) => { pm.expect(d.day).to.match(/^\\d{4}-\\d{2}-\\d{2}$/); pm.expect(d.rides).to.be.a('number'); }); });"
 								]
 							}
 						}

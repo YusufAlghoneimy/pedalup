@@ -1,0 +1,98 @@
+/* Ride page: the ride meter, the map, the return form and the summary. Token variables only. */
+.ride { display: flex; flex-direction: column; gap: var(--space-6); }
+.ride h1 { margin: 0; }
+
+/* Map on the left, the meter and the return form beside it (under it on phones) */
+.ride__layout { display: grid; grid-template-columns: minmax(0, 1fr) var(--panel-width); gap: var(--space-6); align-items: start; }
+.ride__map { min-width: 0; }
+.ride__map .error { margin-top: 0; }
+.ride__panel { display: flex; flex-direction: column; gap: var(--space-5); min-width: 0; }
+
+/* The ride meter: an ink panel with mustard digits, like the meter in a cab */
+.ride-meter {
+  padding: var(--space-5) var(--space-6);
+  background: var(--color-ink); color: var(--color-bg);
+  border: var(--border); border-radius: var(--radius-lg);
+  box-shadow: var(--shadow-red);
+}
+.ride-meter__label { margin: 0 0 var(--space-2); color: var(--color-highlight); font-size: var(--text-md); }
+.ride-meter__time { margin: 0; color: var(--color-highlight); font-size: 5rem; }
+.ride-meter__from { margin: var(--space-3) 0 0; font-weight: 700; font-size: var(--text-sm); }
+
+/* The return form: one row per station, nearest first */
+.ride-return { display: flex; flex-direction: column; gap: var(--space-4); }
+.ride-return h2 { margin: 0; }
+.ride-return p { margin: 0; }
+.ride-return__list { display: flex; flex-direction: column; gap: var(--space-2); margin: 0; padding: 0; border: 0; min-width: 0; }
+.ride-station {
+  display: grid; grid-template-columns: auto minmax(0, 1fr); align-items: center;
+  column-gap: var(--space-3); row-gap: 2px;
+  padding: var(--space-3) var(--space-4);
+  background: var(--color-surface-2);
+  border: var(--border); border-radius: var(--radius-sm);
+  cursor: pointer;
+}
+.ride-station input { grid-row: span 2; width: 20px; height: 20px; margin: 0; accent-color: var(--color-accent); }
+.ride-station__name { font-weight: 800; overflow-wrap: anywhere; }
+.ride-station__meta { font-size: var(--text-sm); color: var(--color-muted); font-weight: 600; }
+.ride-station:has(input:checked) { background: var(--color-highlight-soft); box-shadow: var(--shadow-sm); }
+.ride-station:has(input:focus-visible) { outline: 3px solid var(--color-accent); outline-offset: 2px; }
+.ride-station--full { cursor: default; border-color: var(--color-line-strong); }
+.ride-station--full .ride-station__name { color: var(--color-muted); }
+.ride-return__list:disabled .ride-station { cursor: default; }
+.ride-return__end { align-self: flex-start; }
+.ride-return .button:disabled { cursor: default; }
+
+/* ---------- Summary ---------- */
+.ride-summary__stats { display: grid; grid-template-columns: repeat(4, minmax(0, 1fr)); gap: var(--space-5); }
+.ride-stat { min-width: 0; padding: var(--space-5); }
+.ride-stat__label { margin: 0 0 var(--space-2); font-family: var(--font-body); font-size: var(--text-sm); font-weight: 800; text-transform: none; letter-spacing: 0; }
+.ride-stat__value { margin: 0; display: flex; align-items: baseline; flex-wrap: wrap; column-gap: var(--space-2); }
+.ride-stat__value .number { font-size: 3.5rem; }
+.ride-stat__unit { font-weight: 800; font-size: var(--text-md); color: var(--color-muted); }
+
+
+.ride-note { max-width: 560px; }
+.ride-note p:last-child { margin-bottom: 0; }
+
+/* Laptops narrower than map + panel: the panel goes under the map */
+@media (max-width: 1100px) {
+  .ride__layout { grid-template-columns: minmax(0, 1fr); }
+  .ride__panel { display: grid; grid-template-columns: minmax(0, 1fr) minmax(0, 1fr); align-items: start; }
+}
+
+/* Phones */
+@media (max-width: 720px) {
+  .ride__panel { display: flex; align-items: stretch; }
+  .ride__campus-map { height: 380px !important; }
+  .ride-meter__time { font-size: 3.75rem; }
+  .ride-summary__stats { grid-template-columns: repeat(2, minmax(0, 1fr)); gap: var(--space-3); }
+  .ride-stat { padding: var(--space-3); box-shadow: var(--shadow-sm); }
+  .ride-stat__label { font-size: var(--text-xs); }
+  .ride-stat__value .number { font-size: 2.25rem; }
+  .ride-stat__unit { font-size: var(--text-xs); }
+}
+
+/* The ride receipt under the numbers */
+.ride-summary .receipt-moment { align-self: flex-start; }
+
+/* ---------- No ride yet: stations with free bikes beside the map ---------- */
+.idle-list { list-style: none; margin: 0; padding: 0; display: flex; flex-direction: column; gap: var(--space-3); }
+.idle-list li {
+  display: flex; align-items: center; gap: var(--space-3);
+  padding: var(--space-3) var(--space-4);
+  background: var(--color-surface); border: var(--border); border-radius: var(--radius); box-shadow: var(--shadow-sm);
+}
+.idle-station {
+  flex: 1; min-width: 0; display: flex; align-items: center; gap: var(--space-3);
+  padding: 0; border: 0; background: none; color: var(--color-ink); font: inherit; text-align: left; cursor: pointer;
+}
+.idle-station__count {
+  display: grid; place-items: center; flex: none; width: 44px; height: 44px;
+  background: var(--color-highlight); border: var(--border); border-radius: 50%;
+  font-size: 22px; line-height: 1;
+}
+.idle-station__name { font-weight: 800; font-size: var(--text-lg); }
+.idle-station--picked .idle-station__count { background: var(--color-ink); color: var(--color-highlight); }
+.idle-scan { align-self: stretch; text-align: center; }
+.ride-station__nearest { font-size: var(--text-xs); font-weight: 900; text-transform: uppercase; letter-spacing: 0.06em; color: var(--color-accent); margin-left: var(--space-1); }

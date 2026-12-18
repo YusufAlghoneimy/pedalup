@@ -5,8 +5,12 @@ async function end(req, res) {
   res.json(result);
 }
 
+async function active(req, res) {
+  res.json(await rentalService.active(req.user.id));
+}
+
 async function history(req, res) {
   res.json(await rentalService.history(req.user.id));
 }
 
-module.exports = { end, history };
+module.exports = { end, active, history };

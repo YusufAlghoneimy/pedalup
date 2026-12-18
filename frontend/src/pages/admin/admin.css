@@ -1,0 +1,53 @@
+/* Shared by the Stations, Bikes and Reports admin pages. Token variables only. */
+.admin-page { display: flex; flex-direction: column; gap: var(--space-6); }
+.admin-page h1, .admin-page h2, .admin-page p { margin: 0; }
+
+/* Filter pills above a list */
+.admin-filters { display: flex; flex-wrap: wrap; gap: var(--space-2); }
+.admin-filters .admin-filter { cursor: pointer; font: inherit; font-weight: 800; padding: var(--space-2) var(--space-4); }
+.admin-filters .admin-filter .number { margin-left: var(--space-2); }
+.admin-filters .admin-filter--active { background: var(--color-ink); color: var(--color-highlight); }
+
+/* A list on the left and a panel on the right that stays in view */
+.admin-split { display: grid; grid-template-columns: minmax(0, 1fr) var(--panel-width); gap: var(--space-5); align-items: start; }
+.admin-panel { position: sticky; top: var(--space-5); display: flex; flex-direction: column; gap: var(--space-4); padding: var(--space-5); }
+.admin-panel h2 { font-size: var(--text-lg); }
+.admin-panel form { display: flex; flex-direction: column; gap: var(--space-4); }
+.admin-panel .button { align-self: flex-start; }
+.admin-panel__kind { font-size: var(--text-sm); font-weight: 800; }
+.admin-panel__actions { display: flex; flex-wrap: wrap; gap: var(--space-2); }
+.admin-ok { padding: var(--space-3) var(--space-4); background: var(--color-highlight-soft); border: var(--border); border-radius: var(--radius-sm); font-weight: 700; }
+
+/* A bordered list of rows */
+.admin-list { list-style: none; margin: 0; padding: 0; background: var(--color-surface); border: var(--border); border-radius: var(--radius-lg); box-shadow: var(--shadow); overflow: hidden; }
+.admin-list > li { border-top: 2px solid var(--color-line); }
+.admin-list > li:first-child { border-top: 0; }
+.admin-row {
+  display: grid; align-items: center; gap: var(--space-4);
+  width: 100%; padding: var(--space-4) var(--space-5);
+  background: none; border: 0; text-align: left; font: inherit; color: inherit;
+}
+button.admin-row { cursor: pointer; }
+button.admin-row:hover { background: var(--color-surface-2); }
+.admin-row--picked, button.admin-row--picked:hover { background: var(--color-highlight-soft); box-shadow: inset 6px 0 0 var(--color-ink); }
+.admin-row__code { font-size: var(--text-xl); line-height: 1; }
+.admin-row__name { font-weight: 800; font-size: var(--text-md); }
+.admin-row__fact { font-size: var(--text-sm); }
+.admin-empty { padding: var(--space-5); }
+
+@media (max-width: 1100px) {
+  .admin-split { grid-template-columns: minmax(0, 1fr); }
+  .admin-panel { position: static; }
+}
+@media (max-width: 720px) {
+  .admin-row { padding: var(--space-3) var(--space-4); gap: var(--space-3); }
+  .admin-panel { padding: var(--space-4); }
+}
+
+/* On phones the red top bar stays on screen, so scrolling stops below it */
+@media (max-width: 900px) {
+  .admin-split, .admin-panel { scroll-margin-top: 96px; }
+}
+
+/* Inside a fitted map page the panel sits in the scrolling right-hand column */
+.split__side .admin-panel { position: static; }

@@ -4,7 +4,9 @@
   background: var(--color-map-ground);
   border: var(--border); border-radius: var(--radius-lg);
 }
-.campus-map__canvas { position: absolute; inset: 0; }
+/* ".campus-map" in front, so MapLibre's own ".maplibregl-map { position: relative }" can't undo it
+   (that left the drawing area shorter than the box, so the map's middle sat too high) */
+.campus-map .campus-map__canvas { position: absolute; inset: 0; }
 .campus-map__problem {
   position: absolute; left: var(--space-4); right: var(--space-4); top: var(--space-4); z-index: 2;
   margin: 0; padding: var(--space-3) var(--space-4);
@@ -24,48 +26,15 @@
   background: var(--color-surface-2); overflow: hidden;
 }
 
-/* ---------- Pins: they "stand up" on the map ---------- */
-.pin {
-  display: flex; flex-direction: column; align-items: center;
-  padding: 0; border: 0; background: none; cursor: pointer; font: inherit; color: var(--color-ink);
-}
-.pin__head {
-  display: flex; align-items: center; gap: var(--space-2);
-  padding: 5px 12px 5px 5px;
-  background: var(--color-surface-2); border: var(--border); border-radius: var(--radius-pill);
-  box-shadow: var(--shadow-sm); white-space: nowrap;
-  transition: transform 120ms ease;
-}
-.pin__stem { width: 4px; height: 18px; background: var(--color-ink); }
-.pin__shadow {
-  width: 22px; height: 7px; margin-top: -3px; border-radius: 50%;
-  background: var(--color-ink); opacity: 0.3;
-}
-.pin:hover .pin__head, .pin--selected .pin__head { transform: translateY(-4px); }
-.pin--selected .pin__head { outline: 3px solid var(--color-highlight); outline-offset: 2px; }
-.pin:focus-visible { outline: none; }
-.pin:focus-visible .pin__head { outline: 3px solid var(--color-highlight); outline-offset: 2px; }
+/* The map fades in once its paper, streets and pins are ready, instead of popping in half drawn */
+.campus-map .campus-map__canvas { opacity: 0; transition: opacity 260ms ease; }
+.campus-map--ready .campus-map__canvas { opacity: 1; }
+.campus-map { background: var(--color-map-ground); }
 
-/* Station: a big number badge + the station's name */
-.pin__count {
-  display: grid; place-items: center; min-width: 44px; height: 44px; padding: 0 6px;
-  border: var(--border); border-radius: var(--radius-pill);
-  font-family: var(--font-number); font-stretch: var(--number-stretch); font-weight: var(--number-weight);
-  font-size: 26px; line-height: 1;
-  background: var(--color-highlight);
-}
-.pin--low .pin__count { background: var(--color-accent); color: var(--color-accent-ink); }
-.pin--empty .pin__count { background: var(--color-surface-2); }
-.pin__name { font-weight: 900; font-size: 14px; }
-
-/* Bike: one pill with the code and the status */
-.pin--bike .pin__head { padding: 4px 12px; gap: var(--space-2); font-weight: 900; font-size: 13px; }
-.pin__code { font-family: var(--font-number); font-stretch: var(--number-stretch); font-size: 17px; }
-.pin--in_use .pin__head { background: var(--color-ink); color: var(--color-highlight); }
-.pin--out_of_service .pin__head { background: var(--color-accent); color: var(--color-accent-ink); }
-.pin--maintenance .pin__head { background: var(--color-danger-soft); }
-.pin--bike .pin__stem { height: 12px; }
-.pin--selected { z-index: 2; }
+/* "Tilt" and "Campus" in the bottom-right corner */
+.campus-map__home { display: flex; gap: var(--space-2); }
+.campus-map__home .button { box-shadow: var(--shadow-sm); min-width: 64px; }
+.campus-map--pick .campus-map__canvas canvas { cursor: crosshair; }
 
 /* ---------- The dark bar above a map ---------- */
 .map-bar {
@@ -76,8 +45,14 @@
 }
 .map-bar + .campus-map, .map-bar + * .campus-map { border-top: 0; border-radius: 0 0 var(--radius-lg) var(--radius-lg); }
 .map-bar__title { margin: 0; color: var(--color-highlight); font-size: var(--text-lg); }
-.map-bar__filters { display: flex; flex-wrap: wrap; gap: var(--space-2); flex: 1; }
+.map-bar__filters { display: flex; flex-wrap: wrap; gap: var(--space-2); flex: 1 1 380px; order: 3; }
+.map-bar__filter { white-space: nowrap; }
 .map-bar__filter { cursor: pointer; background: transparent; color: var(--color-bg); border-color: var(--color-muted); }
 .map-bar__filter .number { font-size: 18px; }
 .map-bar__filter--active { background: var(--color-bg); color: var(--color-ink); border-color: var(--color-bg); }
 .map-bar__refresh { margin-left: auto; box-shadow: none; }
+.map-bar__refresh:active, .map-bar__refresh:disabled { transform: none; box-shadow: none; opacity: 1; cursor: progress; }
+
+
+/* When a page lets you click the map to place something */
+.campus-map--pick .maplibregl-canvas { cursor: crosshair; }

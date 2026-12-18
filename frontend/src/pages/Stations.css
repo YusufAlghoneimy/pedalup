@@ -1,0 +1,64 @@
+/* Stations page: the map, a search box and one row per station. Token variables only. */
+.stations { display: flex; flex-direction: column; gap: var(--space-6); }
+.stations h1 { margin: 0; }
+
+/* Map on the left, the list beside it (under it on smaller screens) */
+.stations__layout { display: grid; grid-template-columns: minmax(0, 1fr) var(--panel-width); gap: var(--space-6); align-items: start; }
+.stations__map { min-width: 0; }
+.stations__panel { display: flex; flex-direction: column; gap: var(--space-4); min-width: 0; }
+.stations__panel p { margin: 0; }
+.stations__search { margin: 0; }
+
+.station-list { display: flex; flex-direction: column; gap: var(--space-3); margin: 0; padding: 0; list-style: none; }
+
+/* One station: the part that selects it on the map, then the link to its bikes */
+.station-row {
+  padding: var(--space-4);
+  background: var(--color-surface);
+  border: var(--border); border-radius: var(--radius);
+}
+.station-row--selected { background: var(--color-highlight-soft); box-shadow: var(--shadow-sm); }
+
+.station-row__pick {
+  display: flex; flex-direction: column; gap: var(--space-2);
+  width: 100%; padding: 0; margin: 0;
+  background: none; border: 0; color: inherit; font: inherit; text-align: left;
+  cursor: pointer;
+}
+.station-row__pick:focus-visible { outline: 3px solid var(--color-accent); outline-offset: 4px; border-radius: var(--radius-sm); }
+
+.station-row__top { display: flex; align-items: center; gap: var(--space-3); }
+.station-row__name { font-weight: 800; font-size: var(--text-lg); overflow-wrap: anywhere; }
+.station-row__level { flex: none; }
+
+.station-row__count { display: flex; align-items: baseline; gap: var(--space-2); }
+.station-row__count .number { font-size: 2.25rem; line-height: 1; }
+.station-row--empty .station-row__count .number { color: var(--color-muted); }
+.station-row__unit { font-weight: 800; color: var(--color-muted); }
+
+/* Free bikes out of all docks: red when low, mustard when there are bikes */
+.station-row__bar {
+  display: block; height: 14px; overflow: hidden;
+  background: var(--color-surface-2);
+  border: 2px solid var(--color-ink); border-radius: var(--radius-pill);
+}
+.station-row__fill { display: block; height: 100%; background: var(--color-highlight); border-right: 2px solid var(--color-ink); }
+.station-row--low .station-row__fill { background: var(--color-accent); }
+.station-row--empty .station-row__fill { border-right: 0; }
+
+.station-row__foot { display: flex; align-items: center; justify-content: space-between; flex-wrap: wrap; gap: var(--space-2) var(--space-3); margin-top: var(--space-3); }
+.station-row__docks { font-size: var(--text-sm); font-weight: 700; color: var(--color-muted); }
+
+/* Laptops narrower than map + panel: the list goes under the map, two rows across */
+@media (max-width: 1100px) {
+  .stations__layout { grid-template-columns: minmax(0, 1fr); }
+  .station-list { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); }
+}
+
+/* Phones: map on top, one row across */
+@media (max-width: 720px) {
+  .stations__campus-map { height: 360px !important; }
+  .station-list { display: flex; }
+  .station-row__count .number { font-size: 2.25rem; }
+}
+.station-row__count .annotate { margin: 0 8px 0 4px; }

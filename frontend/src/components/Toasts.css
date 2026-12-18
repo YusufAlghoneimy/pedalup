@@ -1,0 +1,19 @@
+/* The note slips (Toasts.jsx): a paper slip with an ink edge, a hard shadow and a
+   red tab on the left, like a ticket's stub. */
+.slip {
+  display: flex; flex-direction: column; gap: 2px;
+  width: min(340px, calc(100vw - 32px));
+  padding: var(--space-3) var(--space-4) var(--space-3) calc(var(--space-4) + 10px);
+  background: var(--color-surface-2); color: var(--color-ink);
+  border: var(--border); border-radius: var(--radius-sm);
+  box-shadow: var(--shadow);
+  font-family: var(--font-body, inherit);
+  position: relative;
+}
+.slip::before {
+  content: ''; position: absolute; left: 0; top: 0; bottom: 0; width: 10px;
+  background: var(--color-accent); border-right: 2px solid var(--color-ink);
+  border-radius: 4px 0 0 4px;
+}
+.slip__title { font-weight: 900; font-size: var(--text-md); }
+.slip__text { font-weight: 700; font-size: var(--text-sm); color: var(--color-muted); font-variant-numeric: tabular-nums; }

@@ -4,8 +4,7 @@ These files are for the AI helper that each teammate uses (Claude, ChatGPT, Copi
 **Teammate:** give your AI this file and the file for your task, then ask it to build your task.
 **AI:** read this whole file first, then your `task-N.md`. Follow both exactly.
 
-This folder is temporary. We delete it, together with `frontend/src/pages/MapCheck.jsx`
-and its route, before the final submission, when the proper README is written.
+This folder is temporary. We delete it before the final submission, when the proper README is written.
 
 ## What Task 1 already gives you
 
@@ -25,7 +24,9 @@ Do not rebuild any of this; use it.
 | Live data | `src/hooks/usePolling.js` | `usePolling(loadFunction, 30000)` gives `{ data, error, loading, updatedAt, refresh }`. |
 | Design tokens | `src/styles/tokens.css` | Every colour, font, border, shadow and size. |
 | Shared classes | `src/styles/base.css` | `.card`, `.button` (+ `--dark`, `--highlight`, `--ghost`, `--small`), `.form`, `.field`, `.pill` (+ `--red`, `--mustard`, `--ink`, `--pink`), `.number`, `.eyebrow`, `.muted`, `.error`, `.headline-band`. |
-| Working example | `src/pages/MapCheck.jsx` (route `/map-check`) | Shows CampusMap, MapBar and usePolling used together. Copy its pattern. |
+| Loading rows | `src/components/LoadingRows.jsx` | `<LoadingRows rows={4} label="Loading bikes…" />` while a list loads (grey rows, no animation). Added in Task 8. |
+| Online or not | `src/hooks/useOnline.js` | `const online = useOnline()`: `false` while there is no connection. Added in Task 8. |
+| Working example | `src/pages/Stations.jsx` | Shows CampusMap, MapBar and usePolling used together. Copy its pattern. |
 
 ## Team rules (all tasks)
 
@@ -36,7 +37,7 @@ Do not rebuild any of this; use it.
 5. **Every page handles four states:** loading, error (show `errorMessage(err)` in `<p role="alert" className="error">`), empty (a plain sentence like "No rides yet") and the normal state. Nothing may crash when the API is off.
 6. **Phones first.** Check each page at 375px wide and on a laptop. The sidebar already turns into a top bar on phones.
 7. Plain JavaScript and JSX, React 19, React Router 7. No TypeScript, no Tailwind, no UI kits, no extra map library.
-8. Run `npm run lint` and `npm run build` inside `frontend` before opening the pull request. Both must pass.
+8. Run `npm run lint`, `npm test` and `npm run build` inside `frontend` before opening the pull request. All three must pass.
 9. In the pull request, list the user stories your page covers (for example "US-004, US-012").
 
 ## The look ("Late-night / Box office")

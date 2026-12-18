@@ -9,7 +9,9 @@ import PasswordField from '../components/PasswordField.jsx'
 import { MIN_PASSWORD, STAMP_MS, isGiuEmail, loginMessage } from './authHelpers.js'
 import { slideIntoApp } from '../motion/slideIntoApp.js'
 import SoundToggle from '../sound/SoundToggle.jsx'
+import InstallButton from '../components/InstallButton.jsx'
 import './auth.css'
+import AuthArt from '../components/AuthArt.jsx'
 
 // "Needs 3 more characters"
 const missingText = (n) => `Needs ${n} more character${n === 1 ? '' : 's'}`
@@ -70,6 +72,7 @@ export default function Register() {
 
   return (
     <>
+      <AuthArt page="register" />
       <Ticket
         className="auth-ticket"
         stub={
@@ -124,6 +127,7 @@ export default function Register() {
       </p>
       <div className="auth-sound">
         <SoundToggle />
+        <InstallButton />
       </div>
     </>
   )

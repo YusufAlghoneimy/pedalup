@@ -21,7 +21,7 @@
   --color-map-green: #e4dcb4;   /* grass and parks on the map */
   --color-map-water: #cbd3c4;   /* water on the map */
   --color-map-road: #fffdf6;    /* roads on the map */
-  --color-map-building: #e6d6b3;/* 3D buildings on the map */
+  --color-map-building: #e6d6b3;/* buildings on the map */
 
   /* Status colours (bikes, stations, reports) */
   --color-danger: #a71d18;

@@ -1,9 +1,8 @@
-import { Navigate, Route, Routes } from 'react-router-dom'
+import { Navigate, Route, Routes, useLocation } from 'react-router-dom'
 import { useAuth } from './context/AuthContext.jsx'
 import ProtectedRoute from './components/ProtectedRoute.jsx'
 import Sidebar from './components/Sidebar.jsx'
 import OfflineBanner from './components/OfflineBanner.jsx'
-import InstallButton from './components/InstallButton.jsx'
 
 import Login from './pages/Login.jsx'
 import Register from './pages/Register.jsx'
@@ -15,11 +14,11 @@ import History from './pages/History.jsx'
 import Profile from './pages/Profile.jsx'
 import Report from './pages/Report.jsx'
 import NotFound from './pages/NotFound.jsx'
-import MapCheck from './pages/MapCheck.jsx' // temporary, see the file
 import AdminStations from './pages/admin/AdminStations.jsx'
 import AdminBikes from './pages/admin/AdminBikes.jsx'
 import AdminReports from './pages/admin/AdminReports.jsx'
 import AdminStats from './pages/admin/AdminStats.jsx'
+import Toasts from './components/Toasts.jsx'
 
 // Where "/" sends you: admins to their stats, riders to stations, guests to login
 function Home() {
@@ -30,14 +29,16 @@ function Home() {
 
 export default function App() {
   const { user } = useAuth()
+  const { pathname } = useLocation()
   return (
     <div className={`app ${user ? 'app--signed-in' : 'app--signed-out'}`}>
       <Sidebar />
       <div className="app__main">
+        <Toasts />
         {!user && <p className="signed-out-brand">Pedal Up</p>}
         <OfflineBanner />
-        <InstallButton />
-        <main className="page">
+        {/* key: a new page gets a fresh <main>, so its blocks rise in (motion/pageEnter.css) */}
+        <main className="page" key={pathname}>
           <Routes>
             <Route path="/" element={<Home />} />
 
@@ -55,7 +56,6 @@ export default function App() {
               <Route path="/history" element={<History />} />
               <Route path="/profile" element={<Profile />} />
               <Route path="/report" element={<Report />} />
-            <Route path="/map-check" element={<MapCheck />} />
             </Route>
 
             {/* Admins only */}
