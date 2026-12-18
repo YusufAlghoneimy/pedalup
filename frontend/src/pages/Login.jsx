@@ -5,9 +5,10 @@ import Ticket from '../components/ticket/Ticket.jsx'
 import Stamp from '../components/ticket/Stamp.jsx'
 import { ticketDate } from '../components/ticket/ticketDate.js'
 import PasswordField from '../components/PasswordField.jsx'
-import { STAMP_MS, loginMessage } from './authHelpers.js'
+import { STAMP_MS, loginMessage, signalAuth } from './authHelpers.js'
 import { slideIntoApp } from '../motion/slideIntoApp.js'
 import SoundToggle from '../sound/SoundToggle.jsx'
+import SceneButton from '../components/SceneButton.jsx'
 import MotionToggle from '../motion/MotionToggle.jsx'
 import InstallButton from '../components/InstallButton.jsx'
 import './auth.css'
@@ -37,6 +38,7 @@ export default function Login() {
       const { user: loggedIn, finish } = await checkLogin(email.trim(), password)
       const fallback = loggedIn.role === 'admin' ? '/admin/stats' : '/stations'
       setAdmitted(true)
+      signalAuth(true)
       // Let the stamp land, then slide into the app
       timer.current = setTimeout(() => {
         slideIntoApp(() => {
@@ -47,6 +49,7 @@ export default function Login() {
     } catch (err) {
       setError(loginMessage(err))
       setBusy(false)
+      signalAuth(false)
     }
   }
 
@@ -58,6 +61,7 @@ export default function Login() {
         stub={
           <>
             <span className="ticket__stub-title">Admit one</span>
+            <SceneButton />
             <span className="number ticket__stub-number">{ticketDate()}</span>
           </>
         }

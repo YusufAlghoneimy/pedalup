@@ -1,16 +1,31 @@
-import { useId } from 'react'
+import { useLayoutEffect, useRef } from 'react'
 import './ticket.css'
 
 // A box-office ticket: a paper card, a row of punched holes with a notch on each side,
-// and a small stub under it. Login, Register and Profile use it.
+// and a small stub under it. Login, Register, Profile and a few others use it.
 // children = the main part of the ticket, stub = the small part under the holes (optional).
+// The two notches are real holes cut out of the paper and its shadow (ticket.css), so
+// whatever is behind the ticket shows through them. The ticket tells its CSS where the
+// tear line is (--tear-y).
 export default function Ticket({ children, stub, className = '' }) {
+  const ticket = useRef(null)
+  const tear = useRef(null)
+  useLayoutEffect(() => {
+    const el = ticket.current
+    const line = tear.current
+    if (!el || !line) return undefined
+    const place = () => el.style.setProperty('--tear-y', `${line.offsetTop + el.clientTop}px`)
+    place()
+    const watch = typeof ResizeObserver === 'function' ? new ResizeObserver(place) : null
+    watch?.observe(el)
+    return () => watch?.disconnect()
+  }, [stub])
   return (
-    <div className={`ticket ${className}`.trim()}>
+    <div ref={ticket} className={`ticket${stub ? ' ticket--notched' : ''} ${className}`.trim()}>
       <div className="ticket__main">{children}</div>
       {stub && (
         <>
-          <div className="ticket__tear" aria-hidden="true">
+          <div ref={tear} className="ticket__tear" aria-hidden="true">
             <Notch side="left" />
             <Notch side="right" />
           </div>
@@ -21,43 +36,25 @@ export default function Ticket({ children, stub, className = '' }) {
   )
 }
 
-// Keep in step with ticket.css (.ticket__notch top = -(R + B)) and tokens.css (--border-width, --shadow)
+// Keep in step with ticket.css (.ticket__notch, and the holes' radius 11px) and tokens.css
+// (--border-width)
 const R = 11 // radius of the bite
 const B = 3 // the ticket's border
-const S = 5 // the ticket's shadow offset (right and down)
 const C = R + B / 2 // the border runs along this circle
-const X = 2 // each notch reaches 2px past the edge (and the shadow), so no sliver shows at any zoom
 
-// One half-circle bite into the ticket's edge. x = 0 is the ticket's outer edge.
-// The border follows the bite and meets the straight edge exactly. On the right,
-// the border and the shadow next to it form one dark edge, and the same circle
-// is cut through all of it, so both bites look the same. The hole is one whole
-// circle (no halves meeting), so no hairline shows at any zoom.
+// The border round one bite. x = 0 is the ticket's outer edge; the hole itself is cut out
+// by the ticket's mask, so this draws only the line round it, on the paper's side.
 function Notch({ side }) {
-  const id = useId()
   const left = side === 'left'
-  const w = R + B + X + (left ? 0 : S)
-  const x0 = left ? -X : -(R + B)
+  const w = R + B
   return (
     <svg
       className={`ticket__notch ticket__notch--${side}`}
-      width={w} height={2 * (R + B) + (left ? 0 : S)}
-      viewBox={`${x0} ${-(R + B)} ${w} ${2 * (R + B) + (left ? 0 : S)}`}
+      width={w} height={2 * (R + B)}
+      viewBox={`${left ? 0 : -w} ${-(R + B)} ${w} ${2 * (R + B)}`}
       focusable="false"
     >
-      <defs>
-        <clipPath id={id + 'in'}>
-          <rect x={left ? 0 : -(R + B)} y={-(R + B)} width={R + B} height={2 * (R + B)} />
-        </clipPath>
-      </defs>
-      {/* The hole: one page-coloured circle, drawn whole, so there is no seam in it */}
-      <circle cx="0" cy="0" r={R} fill="var(--color-bg)" />
-      {/* The border around the hole, only on the ticket's side of the edge */}
-      <circle
-        cx="0" cy="0" r={C}
-        fill="none" stroke="var(--color-ink)" strokeWidth={B}
-        clipPath={`url(#${id}in)`}
-      />
+      <circle cx="0" cy="0" r={C} fill="none" stroke="var(--color-ink)" strokeWidth={B} />
     </svg>
   )
 }

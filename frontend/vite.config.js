@@ -31,7 +31,7 @@ export default defineConfig({
       workbox: {
         // Precache: the app shell (HTML, JS, CSS, fonts, icons, sounds) is saved on install,
         // so the app opens with no connection.
-        globPatterns: ['**/*.{js,css,html,woff,woff2,png,svg,mp3}'],
+        globPatterns: ['**/*.{js,css,html,woff,woff2,png,svg,mp3,wav}'],
         maximumFileSizeToCacheInBytes: 3 * 1024 * 1024, // the map library file is about 1 MB
         // Any page of the app (/stations, /history...) opens from the saved index.html,
         // so riders see the app and its saved data offline. public/offline.html is the

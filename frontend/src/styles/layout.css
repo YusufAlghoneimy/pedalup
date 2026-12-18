@@ -65,7 +65,8 @@
 .sidebar__link {
   /* The links share the space between the logo and the footer, so they shrink together */
   flex: 0 1 clamp(30px, 7.2vh, 62px); min-height: 0;
-  display: flex; align-items: center; gap: var(--space-2); padding: 0 16px;
+  /* room between the icon and the word, so the hover loop round the word never touches the icon */
+  display: flex; align-items: center; gap: 18px; padding: 0 16px;
   /* Ticket print: the condensed number font, upper case, a little spaced */
   font-family: var(--font-number, 'Anybody Variable', 'Arial Narrow', sans-serif);
   font-size: clamp(15px, 2.3vh, 21px); font-weight: 800; font-stretch: 85%;
@@ -76,9 +77,11 @@
 /* Hover: an ink underline draws in from the left under the word, with a hard shadow */
 .sidebar__label { position: relative; padding-bottom: 2px; }
 .sidebar__label .pen-circle {
-  /* a marker loop drawn round the link when you point at it (doodle/PenCircle.jsx) */
-  position: absolute; left: -22px; top: -13px;
-  width: calc(100% + 44px); height: calc(100% + 26px); overflow: visible; pointer-events: none;
+  /* a marker loop drawn round the word (not the icon) when you point at it
+     (doodle/PenCircle.jsx): the whole word inside it with room to spare, and its left end
+     stays inside the gap before the icon */
+  position: absolute; left: -11px; top: -12px;
+  width: calc(100% + 22px); height: calc(100% + 24px); overflow: visible; pointer-events: none;
 }
 .sidebar__label .pen-circle path {
   fill: none; stroke: var(--color-surface-2); stroke-width: 2.4; stroke-linecap: round; stroke-linejoin: round;
