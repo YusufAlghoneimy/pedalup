@@ -1,11 +1,13 @@
 // Fills an EMPTY database with our tables and seed data: runs schema/01 to 07 in order.
-// Use it once for the deployed database (Task 8):
-//   PowerShell:  $env:DATABASE_URL="<External Database URL from Render>"; npm run db:setup
+// Use it once for the deployed database (Task 8), with the address Neon gives you:
+//   Command Prompt:  set "DATABASE_URL=<the Neon address>" && npm run db:setup
+//   PowerShell:      $env:DATABASE_URL="<the Neon address>"; npm run db:setup
 // It stops without changing anything if the tables already exist.
 require('dotenv').config();
 const fs = require('fs');
 const path = require('path');
 const { Client } = require('pg');
+const { connectionOptions } = require('../src/config/connection');
 
 const FILES = [
   '01_create_tables.sql',
@@ -20,9 +22,8 @@ const FILES = [
 async function main() {
   const url = process.env.DATABASE_URL;
   if (!url) throw new Error('Set DATABASE_URL first.');
-  // Cloud databases (like Render's) only accept encrypted connections; the local one does not use it
-  const local = /@(localhost|127\.0\.0\.1)[:/]/.test(url);
-  const client = new Client({ connectionString: url, ssl: local ? false : { rejectUnauthorized: false } });
+  // cloud databases (like Neon) only accept encrypted connections (src/config/connection.js)
+  const client = new Client(connectionOptions(url));
   await client.connect();
   try {
     const { rows } = await client.query("SELECT to_regclass('public.bikes') AS bikes");

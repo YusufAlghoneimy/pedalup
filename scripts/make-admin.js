@@ -1,7 +1,7 @@
 // Prints the SQL to create an admin with a real bcrypt hash.
 // Run from the project root:  node scripts/make-admin.js admin2@giu-uni.de Admin12345
 // Then paste the printed line into pgAdmin's Query Tool and press F5.
-const bcrypt = require('bcrypt');
+const bcrypt = require('bcryptjs');
 
 const [email, password] = process.argv.slice(2);
 if (!email || !password) {

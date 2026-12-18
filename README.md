@@ -200,12 +200,13 @@ The service worker only runs in a build, not in `npm run dev`:
 
 ### Deployment
 
-The app is deployed on [Render](https://render.com) with HTTPS, from [`render.yaml`](render.yaml): a PostgreSQL database, the API and the React app as a static site.
+The app is deployed with HTTPS on free plans that need no credit card: the PostgreSQL database on [Neon](https://neon.tech), and the API and the React app on [Vercel](https://vercel.com), as two projects made from this one repository.
 
-1. In Render, choose **New > Blueprint**, connect this GitHub repository and pick the `main` branch. Render reads `render.yaml`.
-2. Render asks for two values. `VITE_API_URL`: the API address plus `/api`, for example `https://pedalup-api.onrender.com/api`. `CORS_ORIGIN`: the app address, for example `https://pedalup-app.onrender.com`. Both addresses are shown on Render once the services exist; if they differ from these examples, change the two values under **Environment** and redeploy.
-3. Fill the new database once from your laptop: copy the database's **External Database URL** from Render, then in the repository folder run `$env:DATABASE_URL="<that URL>"; npm run db:setup` (PowerShell). It runs `schema/01` to `07` and refuses to run twice.
-4. Open the app's `https://` address on a phone and choose **Install app** (Android) or **Share > Add to Home Screen** (iPhone).
+1. **Database (Neon).** Create a project (region: Frankfurt). Copy its connection address, and fill it once from your laptop: in the repository folder run `set "DATABASE_URL=<the address>" && npm run db:setup` (Command Prompt). It runs `schema/01` to `07` and refuses to run twice. The address can be pasted as Neon gives it (`src/config/connection.js` turns on the encrypted connection Neon needs).
+2. **API (Vercel project 1).** Import this repository, Root Directory `./`, Framework Preset **Other**. Environment variables: `DATABASE_URL` (the Neon address), `JWT_SECRET` and `DEVICE_KEY` (long random strings), `CORS_ORIGIN` (the app's address, added after step 3). [`api/index.js`](api/index.js) hands every request to the same Express app (`src/app.js`) that `npm run dev` runs locally; [`vercel.json`](vercel.json) sends every path to it.
+3. **App (Vercel project 2).** Import the same repository again, Root Directory `frontend`, Framework Preset **Vite**. Environment variable: `VITE_API_URL` = the API's address plus `/api`. [`frontend/vercel.json`](frontend/vercel.json) serves `index.html` for every page address (real files like `sw.js` and the icons are served as they are) and keeps `sw.js` from being cached, so updates arrive.
+4. Put the app's address in the API's `CORS_ORIGIN` and redeploy the API, so only the app may call it.
+5. Open the app's `https://` address on a phone and choose **Install app** (Android) or **Share > Add to Home Screen** (iPhone).
 
-On the free plan the API sleeps after 15 minutes without visits, so the first request after a pause takes about a minute.
+Every push to `main` deploys both again.
 
