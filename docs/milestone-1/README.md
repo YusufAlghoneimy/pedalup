@@ -1,8 +1,4 @@
-<div align="center">
-
-# $\Large\textsf{\textbf{User}}\ {\color{#8b5cf6}\textsf{\textbf{Requirements}}}$
-
-</div>
+<h3><picture><source media="(prefers-color-scheme: dark)" srcset="../assets/head-requirements-night.webp"><img src="../assets/head-requirements.webp" alt="User Requirements" width="100%"></picture></h3>
 
 <p align="center">
   <a href="../../README.md"><img src="../../docs/assets/nav-overview.png" alt="Overview" width="200"></a>

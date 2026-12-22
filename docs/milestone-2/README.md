@@ -1,8 +1,4 @@
-<div align="center">
-
-# $\Large\textsf{\textbf{Database}}\ {\color{#8b5cf6}\textsf{\textbf{Design}}}$
-
-</div>
+<h3><picture><source media="(prefers-color-scheme: dark)" srcset="../assets/head-database-night.webp"><img src="../assets/head-database.webp" alt="Database Design" width="100%"></picture></h3>
 
 <p align="center">
   <a href="../../README.md"><img src="../../docs/assets/nav-overview.png" alt="Overview" width="200"></a>
