@@ -1,8 +1,4 @@
-<div align="center">
-
-# $\Large\textsf{\textbf{Backend}}\ {\color{#8b5cf6}\textsf{\textbf{API}}}$
-
-</div>
+<h3><picture><source media="(prefers-color-scheme: dark)" srcset="../assets/head-api-night.webp"><img src="../assets/head-api.webp" alt="Backend API" width="100%"></picture></h3>
 
 <p align="center">
   <a href="../../README.md"><img src="../../docs/assets/nav-overview.png" alt="Overview" width="200"></a>
@@ -31,14 +27,14 @@ A REST API in Node.js and Express that sits between the PedalUp apps and the Mil
 ## Request Lifecycle
 
 ```mermaid
-%%{init: {'theme':'base','themeVariables':{'fontSize':'16px','primaryColor':'#ede9fe','primaryBorderColor':'#7c3aed','primaryTextColor':'#1e1033','secondaryColor':'#f5f3ff','tertiaryColor':'#faf5ff','lineColor':'#8b5cf6','clusterBkg':'#f5f3ff','clusterBorder':'#a78bfa','edgeLabelBackground':'#f5f3ff'}}}%%
+%%{init: {'theme':'base','themeVariables':{'fontSize':'16px','primaryColor':'#fff8e8','primaryBorderColor':'#1f140c','primaryTextColor':'#1f140c','secondaryColor':'#f5d98b','tertiaryColor':'#f6ebd3','lineColor':'#a71d18','clusterBkg':'#f5d98b','clusterBorder':'#1f140c','titleColor':'#1f140c','edgeLabelBackground':'#f6ebd3','actorBkg':'#a71d18','actorBorder':'#1f140c','actorTextColor':'#f6ebd3','actorLineColor':'#a71d18','signalColor':'#a71d18','signalTextColor':'#a71d18','noteBkgColor':'#f5d98b','noteBorderColor':'#1f140c','noteTextColor':'#1f140c','labelBoxBkgColor':'#e9ac1c','labelBoxBorderColor':'#1f140c','labelTextColor':'#1f140c','loopTextColor':'#a71d18','activationBkgColor':'#e9ac1c','activationBorderColor':'#1f140c'}}}%%
 flowchart LR
     REQ(["Request"]):::edge --> RT["Route"] --> MW["Middleware"] --> CT["Controller"] --> SV["Service"] --> DB[("PostgreSQL")]
-    MW -. "401 or 403" .-> ERR["Error handler"]:::err
-    SV -. "HttpError" .-> ERR
+    MW -->|"401 or 403"| ERR["Error handler"]:::err
+    SV -->|"HttpError"| ERR
     classDef default stroke-width:2px,font-weight:600;
-    classDef edge fill:#7c3aed,stroke:#5b21b6,color:#ffffff,stroke-width:2px,font-weight:600;
-    classDef err fill:#fdf2f8,stroke:#be185d,color:#831843,stroke-width:2px,font-weight:600;
+    classDef edge fill:#a71d18,stroke:#1f140c,color:#f6ebd3,stroke-width:2px,font-weight:600;
+    classDef err fill:#f2c9c2,stroke:#a71d18,color:#1f140c,stroke-width:2px,font-weight:600;
 ```
 
 Every request passes the same four layers, and each layer has one job.
@@ -99,7 +95,7 @@ The Milestone 2 schema already stores bike coordinates, QR codes and every time 
 <sub>Ahmed Mohamed</sub>
 
 ```mermaid
-%%{init: {'theme':'base','themeVariables':{'fontSize':'16px','primaryColor':'#ede9fe','primaryBorderColor':'#7c3aed','primaryTextColor':'#1e1033','lineColor':'#8b5cf6','edgeLabelBackground':'#f5f3ff'}}}%%
+%%{init: {'theme':'base','themeVariables':{'fontSize':'16px','primaryColor':'#fff8e8','primaryBorderColor':'#1f140c','primaryTextColor':'#1f140c','secondaryColor':'#f5d98b','tertiaryColor':'#f6ebd3','lineColor':'#a71d18','clusterBkg':'#f5d98b','clusterBorder':'#1f140c','titleColor':'#1f140c','edgeLabelBackground':'#f6ebd3','actorBkg':'#a71d18','actorBorder':'#1f140c','actorTextColor':'#f6ebd3','actorLineColor':'#a71d18','signalColor':'#a71d18','signalTextColor':'#a71d18','noteBkgColor':'#f5d98b','noteBorderColor':'#1f140c','noteTextColor':'#1f140c','labelBoxBkgColor':'#e9ac1c','labelBoxBorderColor':'#1f140c','labelTextColor':'#1f140c','loopTextColor':'#a71d18','activationBkgColor':'#e9ac1c','activationBorderColor':'#1f140c'}}}%%
 flowchart LR
     T(["Request with token"]):::edge --> A{"authenticate"}
     A -- "no token or expired" --> E1["401"]:::err
@@ -107,9 +103,9 @@ flowchart LR
     Z -- "wrong role" --> E2["403"]:::err
     Z -- "allowed" --> C["Controller"]:::ok
     classDef default stroke-width:2px,font-weight:600;
-    classDef edge fill:#7c3aed,stroke:#5b21b6,color:#ffffff,stroke-width:2px,font-weight:600;
-    classDef err fill:#fdf2f8,stroke:#be185d,color:#831843,stroke-width:2px,font-weight:600;
-    classDef ok fill:#ecfdf5,stroke:#059669,color:#064e3b,stroke-width:2px,font-weight:600;
+    classDef edge fill:#a71d18,stroke:#1f140c,color:#f6ebd3,stroke-width:2px,font-weight:600;
+    classDef err fill:#f2c9c2,stroke:#a71d18,color:#1f140c,stroke-width:2px,font-weight:600;
+    classDef ok fill:#e9ac1c,stroke:#1f140c,color:#1f140c,stroke-width:2px,font-weight:600;
 ```
 
 **Registration.** `POST /api/auth/register` creates a rider account. Only a GIU address ending in `giu-uni.de` is accepted, the password needs at least eight characters, and it is stored as a bcrypt hash, never as text. Every rider receives a personal referral code. Registering the same email twice is refused with `409`.
@@ -330,7 +326,7 @@ Scanning that code in the rider app calls `GET /api/bikes/scan/:qrCode`, which t
 Ending a ride is the mirror of unlocking a bike. The rider docks the bike at a station, and the API closes the ride, parks and locks the bike, and records how far the rider went, how much CO2 they saved compared with a car and how many calories they burned.
 
 ```mermaid
-%%{init: {'theme':'base','themeVariables':{'fontSize':'16px','primaryColor':'#ede9fe','primaryBorderColor':'#7c3aed','primaryTextColor':'#1e1033','lineColor':'#8b5cf6','actorBkg':'#7c3aed','actorBorder':'#5b21b6','actorTextColor':'#ffffff','actorLineColor':'#a78bfa','signalColor':'#8b5cf6','signalTextColor':'#8b5cf6','labelBoxBkgColor':'#7c3aed','labelTextColor':'#ffffff','noteBkgColor':'#ede9fe','noteBorderColor':'#7c3aed','noteTextColor':'#1e1033','sequenceNumberColor':'#ffffff'}}}%%
+%%{init: {'theme':'base','themeVariables':{'fontSize':'16px','primaryColor':'#fff8e8','primaryBorderColor':'#1f140c','primaryTextColor':'#1f140c','secondaryColor':'#f5d98b','tertiaryColor':'#f6ebd3','lineColor':'#a71d18','clusterBkg':'#f5d98b','clusterBorder':'#1f140c','titleColor':'#1f140c','edgeLabelBackground':'#f6ebd3','actorBkg':'#a71d18','actorBorder':'#1f140c','actorTextColor':'#f6ebd3','actorLineColor':'#a71d18','signalColor':'#a71d18','signalTextColor':'#a71d18','noteBkgColor':'#f5d98b','noteBorderColor':'#1f140c','noteTextColor':'#1f140c','labelBoxBkgColor':'#e9ac1c','labelBoxBorderColor':'#1f140c','labelTextColor':'#1f140c','loopTextColor':'#a71d18','activationBkgColor':'#e9ac1c','activationBorderColor':'#1f140c'}}}%%
 sequenceDiagram
     autonumber
     actor Rider
@@ -465,14 +461,14 @@ The **Rentals** folder of the [Postman collection](../../postman/pedalup.postman
 Every bike carries two pieces of hardware that talk to the API without a person behind them: a smart lock that has to know when to open, and a GPS unit that reports where the bike is. The rider app then reads that position to show the bike on the map.
 
 ```mermaid
-%%{init: {'theme':'base','themeVariables':{'fontSize':'16px','primaryColor':'#ede9fe','primaryBorderColor':'#7c3aed','primaryTextColor':'#1e1033','lineColor':'#8b5cf6','edgeLabelBackground':'#f5f3ff'}}}%%
+%%{init: {'theme':'base','themeVariables':{'fontSize':'16px','primaryColor':'#fff8e8','primaryBorderColor':'#1f140c','primaryTextColor':'#1f140c','secondaryColor':'#f5d98b','tertiaryColor':'#f6ebd3','lineColor':'#a71d18','clusterBkg':'#f5d98b','clusterBorder':'#1f140c','titleColor':'#1f140c','edgeLabelBackground':'#f6ebd3','actorBkg':'#a71d18','actorBorder':'#1f140c','actorTextColor':'#f6ebd3','actorLineColor':'#a71d18','signalColor':'#a71d18','signalTextColor':'#a71d18','noteBkgColor':'#f5d98b','noteBorderColor':'#1f140c','noteTextColor':'#1f140c','labelBoxBkgColor':'#e9ac1c','labelBoxBorderColor':'#1f140c','labelTextColor':'#1f140c','loopTextColor':'#a71d18','activationBkgColor':'#e9ac1c','activationBorderColor':'#1f140c'}}}%%
 flowchart LR
     LOCK(["Smart lock"]):::edge -- "GET /lock-status<br/>x-device-key" --> API["Express API"]
     GPS(["GPS unit"]):::edge -- "POST /location<br/>x-device-key" --> API
     APP(["Rider app"]):::edge -- "GET /location<br/>login token" --> API
     API <--> DB[("bikes table<br/>lock_state, latitude,<br/>longitude, last_location_at")]
     classDef default stroke-width:2px,font-weight:600;
-    classDef edge fill:#7c3aed,stroke:#5b21b6,color:#ffffff,stroke-width:2px,font-weight:600;
+    classDef edge fill:#a71d18,stroke:#1f140c,color:#f6ebd3,stroke-width:2px,font-weight:600;
 ```
 
 ### Device Authentication
