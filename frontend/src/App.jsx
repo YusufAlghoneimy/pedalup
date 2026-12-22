@@ -21,6 +21,8 @@ import AdminReports from './pages/admin/AdminReports.jsx'
 import AdminStats from './pages/admin/AdminStats.jsx'
 import Toasts from './components/Toasts.jsx'
 import BrandMark from './components/BrandMark.jsx'
+import World from './components/world/World.jsx'
+import DoodlePen from './components/doodle/DoodlePen.jsx'
 import useFitToScreen from './hooks/useFitToScreen.js'
 
 // Where "/" sends you: admins to their stats, riders to stations, guests to login
@@ -41,6 +43,8 @@ export default function App() {
   useFitToScreen(mainRef, { when: !user, media: '(min-width: 1180px) and (min-height: 560px)', margin: signedOutMargin, deps: [pathname] })
   return (
     <div className={`app ${user ? 'app--signed-in' : 'app--signed-out'}`}>
+      {user && <World />}
+      {user && <DoodlePen />}
       <Sidebar />
       <div className="app__main" ref={mainRef}>
         <Toasts />

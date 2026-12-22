@@ -1,6 +1,9 @@
 /* Hand-drawn icons that move frame by frame (Icon.jsx, kit frames()). */
 .icon { display: inline-flex; flex: none; vertical-align: middle; }
-.icon .doodle { width: 100%; height: 100%; overflow: visible; }
+.icon__window { flex: none; overflow: hidden; pointer-events: none; }
+.icon__strip { display: block; max-width: none; animation: icon-play 1s steps(12) infinite; will-change: transform; }
+@keyframes icon-play { to { transform: translateX(-100%); } }
+:root[data-motion="off"] .icon__strip { animation: none; }
 
 /* Where the icons sit */
 .button .icon { margin-right: 6px; }

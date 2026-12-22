@@ -8,7 +8,7 @@ import './deco.css'
 */
 const NOTES = {
   available: { icon: 'bike', words: ['ready to roll', 'good to go', 'tyres pumped', 'waiting for you', 'fresh and ready'] },
-  in_use: { icon: 'rush', words: ['out on the road', 'someone is riding', 'on a trip right now'] },
+  in_use: { icon: 'riding', words: ['out on the road', 'someone is riding', 'on a trip right now'] },
   maintenance: { icon: 'wrench', words: ['getting fixed', 'in for a tune-up', 'back soon'] },
   out_of_service: { icon: 'moon', words: ['resting for now', 'taking a break', 'off the road'] },
 }

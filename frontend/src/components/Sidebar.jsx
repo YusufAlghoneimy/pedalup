@@ -9,6 +9,8 @@ import InstallButton from './InstallButton.jsx'
 import CommandMenu from './CommandMenu.jsx'
 import Icon from './icons/Icon.jsx'
 import PenCircle from './doodle/PenCircle.jsx'
+import StationClock from './StationClock.jsx'
+import { rollShutter } from './moments/shutter.js'
 
 // Each role sees its own pages. Add a page here when you add its route in App.jsx.
 const riderLinks = [
@@ -76,8 +78,11 @@ export default function Sidebar() {
   const links = isAdmin ? adminLinks : riderLinks
 
   function handleLogout() {
-    logout()
-    navigate('/login', { replace: true })
+    // the box office closes: the shutter rolls down, and up again on the login page
+    rollShutter(() => {
+      logout()
+      navigate('/login', { replace: true })
+    })
   }
 
   return (
@@ -101,8 +106,7 @@ export default function Sidebar() {
           <NavLink key={to} to={to} className="sidebar__link">
             {({ isActive }) => (
               <>
-                
-                <Icon name={LINK_ICON[to]} size={20} light={!isActive} className="sidebar__icon" />
+                <Icon name={LINK_ICON[to]} size={29} light={!isActive} className="sidebar__icon" />
                 <span className="sidebar__label">{label}<PenCircle /></span>
                 {counts[to] != null && (
                   <span className="sidebar__count number" aria-label={COUNT_WORDS[to]?.(counts[to])}>{counts[to]}</span>
@@ -112,6 +116,8 @@ export default function Sidebar() {
           </NavLink>
         ))}
       </nav>
+
+      <StationClock />
 
       <CommandMenu role={user.role} links={links} />
 
@@ -135,7 +141,7 @@ export default function Sidebar() {
           <SoundToggle />
           <MotionToggle />
         </div>
-        <button type="button" className="button button--dark" onClick={handleLogout}>
+        <button type="button" className="button button--dark" onClick={handleLogout} data-sound="none">
           Log out
         </button>
       </div>

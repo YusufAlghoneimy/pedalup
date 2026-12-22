@@ -11,6 +11,7 @@ import './AdminStats.css'
 import LoadingRows from '../../components/LoadingRows.jsx'
 import { SketchFill } from '../../components/Sketch.jsx'
 import Annotate from '../../components/Annotate.jsx'
+import Tally from '../../components/deco/Tally.jsx'
 import Icon from '../../components/icons/Icon.jsx'
 
 // The admin's Overview (US-022, US-023, US-026, US-027): what needs attention, the live map,
@@ -98,6 +99,7 @@ export default function AdminStats() {
             <Icon name={n.icon} size={30} className="overview-number__icon" />
             <p className="overview-number__label">{n.label}</p>
             <p className="overview-number__value number"><CountUp value={n.value} sparks /></p>
+            <Tally value={n.value} />
           </div>
         ))}
       </div>

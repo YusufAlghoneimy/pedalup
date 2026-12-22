@@ -6,6 +6,7 @@ import mapWorkerUrl from 'maplibre-gl/dist/maplibre-gl-worker.mjs?worker&url'
 import { buildMapStyle, setBuildingMode } from './mapStyle.js'
 import { drawMapImage, fontsReady, standLift, token } from './mapArt.js'
 import { BIKE_STATUS_LABEL, CAMPUS_BOUNDS, CAMPUS_VIEW, bikeCode, stationLevel, toLngLat } from './campus.js'
+import { startTraffic } from './traffic.js'
 import './CampusMap.css'
 
 setWorkerUrl(mapWorkerUrl)
@@ -106,6 +107,7 @@ export default function CampusMap({
       else if (/worker/i.test(event.error?.message || '')) setProblem('The map could not start. Restart npm run dev and refresh.')
     })
 
+    let stopTraffic = null
     // Tilted past TILTED degrees: 3D buildings and standing pins. Checked on every move, cheap.
     let tilted = false
     const checkTilt = () => {
@@ -121,6 +123,7 @@ export default function CampusMap({
       addPinLayers(map)
       checkTilt()
       fontsReady().then(() => alive && setReady(true))
+      stopTraffic = startTraffic(map)
     })
 
     // One click handler: a pin if there is one under the pointer, else the map itself
@@ -143,6 +146,7 @@ export default function CampusMap({
     mapRef.current = map
     return () => {
       alive = false
+      stopTraffic?.()
       map.remove()
       mapRef.current = null
     }
@@ -180,9 +184,15 @@ export default function CampusMap({
       }))
     }
 
+    // Bikes standing at a station, or on top of each other, fan out round the spot so no
+    // tag covers a station's number or another tag
+    const spots = stations.map(toLngLat).filter(Boolean).map((at) => ({ at, taken: 1 }))
     for (const item of bikes) {
       const lngLat = toLngLat(item)
       if (!lngLat) continue
+      let spot = spots.find((s) => Math.hypot(s.at[0] - lngLat[0], s.at[1] - lngLat[1]) < 0.0016)
+      if (!spot) { spot = { at: lngLat, taken: 0 }; spots.push(spot) }
+      const slot = Math.min(4, spot.taken++)
       const isSelected = selected?.type === 'bike' && String(selected.id) === String(item.bike_id)
       const key = `bike-${item.bike_id}`
       pins.set(key, { type: 'bike', id: item.bike_id, item })
@@ -193,6 +203,7 @@ export default function CampusMap({
         tag: `bike:${item.bike_status}:${bikeCode(item.bike_id)}:${isSelected ? 1 : 0}`,
         label: `Bike ${bikeCode(item.bike_id)}: ${BIKE_STATUS_LABEL[item.bike_status] || item.bike_status}`,
         order: isSelected ? 10 : 0,
+        slot,
       }))
     }
 
@@ -337,6 +348,8 @@ function addPinLayers(map) {
     layout: {
       'icon-image': ['get', 'tag'],
       'icon-anchor': 'bottom',
+      // slot 0: on the spot itself; 1 to 4: up and left, up and right, above, below left
+      'icon-offset': ['match', ['get', 'slot'], 1, ['literal', [-46, -10]], 2, ['literal', [44, -20]], 3, ['literal', [0, -52]], 4, ['literal', [-52, 40]], ['literal', [0, 0]]],
       'icon-allow-overlap': true,
       'symbol-sort-key': ['get', 'order'],
       'symbol-z-order': 'source',

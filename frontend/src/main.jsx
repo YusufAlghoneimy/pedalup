@@ -7,6 +7,7 @@ import { BrowserRouter } from 'react-router-dom'
 import { AuthProvider } from './context/AuthContext.jsx'
 import App from './App.jsx'
 import { loadSounds } from './sound/sound.js'
+import { startInkBursts } from './motion/inkBurst.js'
 // Fonts are bundled with the app (no Google Fonts link), so they work offline
 import '@fontsource/bowlby-one'
 import '@fontsource-variable/anybody/wdth.css'
@@ -20,6 +21,7 @@ import './components/InstallButton.css'
 
 // The click, stamp and slide sounds (riders can switch them off in the sidebar)
 loadSounds()
+startInkBursts()
 
 createRoot(document.getElementById('root')).render(
   <StrictMode>

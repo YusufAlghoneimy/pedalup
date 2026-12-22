@@ -1,0 +1,121 @@
+/* The street behind the signed-in app (World.jsx) */
+.world { display: none; }
+
+@media (min-width: 901px) and (min-height: 560px) {
+  .world {
+    --s: 1; --scene: 2.4s; --scene-ease: cubic-bezier(0.45, 0, 0.25, 1);
+    display: block; position: fixed; inset: 0 0 0 var(--sidebar-width); z-index: 0; overflow: hidden;
+    pointer-events: none; user-select: none; -webkit-user-select: none; contain: strict;
+  }
+  .world canvas { display: block; }
+  /* The page sits above the street. Only its own boxes take the pointer, so the cat and the
+     sun can be pressed in the gaps between them. */
+  .app--signed-in .page { position: relative; z-index: 1; pointer-events: none; }
+  .app--signed-in .page > * > * { pointer-events: auto; }
+  .app--signed-in .sidebar { z-index: 3; }
+}
+
+/* ---------- The sky ---------- */
+.world__sky { position: absolute; inset: 0; opacity: 0; transition: opacity var(--scene) var(--scene-ease); }
+.world__sky--evening { background: linear-gradient(#f0b77f, #f5d4a8 45%, var(--color-bg)); }
+.world__sky--night { background: linear-gradient(#17214a, #2a3866 55%, #394776); }
+:root[data-scene="evening"] .world__sky--evening, :root[data-scene="night"] .world__sky--night { opacity: 1; }
+
+.world__clouds { position: absolute; inset: 0; }
+/* above the tint, so the moon and the stars shine; it ends where the trees begin, so the sun
+   and the moon go down behind the campus */
+.world__heavens { position: absolute; inset: 0 0 calc(300px * var(--s)); overflow: hidden; -webkit-mask: linear-gradient(#000 80%, #0000); mask: linear-gradient(#000 80%, #0000); }
+.world__sun, .world__moon { position: absolute; transition: transform var(--scene) var(--scene-ease), filter var(--scene) var(--scene-ease); }
+:root[data-scene="evening"] .world__sun { transform: translate(-46px, 34px); filter: sepia(0.5) saturate(1.8) hue-rotate(-14deg); }
+:root[data-scene="night"] .world__sun { transform: translateY(105vh); }
+.world__moon { transform: translateY(105vh); }
+:root[data-scene="night"] .world__moon { transform: none; }
+.world__star { position: absolute; opacity: 0; transition: opacity var(--scene) var(--scene-ease); }
+:root[data-scene="night"] .world__star { opacity: 0.9; transition-delay: 0.9s; }
+:root[data-scene="night"][data-motion="on"] .world__star--twinkle { animation: world-twinkle 3.4s ease-in-out infinite alternate; }
+@keyframes world-twinkle { from { opacity: 0.95; } to { opacity: 0.25; } }
+
+.world__clouds { transition: opacity var(--scene) var(--scene-ease); }
+:root[data-scene="night"] .world__clouds { opacity: 0; }
+.world__cloud { position: absolute; animation: world-drift 50s ease-in-out infinite alternate; }
+@keyframes world-drift { from { transform: translateX(-34px); } to { transform: translateX(34px); } }
+.world__flock { position: absolute; left: 100%; top: 9%; animation: world-flock 64s linear 6s infinite; }
+.world__flock canvas + canvas { position: absolute; inset: 0; }
+.world__flock canvas:first-child { animation: world-flap 0.44s steps(1, end) infinite; }
+.world__flock canvas + canvas { animation: world-flap 0.44s steps(1, end) -0.22s infinite; }
+@keyframes world-flap { 0% { opacity: 1; } 50%, 100% { opacity: 0; } }
+@keyframes world-flock { from { transform: translate(0, 0); } 45%, 100% { transform: translate(-125vw, -40px); } }
+
+/* ---------- The land ---------- */
+.world__land { position: absolute; inset: auto 0 0; height: calc(460px * var(--s)); overflow: hidden; opacity: 0; transition: opacity 500ms ease; }
+.is-ready .world__land { opacity: 1; }
+.world__far, .world__street { position: absolute; left: 0; bottom: 0; width: 1px; height: 100%; will-change: transform; }
+.world__tile { position: absolute; bottom: 0; }
+.world__far .world__tile { bottom: calc(62px * var(--s)); opacity: 0.82; }
+.world__stop { position: absolute; bottom: calc(80px * var(--s)); overflow: visible; }
+.world__train { position: absolute; left: 0; transform: translateX(-200vw); will-change: transform; }
+.world__train canvas { position: absolute; top: 0; }
+
+.world__tint { position: absolute; inset: 0; background: rgba(18, 30, 92, 0); transition: background-color var(--scene) var(--scene-ease); }
+:root[data-scene="evening"] .world__tint { background-color: rgba(232, 128, 40, 0.12); }
+:root[data-scene="night"] .world__tint { background-color: rgba(18, 30, 92, 0.5); }
+/* what shines at night: lamps and windows, above the dark */
+.is-ready .world__land--lit { opacity: 0; transition: opacity var(--scene) var(--scene-ease); }
+:root[data-scene="night"] .is-ready .world__land--lit { opacity: 1; }
+
+.world__sky-press {
+  position: absolute; right: 0; top: 0; width: calc(150px * var(--s)); height: calc(104px * var(--s));
+  pointer-events: auto; cursor: pointer; padding: 0; border: 0; background: none; border-radius: 0 0 0 90%;
+}
+
+/* ---------- The cat on its bike ---------- */
+.world-cat {
+  --w: 140px; --h: 140px;
+  position: absolute; left: calc(100% - var(--w) - 5.4%); bottom: calc(22px * var(--s)); width: var(--w); height: var(--h);
+  padding: 0; border: 0; background: none; cursor: pointer; pointer-events: auto; opacity: 0; transition: opacity 400ms ease 200ms;
+}
+.is-ready .world-cat { opacity: 1; }
+.world-cat:focus-visible { outline: 3px solid var(--color-highlight); border-radius: 20px; }
+.world-cat__rider { position: absolute; left: 50%; bottom: 0; width: 0; height: 0; transform-origin: 0 0; }
+.world-cat__rider.is-back { scale: -1 1; }
+.world-cat__part { position: absolute; overflow: visible; }
+.world-cat__wheel { will-change: transform; transform-origin: 50% 50%; }
+.world-cat__head { transition: rotate 220ms ease-out; }
+.world-cat__pupils { transition: transform 90ms linear; }
+.world-cat__lids { opacity: 0; }
+.is-blinking .world-cat__lids, .is-asleep .world-cat__lids { opacity: 1; }
+.is-asleep .world-cat__head { transition-duration: 900ms; }
+:root[data-scene="night"] .world-cat__rider { filter: brightness(0.86) saturate(0.9); }
+.world-cat__zzz { position: absolute; left: 62%; top: -12px; opacity: 0; font: 700 22px/1 Kalam, cursive; color: var(--color-ink); }
+:root[data-scene="night"] .world-cat__zzz { color: var(--color-bg); }
+.world-cat__zzz i { position: absolute; font-style: normal; opacity: 0; }
+.is-asleep .world-cat__zzz { opacity: 1; }
+.is-asleep .world-cat__zzz i { animation: world-zzz 3.6s ease-out infinite; }
+.is-asleep .world-cat__zzz i:nth-child(2) { animation-delay: 1.2s; }
+.is-asleep .world-cat__zzz i:nth-child(3) { animation-delay: 2.4s; }
+@keyframes world-zzz { 0% { opacity: 0; transform: translate(0, 0) scale(0.6); } 25% { opacity: 1; } 100% { opacity: 0; transform: translate(26px, -46px) scale(1.2); } }
+
+/* What it says, on a scrap of paper over its head */
+.world-says {
+  position: fixed; z-index: 4; right: 16px; bottom: clamp(118px, 20.2vh, 236px); max-width: min(250px, 24vw); margin: 0; padding: 10px 16px 9px;
+  font: 700 1.06rem/1.25 Kalam, cursive; color: var(--color-ink); text-align: center;
+  background: var(--color-surface-2); border: 2.5px solid var(--color-ink); border-radius: 18px 14px 20px 13px / 14px 20px 13px 18px;
+  transform-origin: 60% 100%; animation: world-say 260ms cubic-bezier(0.2, 0.9, 0.3, 1.15) both;
+}
+.world-says::after {
+  content: ''; position: absolute; left: 52%; bottom: -14px; width: 20px; height: 15px;
+  background: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 20 15'%3E%3Cpath d='M1 0 L7 13 L18 0' fill='%23fffdf6' stroke='%231f140c' stroke-width='2.5' stroke-linejoin='round'/%3E%3C/svg%3E") no-repeat;
+}
+@keyframes world-say { from { opacity: 0; transform: scale(0.7) rotate(4deg); } }
+
+:root[data-motion="off"] .world { --scene: 0s; }
+:root[data-motion="off"] .world__cloud, :root[data-motion="off"] .world__flock, :root[data-motion="off"] .world__flock canvas, :root[data-motion="off"] .world__star,
+:root[data-motion="off"] .world-says, :root[data-motion="off"] .world-cat__zzz i { animation: none; }
+:root[data-motion="off"] .world__flock { display: none; }
+
+/* ---------- The page's own words at night ----------
+   Titles and notes that stand straight on the sky turn to paper; everything on a card stays ink. */
+.app--signed-in .page > section > h1, .app--signed-in .page > div > h1, .page .overview__heading, .page .stations__search,
+.app--signed-in .page > * > p.muted { transition: color 2.4s cubic-bezier(0.45, 0, 0.25, 1); }
+:root[data-scene="night"] .app--signed-in .page > section:not(.card) > h1, :root[data-scene="night"] .app--signed-in .page > div > h1, :root[data-scene="night"] .page .overview__heading,
+:root[data-scene="night"] .page .stations__search, :root[data-scene="night"] .app--signed-in .page > section:not(.card) > p.muted { color: var(--color-bg); }

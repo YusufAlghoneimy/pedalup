@@ -282,6 +282,28 @@ export const ICONS = {
       }
     },
   },
+  // A bike at full speed: leaning into it, wheels spinning, wind streaming past, dust behind
+  riding: {
+    frames: 12, fps: 14,
+    draw(D, f, n) {
+      const { C } = D
+      const a = (f / n) * Math.PI * 2 * 2 / 3
+      const hop = Math.abs(wave(f, n)) * 1.4
+      const y = 35 - hop
+      wheel(D, 17, y, 8.5, a); wheel(D, 39, y - 0.5, 8.5, a)
+      D.path([[17, y], [26, y], [23, y - 12], [17, y]], { stroke: C.red, strokeWidth: 3, roughness: 0.6 })
+      D.path([[26, y], [36, y - 12], [23, y - 12]], { stroke: C.red, strokeWidth: 3, roughness: 0.6 })
+      D.line(36, y - 12, 39, y, { stroke: C.red, strokeWidth: 3, roughness: 0.6 })
+      D.line(19, y - 15, 26, y - 15, { strokeWidth: 3.4, roughness: 0.4 })
+      D.path([[36, y - 12], [35, y - 18], [41, y - 18]], { strokeWidth: 2.6, roughness: 0.4 })
+      for (const [ly, len, off] of [[13, 13, 0], [21, 9, 0.4], [29, 7, 0.75]]) {
+        const p = (f / n + off) % 1, x2 = 17 - p * 12, l = len * Math.sin(p * Math.PI)
+        if (l > 1) D.line(Math.max(-3, x2 - l), ly, x2, ly, { strokeWidth: 2.2, roughness: 0.3 })
+      }
+      const d = (f / n) * 8
+      D.circle(6 - d * 0.5, 43 - d * 0.3, 2 + d * 0.3, { strokeWidth: 1.2, roughness: 0.3 })
+    },
+  },
   // A heart that beats: two quick pulses, then a rest, in one smooth loop
   heart: {
     frames: 12, fps: 10,

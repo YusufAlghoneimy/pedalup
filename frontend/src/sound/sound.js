@@ -5,6 +5,8 @@
 // Behind Login and Register too, softly: birds by day, a breeze in the evening, a low,
 // slow hush of night air at night (loops),
 // now and then a bike bell at the station and the monorail's horn.
+// Inside the app: the cat's meow, the shutter that rolls down when you log out, and a pen
+// on paper when you draw.
 // Login and Register buttons stay silent: there the stamp is the only sound.
 // The rider can switch sound off (SoundToggle). The choice is kept in this browser.
 //
@@ -17,8 +19,9 @@ const FILES = {
   train: 'train.wav', // a WAV, so the loop has no gap where it starts again
   birds: 'birds.wav', wind: 'wind.wav', nightAir: 'night-air.wav', // loops too, so WAVs
   bell: 'bell.mp3', horn: 'horn.mp3',
+  meow: 'meow.mp3', shutter: 'shutter.mp3', scribble: 'scribble.mp3',
 }
-const VOLUME = { click: 0.7, stamp: 0.9, whoosh: 0.85, punch: 0.9, printer: 0.6, tear: 0.7, scan: 0.5, train: 0.45, birds: 0.1, wind: 0.09, nightAir: 0.06, bell: 0.16, horn: 0.14 }
+const VOLUME = { click: 0.7, stamp: 0.9, whoosh: 0.85, punch: 0.9, printer: 0.6, tear: 0.7, scan: 0.5, train: 0.45, birds: 0.1, wind: 0.09, nightAir: 0.06, bell: 0.16, horn: 0.14, meow: 0.3, shutter: 0.34, scribble: 0.3 }
 const KEY = 'pedalup_sound'
 
 let context = null

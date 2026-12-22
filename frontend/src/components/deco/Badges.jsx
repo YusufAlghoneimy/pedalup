@@ -1,3 +1,4 @@
+import { play } from '../../sound/sound.js'
 import Doodle from '../doodle/Doodle.jsx'
 import './deco.css'
 
@@ -12,15 +13,24 @@ export default function Badges({ badges }) {
     <ul className="badges">
       {badges.map((b) => (
         <li key={b.id} className={`badge ${b.won ? 'badge--won' : 'badge--locked'}`}>
-          <span className="badge__medal" aria-hidden="true">
+          <button type="button" className="badge__medal" tabIndex={-1} aria-hidden="true" data-sound="none" onClick={(e) => spin(e.currentTarget, b.won)}>
             <Doodle width={100} height={100} animate={false} deps={[b.mark, b.won]} draw={(D) => drawMedal(D, b)} />
-          </span>
+          </button>
           <span className="badge__name">{b.name}</span>
           <span className="badge__how">{b.won ? b.wonText ?? 'earned!' : b.how}</span>
         </li>
       ))}
     </ul>
   )
+}
+
+// Press a medal and it spins on its ribbon; a won one rings
+function spin(el, won) {
+  play(won ? 'bell' : 'click')
+  el.classList.remove('badge__medal--spin')
+  void el.offsetWidth
+  el.classList.add('badge__medal--spin')
+  el.addEventListener('animationend', () => el.classList.remove('badge__medal--spin'), { once: true })
 }
 
 function drawMedal(D, { mark, colour = 'mustard' }) {

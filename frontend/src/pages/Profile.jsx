@@ -10,6 +10,7 @@ import { toast } from 'sonner'
 import { DrawnTick } from '../components/doodle/Bits.jsx'
 import Icon from '../components/icons/Icon.jsx'
 import Badges from '../components/deco/Badges.jsx'
+import Odometer from '../components/deco/Odometer.jsx'
 import StickyNote from '../components/deco/StickyNote.jsx'
 
 // The three totals from GET /api/users/me/stats
@@ -78,7 +79,9 @@ function RiderProfile() {
             <Icon name={icon} size={30} className="ride-stat__icon" />
             <h2 className="profile-stat__label">{label}</h2>
             <p className="profile-stat__value">
-              <span className="number">{stats ? <CountUp value={stats[key]} digits={digits} /> : '\u00a0'}</span>
+              {key === 'total_km' && stats
+                ? <Odometer value={stats.total_km} digits={1} />
+                : <span className="number">{stats ? <CountUp value={stats[key]} digits={digits} /> : '\u00a0'}</span>}
               {stats && <span className="profile-stat__unit">{unit}</span>}
             </p>
           </section>

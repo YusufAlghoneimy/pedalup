@@ -41,6 +41,7 @@ button, a, .button, .pill, .sidebar, .map-bar, .select, .campus-map, [role='butt
    - every digit is the same width, so counting numbers don't wiggle
    - SteadyText keeps a button or label at the size of its longest wording */
 html { scrollbar-gutter: stable; }
+html:has(.world) { scrollbar-gutter: auto; } /* the street fills the whole window */
 .number, .count-up { font-variant-numeric: tabular-nums; }
 .steady-text { display: inline-grid; }
 /* Hand-drawn marks (Annotate.jsx) wrap one box, so the mark fits it exactly */
@@ -66,12 +67,17 @@ html { scrollbar-gutter: stable; }
 h1:has(.headline-band) { line-height: 1.18; }
 .headline-band {
   display: inline;
-  background: var(--color-accent);
+  /* one wide stroke of red paint, dry and uneven at its ends, brushed on from the left */
+  background: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 300 60' preserveAspectRatio='none'%3E%3Cpath fill='%23a71d18' d='M4 7 C 60 2 150 5 296 1 L 292 9 L 299 13 L 290 19 L 300 27 L 291 34 L 298 43 L 288 49 L 295 57 C 200 60 90 55 6 59 L 11 50 L 1 45 L 9 37 L 0 29 L 8 21 L 2 15 Z'/%3E%3Cg stroke='%238a1511' stroke-width='1' opacity='.5'%3E%3Cpath d='M20 17 C 100 13 200 19 280 14'/%3E%3Cpath d='M14 46 C 90 50 190 44 270 48'/%3E%3C/g%3E%3C/svg%3E") no-repeat 0 50% / 100% 100%;
   color: var(--color-accent-ink);
-  padding: 0 0.2em;
+  padding: 0 0.28em;
+  animation: brush-on 620ms cubic-bezier(0.6, 0.05, 0.2, 1) 120ms both;
   box-decoration-break: clone;
   -webkit-box-decoration-break: clone;
 }
+
+@keyframes brush-on { from { background-size: 0% 100%; } to { background-size: 100% 100%; } }
+:root[data-motion="off"] .headline-band { animation: none; }
 
 /* ---------- Forms ---------- */
 .form { display: flex; flex-direction: column; gap: var(--space-4); margin-bottom: var(--space-4); }

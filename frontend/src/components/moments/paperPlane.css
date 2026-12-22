@@ -1,0 +1,5 @@
+/* A report flying off as a paper plane (paperPlane.js) */
+.plane-layer { position: fixed; inset: 0; z-index: 120; pointer-events: none; overflow: hidden; }
+.plane { position: absolute; left: 0; top: 0; width: 92px; height: 68px; overflow: visible; offset-rotate: auto; offset-anchor: 50% 50%; }
+.plane-trail { position: absolute; inset: 0; width: 100%; height: 100%; }
+.plane-trail path { fill: none; stroke: var(--color-accent); stroke-width: 3; stroke-linecap: round; stroke-dasharray: 1 1; stroke-dashoffset: 1; }

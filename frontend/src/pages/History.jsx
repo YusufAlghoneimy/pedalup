@@ -7,7 +7,8 @@ import './History.css'
 import LoadingRows from '../components/LoadingRows.jsx'
 import Annotate from '../components/Annotate.jsx'
 import EmptyScene from '../components/doodle/EmptyScene.jsx'
-import TyreTracks from '../components/doodle/TyreTracks.jsx'
+import PunchCard from '../components/deco/PunchCard.jsx'
+import RouteLine from '../components/deco/RouteLine.jsx'
 
 // US-021: the rider's own rides, newest first, from GET /api/rentals/history.
 const loadRides = () => client.get('/rentals/history').then((res) => res.data)
@@ -68,11 +69,13 @@ function RiderHistory() {
       )}
 
       {rides?.length > 0 && (
-        <ul className="ride-list">
-          {rides.map((ride) => <RideRow key={ride.session_id} ride={ride} longest={ride.session_id === longestId} />)}
-        </ul>
+        <div className="history__split">
+          <ul className="ride-list">
+            {rides.map((ride) => <RideRow key={ride.session_id} ride={ride} longest={ride.session_id === longestId} />)}
+          </ul>
+          <PunchCard rides={finished.length} />
+        </div>
       )}
-      {rides?.length > 0 && <TyreTracks />}
     </section>
   )
 }
@@ -103,6 +106,8 @@ function RideRow({ ride, longest = false }) {
           {cancelled && <span className="pill">Cancelled</span>}
         </p>
       </div>
+
+      <RouteLine km={km} seed={ride.session_id} />
 
       <div className="ride-row__end">
         {active ? (
