@@ -1,4 +1,4 @@
-import { useState } from 'react'
+import { useRef, useState } from 'react'
 import { Link, useSearchParams } from 'react-router-dom'
 import client, { errorMessage } from '../api/client.js'
 import usePolling from '../hooks/usePolling.js'
@@ -12,6 +12,7 @@ import { ticketDate } from '../components/ticket/ticketDate.js'
 import './Report.css'
 import Select from '../components/Select.jsx'
 import SteadyText from '../components/SteadyText.jsx'
+import { flyPlane } from '../components/moments/paperPlane.js'
 import { PaperClip } from '../components/doodle/Bits.jsx'
 
 // US-018: report a damaged bike or station. POST /api/reports gives a CMP-0005 style number.
@@ -62,6 +63,7 @@ function RiderReport() {
   const [error, setError] = useState('')
   const [busy, setBusy] = useState(false)
   const [sent, setSent] = useState(null)
+  const sendRef = useRef(null) // the paper plane takes off from here
 
   const bikes = data?.bikes ?? []
   const stations = data?.stations ?? []
@@ -87,6 +89,7 @@ function RiderReport() {
     setBusy(true)
     try {
       const { data: report } = await client.post('/reports', body)
+      flyPlane(sendRef.current)
       setSent({ report, about: kind === 'bike' ? bikeCode(bikeId) : stationName(stationId), date: ticketDate(new Date()) })
     } catch (err) {
       setError(errorMessage(err))
@@ -215,7 +218,7 @@ function RiderReport() {
 
         {error && <p role="alert" className="error">{error}</p>}
 
-        <button type="submit" className="button report__send" disabled={busy} data-sound="none">
+        <button ref={sendRef} type="submit" className="button report__send" disabled={busy} data-sound="none">
           <SteadyText options={['Send report', 'Sending…']} show={busy ? 1 : 0} />
         </button>
       </form>

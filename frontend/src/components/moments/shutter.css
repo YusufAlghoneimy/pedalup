@@ -1,0 +1,13 @@
+/* The box office's roller shutter (shutter.js) */
+.shutter {
+  position: fixed; inset: 0 0 -4px; z-index: 200; display: grid; place-items: center; transform: translateY(-102%); will-change: transform;
+  background:
+    repeating-linear-gradient(#0000 0 33px, var(--color-ink) 33px 36px),
+    repeating-linear-gradient(#b9211b 0 12px, #a71d18 12px 26px, #8a1713 26px 36px);
+  border-bottom: 26px solid var(--color-ink);
+}
+.shutter::after {
+  content: ''; position: absolute; left: 50%; bottom: -17px; width: 130px; height: 9px; transform: translateX(-50%);
+  background: var(--color-highlight); border-radius: 5px;
+}
+.shutter__sign { width: min(460px, 70vw); height: auto; overflow: visible; transform-origin: 50% 0; filter: drop-shadow(7px 7px 0 rgba(31, 20, 12, 0.85)); }

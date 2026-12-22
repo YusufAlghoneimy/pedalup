@@ -1,5 +1,5 @@
 /* Profile page: three totals and the rider pass. Token variables only. */
-.profile { display: flex; flex-direction: column; gap: var(--space-6); }
+.profile { display: flex; flex-direction: column; gap: var(--space-5); }
 .profile h1 { margin: 0; }
 
 .profile__stats { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: var(--space-5); }
@@ -55,5 +55,5 @@
 }
 .profile-admin p:last-child { margin-bottom: 0; }
 .profile-medals h2 { margin-bottom: var(--space-2); }
-.profile__main { display: flex; flex-direction: column; gap: var(--space-8); min-width: 0; }
+.profile__main { display: flex; flex-direction: column; gap: var(--space-6); min-width: 0; }
 .profile__main .sticky { max-width: 440px; margin-left: var(--space-4); }

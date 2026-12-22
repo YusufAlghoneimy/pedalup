@@ -6,6 +6,7 @@
 /* The number row */
 .overview__numbers { display: grid; grid-template-columns: repeat(4, minmax(0, 1fr)); gap: var(--space-5); }
 .overview-number { padding: var(--space-3) var(--space-5); }
+.overview-number .tally { position: absolute; right: 60px; bottom: 14px; }
 .overview-number__label { font-size: var(--text-sm); font-weight: 800; }
 .overview-number__value { font-size: 3rem; line-height: 1.05; }
 

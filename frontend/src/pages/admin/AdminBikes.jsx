@@ -15,6 +15,8 @@ import BikeNote from '../../components/deco/BikeNote.jsx'
 import Donut from '../../components/deco/Donut.jsx'
 import { NewBurst } from '../../components/doodle/Bits.jsx'
 import Loading from '../../components/Loading.jsx'
+import Stamp from '../../components/ticket/Stamp.jsx'
+import { ticketDate } from '../../components/ticket/ticketDate.js'
 
 // Manage bikes (US-023, US-026): the fleet with filters, adding a bike to a station,
 // printing its QR code, and moving a bike between free to hire, the workshop and out of service.
@@ -36,9 +38,9 @@ const FILTERS = [
 
 // What each status button says, and what the bike is once it is pressed
 const MOVES = {
-  available: { button: 'Mark free to hire', done: 'is free to hire again' },
-  maintenance: { button: 'Send to the workshop', done: 'is in the workshop' },
-  out_of_service: { button: 'Take out of service', done: 'is out of service' },
+  available: { stamp: 'Ready', button: 'Mark free to hire', done: 'is free to hire again' },
+  maintenance: { stamp: 'Workshop', button: 'Send to the workshop', done: 'is in the workshop' },
+  out_of_service: { stamp: 'Off duty', button: 'Take out of service', done: 'is out of service' },
 }
 
 function statusPill(status) {
@@ -160,7 +162,7 @@ export default function AdminBikes() {
               onPick={(slice) => setFilter(slice.key)}
               slices={[
                 { key: 'available', label: 'Free to hire', value: count('available'), colour: 'mustard', icon: 'bike' },
-                { key: 'in_use', label: 'On a ride', value: count('in_use'), colour: 'ink', icon: 'rush' },
+                { key: 'in_use', label: 'On a ride', value: count('in_use'), colour: 'ink', icon: 'riding' },
                 { key: 'maintenance', label: 'In the workshop', value: count('maintenance'), colour: 'pink', icon: 'wrench' },
                 { key: 'out_of_service', label: 'Out of service', value: count('out_of_service'), colour: 'red', icon: 'moon' },
               ]}
@@ -230,6 +232,7 @@ function AddBike({ stations, onAdded }) {
 function BikePanel({ bike, place, note, onChanged, onClose }) {
   const [busy, setBusy] = useState(false)
   const [moveError, setMoveError] = useState('')
+  const [stamped, setStamped] = useState(null) // the stamper marks the new status, then the ink fades
   const code = bikeCode(bike.bike_id)
 
   async function move(status) {
@@ -237,6 +240,7 @@ function BikePanel({ bike, place, note, onChanged, onClose }) {
     setMoveError('')
     try {
       await client.patch(`/bikes/${bike.bike_id}/status`, { status })
+      setStamped({ word: MOVES[status].stamp, at: Date.now() })
       await onChanged(`${code} ${MOVES[status].done}.`)
     } catch (err) {
       const text = errorMessage(err)
@@ -251,6 +255,11 @@ function BikePanel({ bike, place, note, onChanged, onClose }) {
   const moves = Object.keys(MOVES).filter((status) => status !== bike.bike_status)
   return (
     <aside className="card card--flat admin-panel admin-bikes__panel">
+      {stamped && (
+        <div key={stamped.at} className="admin-bikes__stamped" onAnimationEnd={(e) => e.target === e.currentTarget && setStamped(null)}>
+          <Stamp word={stamped.word} date={ticketDate()} deep />
+        </div>
+      )}
       <div className="admin-bikes__head">
         <div>
           <p className="admin-panel__kind">Bike</p>

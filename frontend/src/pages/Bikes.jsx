@@ -30,7 +30,7 @@ const STATUS_PHRASE = {
 // The counts beside the status filter: a moving icon and a handwritten word for each
 const TALLY = {
   available: { icon: 'bike', word: 'ready to ride' },
-  in_use: { icon: 'rush', word: 'out riding' },
+  in_use: { icon: 'riding', word: 'out riding' },
   maintenance: { icon: 'wrench', word: 'being fixed' },
   out_of_service: { icon: 'moon', word: 'resting' },
 }

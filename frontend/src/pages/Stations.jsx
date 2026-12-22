@@ -10,6 +10,7 @@ import LoadingRows from '../components/LoadingRows.jsx'
 import { AnimatePresence, motion } from 'motion/react'
 import { ROW_MOTION } from '../motion/rows.js'
 import Annotate from '../components/Annotate.jsx'
+import DockRail from '../components/deco/DockRail.jsx'
 
 // US-004 (find stations) and US-012 (free bikes and free docks at each station).
 // The campus map with every station, and a list beside it that stays in step with the pins.
@@ -133,24 +134,21 @@ function StationRow({ station, selected, most, onPick }) {
   const free = Number(station.free_bikes) || 0
   const docks = Number(station.docks_available) || 0
   const total = Number(station.total_docks) || 0
-  const share = total ? Math.min(100, Math.round((free / total) * 100)) : 0
 
   return (
     <div className={`station-row station-row--${level}${selected ? ' station-row--selected' : ''}`}>
       <button type="button" className="station-row__pick" onClick={onPick} aria-pressed={selected} data-sound="none">
         <span className="station-row__top">
           <span className="station-row__name">{station.station_name}</span>
-          {LEVEL_WORD[level] && <span className={`pill${level === 'low' ? ' pill--red pill--shake' : ''} station-row__level`}>{LEVEL_WORD[level]}</span>}
+          {LEVEL_WORD[level] && <span className={`pill${level === 'low' ? ' pill--red pill--nudge' : ''} station-row__level`}>{LEVEL_WORD[level]}</span>}
         </span>
-        <span className="station-row__count">
+        <span className="station-row__middle"><span className="station-row__count">
           {most
             ? <Annotate type="circle" padding={[2, 8]} delay={650}><span className="number">{free}</span></Annotate>
             : <span className="number">{free}</span>}
           <span className="station-row__unit">{free === 1 ? 'free bike' : 'free bikes'}</span>
         </span>
-        <span className="station-row__bar" role="img" aria-label={`${free} of ${total} docks hold a free bike`}>
-          <span className="station-row__fill" style={{ width: `${share}%` }} />
-        </span>
+        <DockRail total={total} free={free} low={level === 'low'} label={`${free} of ${total} docks hold a free bike`} /></span>
       </button>
       <div className="station-row__foot">
         <span className="station-row__docks">

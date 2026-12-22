@@ -148,3 +148,6 @@
 
 /* These moments play even with reduced motion on, like the stamper: each is one short
    moment after the rider's own click (the team's choice). */
+/* the pliers come in over whatever stands beside the ticket */
+.ticket:has(.punch-moment) { z-index: 5; }
+:has(> .ticket .punch-moment) { position: relative; z-index: 5; }

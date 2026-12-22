@@ -33,7 +33,7 @@ button.sticky:hover { transform: rotate(0deg) translateY(-3px); }
 .sprinkle { position: absolute; z-index: 2; pointer-events: none; }
 
 /* ---------- Step strip ---------- */
-.steps__title { font-size: 1.25rem; }
+.steps__title { width: fit-content; padding: 5px 14px 3px; font-size: 1.15rem; background: var(--color-highlight); border: 2px solid var(--color-ink); border-radius: 4px 12px 5px 10px; transform: rotate(-1deg); }
 .steps__list { list-style: none; margin: 0; padding: 0; display: grid; grid-auto-flow: column; grid-auto-columns: 1fr; gap: var(--space-8); }
 .steps--vertical .steps__list { grid-auto-flow: row; gap: var(--space-7, 28px); }
 .steps__item {
@@ -90,3 +90,68 @@ button.sticky:hover { transform: rotate(0deg) translateY(-3px); }
 .donut__value { font-size: 1.3rem; }
 .donut__label { white-space: nowrap; overflow: hidden; text-overflow: ellipsis; font-size: var(--text-sm); }
 .donut__key { gap: 6px; padding: 3px 6px; }
+
+/* ---------- Dock rail (a station's docks) ---------- */
+.dock-rail { display: block; margin: 2px 0 0; }
+.dock-rail .doodle { width: 100%; height: auto; }
+.dock-rail__bike { animation: dock-roll 620ms cubic-bezier(0.2, 0.75, 0.25, 1.05) both; }
+@keyframes dock-roll { from { transform: translateX(70px); opacity: 0; } }
+.dock-rail__wheel { transform-box: view-box; }
+.station-row:hover .dock-rail__wheel, .station-row--selected .dock-rail__wheel { animation: doodle-spin 0.9s linear infinite; }
+
+/* ---------- Tally marks ---------- */
+.tally { display: block; height: 44px; }
+.tally .doodle { width: 100%; height: 100%; }
+
+/* ---------- Odometer ---------- */
+.odometer {
+  display: inline-flex; gap: 3px; padding: 6px 7px; font-size: 2.7rem; line-height: 1.3; cursor: pointer;
+  background: #6d4c34; border: var(--border); border-radius: 12px; box-shadow: inset 0 2px 0 rgba(255, 253, 246, 0.25), var(--shadow-sm);
+}
+.odometer__drum {
+  position: relative; width: 0.78em; height: 1.3em; overflow: hidden; border-radius: 4px;
+  background: var(--color-ink); color: var(--color-bg);
+}
+.odometer__drum--tenth { background: var(--color-accent); }
+/* the curve of the drum: darker at its top and bottom edge */
+.odometer__drum::after { content: ''; position: absolute; inset: 0; background: linear-gradient(rgba(0, 0, 0, 0.55), rgba(0, 0, 0, 0) 32% 68%, rgba(0, 0, 0, 0.55)); }
+.odometer__strip { display: block; font-size: 1em; line-height: 1.3; transition: transform 1s cubic-bezier(0.2, 0.7, 0.2, 1.02); }
+.odometer__strip > span { display: block; height: 1.3em; text-align: center; }
+:root[data-motion="off"] .odometer__strip { transition: none; }
+
+/* ---------- Punch card ---------- */
+.punch-card { filter: drop-shadow(5px 6px 0 var(--color-ink)); }
+.punch-card__paper {
+  position: relative; padding: var(--space-5) var(--space-5) var(--space-4); color: var(--color-ink);
+  background: linear-gradient(var(--color-accent), var(--color-accent)) 0 0 / 100% 10px no-repeat, var(--color-highlight-soft);
+  border: var(--border); border-radius: 12px; transform: rotate(-1.2deg);
+}
+.punch-card__top { display: flex; justify-content: space-between; align-items: baseline; padding-top: 6px; }
+.punch-card h2.punch-card__title { margin: 0; font-size: 1.35rem; }
+.punch-card__no { font-size: 1.2rem; color: var(--color-accent); }
+.punch-card__slots { display: grid; grid-template-columns: repeat(5, 1fr); gap: 10px 8px; margin: var(--space-4) 0 var(--space-3); padding: 0; list-style: none; }
+.punch-slot { display: grid; place-items: center; }
+.punch-slot button { width: 52px; height: 52px; display: grid; place-items: center; padding: 0; font: inherit; color: var(--color-ink); cursor: pointer; border: 2.5px solid var(--color-ink); border-radius: 50%; background: var(--color-surface-2); }
+.punch-slot .number { font-size: 1.35rem; opacity: 0.5; }
+/* a punched ride: the hole is dark round its lip and the ground shows through */
+.punch-slot--punched button { background: radial-gradient(circle at 42% 38%, #a9bb74 58%, #7f9150 62%); box-shadow: inset 4px 4px 0 rgba(31, 20, 12, 0.75); }
+.punch-slot--next button { border-color: var(--color-accent); background: #fff; }
+.punch-slot--pressed button { animation: slot-press 320ms ease-out; }
+@keyframes slot-press { 40% { transform: scale(0.82); } }
+.punch-card__foot { margin: 0; font: 700 1.1rem/1.2 Kalam, cursive; }
+.punch-card__stamp { position: absolute; right: 10px; bottom: -14px; width: 78px; height: 78px; transform: rotate(-14deg); opacity: 0.85; mix-blend-mode: multiply; pointer-events: none; }
+.punch-card__stamp .doodle { width: 100%; height: 100%; }
+
+/* ---------- Route line ---------- */
+.route-line { position: relative; display: block; width: 100%; max-width: 300px; aspect-ratio: 300 / 46; }
+.route-line .doodle, .route-line__bike { position: absolute; inset: 0; width: 100%; height: 100%; overflow: visible; }
+.route-line__bike > g { offset-distance: 0%; offset-rotate: auto; transition: offset-distance 500ms ease-in; }
+.ride-row:hover .route-line__bike > g { offset-distance: 92%; transition: offset-distance 1500ms cubic-bezier(0.4, 0.1, 0.3, 1); }
+
+/* Medals: press one and it spins on its ribbon */
+.badge__medal--spin { animation: badge-spin 900ms cubic-bezier(0.2, 0.7, 0.3, 1) !important; }
+@keyframes badge-spin { from { transform: perspective(300px) rotateY(0); } to { transform: perspective(300px) rotateY(720deg); } }
+.badge__medal { border: 0; padding: 0; background: none; cursor: pointer; }
+.badge__medal:hover { scale: 1.12; }
+.badge__medal { transition: scale 200ms cubic-bezier(0.3, 1.6, 0.5, 1); }
+:root[data-motion="off"] .badge__medal--spin, :root[data-motion="off"] .dock-rail__bike, :root[data-motion="off"] .dock-rail__wheel, :root[data-motion="off"] .punch-slot--pressed button { animation: none !important; }

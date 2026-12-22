@@ -1,9 +1,10 @@
+import * as rider from '../world/rider.js'
 import Doodle from './Doodle.jsx'
 
 /*
   Drawings for pages with nothing to show yet:
     asleep  no rides yet: a bike dozing under a street lamp
-    lost    page not found: someone holding a map, question marks
+    lost    page not found: the campus cat reading a map, question marks
     gone    no bikes match: empty docks with a "gone riding" note
 */
 const SCENES = {
@@ -26,20 +27,32 @@ const SCENES = {
     },
   },
   lost: {
-    box: '620 240 420 500',
-    label: 'Someone lost, holding a map',
+    box: '590 270 460 470',
+    label: 'The campus cat on its bike, lost, reading a map',
     draw(D) {
       const C = D.C
-      D.line(640, 720, 1020, 716, { strokeWidth: 4 })
-      D.person(780, 644, 1.5, { walking: false, bag: true })
-      D.rect(840, 470, 140, 100, { fill: C.mustard, fillStyle: 'hachure', hachureGap: 8, strokeWidth: 3.5 })
-      D.line(886, 470, 886, 570, { strokeWidth: 2 })
-      D.line(932, 470, 932, 570, { strokeWidth: 2 })
-      D.curve([[850, 540], [880, 500], [920, 540], [970, 490]], { stroke: C.red, strokeWidth: 4 })
+      D.line(610, 720, 1030, 716, { strokeWidth: 4 })
+      let n = 40
+      D.seed = () => (n += 7) // the cat's parts ask for this
+      const at = (x, y, k, fn, className = '') => {
+        const holder = D.group(() => D.group(fn, { className }))
+        holder.setAttribute('transform', `translate(${x} ${y}) scale(${k})`)
+      }
+      at(790, 716, 1.75, () => {
+        rider.leg(D, 0.62, true)
+        for (const w of [rider.W1, rider.W2]) at(w, -rider.WHEEL, 1, () => rider.wheel(D))
+        rider.tail(D); rider.frame(D); rider.leg(D, 0.62, false); rider.body(D)
+        at(4, -124, 1, () => rider.head(D))
+        // the map, folded open over the handlebar
+        D.poly([[20, -106], [38, -100], [56, -106], [74, -100], [92, -106], [92, -66], [74, -60], [56, -66], [38, -60], [20, -66]], { fill: C.soft, fillStyle: 'solid', strokeWidth: 2.6 })
+        for (const [x, y] of [[38, -100], [56, -106], [74, -100]]) D.line(x, y, x, y + 40, { strokeWidth: 1.5, roughness: 0.5 })
+        D.curve([[27, -76], [42, -90], [58, -76], [72, -86]], { stroke: C.red, strokeWidth: 2.8 })
+        D.line(78, -94, 86, -84, { stroke: C.red, strokeWidth: 2.8 }); D.line(86, -94, 78, -84, { stroke: C.red, strokeWidth: 2.8 })
+      })
       D.group(() => {
-        D.text(700, 360, '?', { size: 90, font: 'display', fill: C.red, rotate: -12 })
-        D.text(880, 320, '?', { size: 64, font: 'display', rotate: 14 })
-        D.text(990, 400, '?', { size: 48, font: 'display', fill: C.red })
+        D.text(690, 400, '?', { size: 90, font: 'display', fill: C.red, rotate: -12 })
+        D.text(890, 360, '?', { size: 64, font: 'display', rotate: 14 })
+        D.text(985, 440, '?', { size: 48, font: 'display', fill: C.red })
       }, { className: 'doodle__bob' })
     },
   },

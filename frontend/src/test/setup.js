@@ -8,3 +8,7 @@ afterEach(() => {
   cleanup()
   localStorage.clear()
 })
+
+// jsdom has no pictures, so it cannot make a link to one (the icons are drawn into pictures)
+URL.createObjectURL = () => 'blob:picture'
+URL.revokeObjectURL = () => {}
